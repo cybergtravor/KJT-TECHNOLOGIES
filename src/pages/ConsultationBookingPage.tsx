@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import { servicesData } from '../data/servicesData';
 import { SEOHead } from '../components/common/SEOHead';
+import { PageHeader } from '../components/common/PageHeader';
 import { FaWhatsapp } from 'react-icons/fa';
 import { WhatsAppButton } from '../components/common/WhatsAppButton';
 import { companyConfig } from '../config/company';
@@ -259,7 +260,7 @@ export const ConsultationBookingPage: React.FC = () => {
   const maxDateStr = maxDate.toISOString().split('T')[0];
 
   return (
-    <div className="bg-[#0A192F] text-slate-200 min-h-screen">
+    <div className="bg-white text-ink min-h-screen">
       <SEOHead
         title="Book an Architecture & Technical Consultation | KJT TECHNOLOGIES"
         description="Schedule a 45-minute live engineering consultation with KJT TECHNOLOGIES systems architects. Available via Google Meet, Zoom, WhatsApp, or Kampala headquarters."
@@ -270,91 +271,72 @@ export const ConsultationBookingPage: React.FC = () => {
         ]}
       />
 
-      {/* Hero Header */}
-      <section className="relative py-16 lg:py-20 bg-[#071324] border-b border-slate-800">
-        <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(#00D4FF 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#00D4FF]/10 border border-[#00D4FF]/30 text-[#00D4FF] text-xs font-bold uppercase tracking-[0.2em] rounded-sm mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Senior Systems Architect Sessions &bull; 45 Minutes</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-            Schedule an Engineering Consultation
-          </h1>
-
-          <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            Reserve dedicated time with our senior engineers to diagnose enterprise bottlenecks, evaluate security architectures, or plan your next digital deployment.
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        title="Book a consultation"
+        breadcrumbs={[{ label: 'Book a consultation' }]}
+        intro="Choose a date and time to talk through your needs with our team, online or in person. Times are in East Africa Time (EAT)."
+      />
 
       {/* Main Container */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         {confirmedBooking ? (
           /* BOOKING CONFIRMATION SCREEN */
-          <div className="bg-slate-900/90 rounded-2xl border border-[#00D4FF]/40 p-8 sm:p-12 shadow-2xl space-y-8 text-center animate-fadeIn">
-            <div className="w-16 h-16 rounded-full bg-[#00D4FF]/20 text-[#00D4FF] border border-[#00D4FF]/40 flex items-center justify-center mx-auto shadow-lg shadow-[#00D4FF]/20">
+          <div className="bg-white rounded-lg border border-brand-600/40 p-8 sm:p-12 space-y-8 text-center animate-fadeIn">
+            <div className="w-16 h-16 rounded-full bg-brand-50 text-brand-600 border border-brand-600/40 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-9 h-9" />
             </div>
 
             <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#00D4FF]">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-600">
                 Consultation Request Received
               </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white">
+              <h2 className="text-2xl sm:text-3xl font-bold text-navy-900">
                 Booking Reserved, {confirmedBooking.fullName}
               </h2>
               {/* Mandatory pending confirmation note */}
-              <div className="p-3.5 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-xs max-w-xl mx-auto leading-relaxed">
+              <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-md text-amber-800 text-xs max-w-xl mx-auto leading-relaxed">
                 <strong>Notice:</strong> Your consultation request is currently{' '}
                 <span className="underline font-bold">Pending</span> and will be confirmed by a KJT TECHNOLOGIES solutions architect shortly via email and WhatsApp.
               </div>
             </div>
 
             {/* Booking Details Card */}
-            <div className="bg-[#050D1A] border border-slate-700/80 rounded-2xl p-6 max-w-lg mx-auto space-y-4 text-left">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <span className="text-xs font-bold uppercase tracking-widest text-slate-400">
+            <div className="bg-surface-muted border border-slate-300 rounded-lg p-6 max-w-lg mx-auto space-y-4 text-left">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <span className="text-xs font-bold uppercase tracking-widest text-ink-muted">
                   Booking Reference
                 </span>
-                <span className="text-lg font-mono font-bold text-[#00D4FF]">
+                <span className="text-lg font-mono font-bold text-brand-600">
                   {confirmedBooking.bookingReference}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-xs">
                 <div>
-                  <span className="text-slate-500 block text-[10px] uppercase">Date &amp; Time</span>
-                  <span className="text-white font-bold block mt-0.5">
+                  <span className="text-ink-subtle block text-[10px] uppercase">Date &amp; Time</span>
+                  <span className="text-navy-900 font-bold block mt-0.5">
                     {confirmedBooking.date}
                   </span>
-                  <span className="text-[#00D4FF] font-medium block">
+                  <span className="text-brand-600 font-medium block">
                     {confirmedBooking.startTime} – {confirmedBooking.endTime} ({confirmedBooking.timeZone})
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-slate-500 block text-[10px] uppercase">Meeting Method</span>
-                  <span className="text-white font-bold block mt-0.5">
+                  <span className="text-ink-subtle block text-[10px] uppercase">Meeting Method</span>
+                  <span className="text-navy-900 font-bold block mt-0.5">
                     {confirmedBooking.meetingMethod}
                   </span>
                   {confirmedBooking.meetingMethod === 'Physical meeting' && (
-                    <span className="text-[11px] text-amber-400 block mt-0.5">
+                    <span className="text-[11px] text-amber-800 block mt-0.5">
                       Subject to office confirmation
                     </span>
                   )}
                 </div>
 
-                <div className="col-span-2 border-t border-slate-800 pt-2">
-                  <span className="text-slate-500 block text-[10px] uppercase">Service &amp; Topic</span>
-                  <span className="text-slate-200 font-medium block">
+                <div className="col-span-2 border-t border-line pt-2">
+                  <span className="text-ink-subtle block text-[10px] uppercase">Service &amp; Topic</span>
+                  <span className="text-ink font-medium block">
                     {confirmedBooking.service} &bull; {confirmedBooking.topic}
                   </span>
                 </div>
@@ -367,7 +349,7 @@ export const ConsultationBookingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleDownloadIcs}
-                className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider border border-slate-700 flex items-center gap-2 transition"
+                className="px-5 py-2.5 rounded-md bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-xs uppercase tracking-wider border border-slate-300 flex items-center gap-2 transition"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Calendar (.ics)</span>
@@ -378,7 +360,7 @@ export const ConsultationBookingPage: React.FC = () => {
                 href={generateGoogleCalendarUrl(confirmedBooking)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs uppercase tracking-wider border border-slate-700 flex items-center gap-2 transition"
+                className="px-5 py-2.5 rounded-md bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-xs uppercase tracking-wider border border-slate-300 flex items-center gap-2 transition"
               >
                 <ExternalLink className="w-4 h-4" />
                 <span>Add to Google Calendar</span>
@@ -394,15 +376,15 @@ export const ConsultationBookingPage: React.FC = () => {
                   service: confirmedBooking.service,
                 }}
                 label="Confirm on WhatsApp"
-                className="px-5 py-2.5 rounded-xl text-xs"
+                className="px-5 py-2.5 rounded-md text-xs"
               />
             </div>
 
-            <div className="pt-4 border-t border-slate-800 max-w-md mx-auto flex items-center justify-between text-xs text-slate-400">
-              <Link to="/request-quote" className="hover:text-[#00D4FF] transition">
+            <div className="pt-4 border-t border-line max-w-md mx-auto flex items-center justify-between text-xs text-ink-muted">
+              <Link to="/request-quote" className="hover:text-brand-600 transition">
                 Need an itemized project quote?
               </Link>
-              <Link to="/" className="hover:text-white transition">
+              <Link to="/" className="hover:text-navy-900 transition">
                 Return to Homepage &rarr;
               </Link>
             </div>
@@ -412,26 +394,26 @@ export const ConsultationBookingPage: React.FC = () => {
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="bg-slate-900/60 rounded-2xl border border-slate-800 p-6 sm:p-10 shadow-2xl space-y-8"
+            className="bg-white rounded-lg border border-line p-6 sm:p-10 space-y-8"
           >
             {/* Step 1 Header: Choose Date & Slot */}
-            <div className="border-b border-slate-800 pb-4 space-y-1">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#00D4FF] block">
+            <div className="border-b border-line pb-4 space-y-1">
+              <span className="text-xs font-bold uppercase tracking-widest text-brand-600 block">
                 Step 1: Pick a Date &amp; Available Slot
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-white">
+              <h2 className="text-xl sm:text-2xl font-bold text-navy-900">
                 Consultation Scheduling
               </h2>
-              <p className="text-xs text-slate-400">
-                Operating Hours: Monday – Friday &bull; 08:30 – 17:30 EAT &bull; Timezone: <span className="text-[#00D4FF] font-semibold">Africa/Kampala (UTC+3)</span>
+              <p className="text-xs text-ink-muted">
+                Operating Hours: Monday – Friday &bull; 08:30 – 17:30 EAT &bull; Timezone: <span className="text-brand-600 font-semibold">Africa/Kampala (UTC+3)</span>
               </p>
             </div>
 
             {/* Date Picker & Timezone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div className="space-y-1.5">
-                <label htmlFor="booking-date" className="text-xs font-semibold text-slate-300 block">
-                  Select Consultation Date <span className="text-rose-400">*</span>
+                <label htmlFor="booking-date" className="text-xs font-semibold text-ink block">
+                  Select Consultation Date <span className="text-red-700">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -441,36 +423,36 @@ export const ConsultationBookingPage: React.FC = () => {
                     max={maxDateStr}
                     value={selectedDate}
                     onChange={(e) => setSelectedDate(e.target.value)}
-                    className="w-full px-4 py-3 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#00D4FF] transition cursor-pointer"
+                    className="w-full px-4 py-3 bg-white rounded-md border border-line text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-brand-600 transition cursor-pointer"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-300 block">
+                <label className="text-xs font-semibold text-ink block">
                   Standard Local Timezone
                 </label>
-                <div className="px-4 py-3 bg-slate-950/40 rounded-xl border border-slate-800 text-sm text-slate-300 flex items-center justify-between">
+                <div className="px-4 py-3 bg-surface-muted rounded-md border border-line text-sm text-ink flex items-center justify-between">
                   <span className="font-mono text-xs">Africa/Kampala (EAT)</span>
-                  <span className="text-[11px] text-[#00D4FF] font-bold">UTC +03:00</span>
+                  <span className="text-[11px] text-brand-600 font-bold">UTC +03:00</span>
                 </div>
               </div>
             </div>
 
             {/* Dynamic Slot Generator */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
-                <span>Available Consultation Slots (45 Minutes) <span className="text-rose-400">*</span></span>
-                {slotsLoading && <span className="text-[11px] text-[#00D4FF] animate-pulse">Calculating availability...</span>}
+              <label className="text-xs font-semibold text-ink flex items-center justify-between">
+                <span>Available Consultation Slots (45 Minutes) <span className="text-red-700">*</span></span>
+                {slotsLoading && <span className="text-[11px] text-brand-600 animate-pulse">Calculating availability...</span>}
               </label>
 
               {slotsNotice ? (
-                <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-xs flex items-center gap-2">
+                <div className="p-4 bg-amber-50 border border-amber-200 rounded-md text-amber-800 text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   <span>{slotsNotice}</span>
                 </div>
               ) : availableSlots.length === 0 && !slotsLoading ? (
-                <div className="p-4 bg-slate-950 rounded-xl border border-slate-800 text-xs text-slate-400 text-center">
+                <div className="p-4 bg-white rounded-md border border-line text-xs text-ink-muted text-center">
                   No slots available for this date. Please select another date above.
                 </div>
               ) : (
@@ -483,7 +465,7 @@ export const ConsultationBookingPage: React.FC = () => {
                         <div
                           key={slot.startTime}
                           title={slot.reason || 'Slot unavailable'}
-                          className="p-3 bg-slate-950/40 rounded-xl border border-slate-800/40 text-slate-600 text-center text-xs line-through cursor-not-allowed"
+                          className="p-3 bg-surface-muted rounded-md border border-line text-ink-subtle text-center text-xs line-through cursor-not-allowed"
                         >
                           {slot.startTime} – {slot.endTime}
                         </div>
@@ -495,10 +477,10 @@ export const ConsultationBookingPage: React.FC = () => {
                         key={slot.startTime}
                         type="button"
                         onClick={() => setSelectedSlot(slot)}
-                        className={`p-3 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                        className={`p-3 rounded-md border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                           isSelected
-                            ? 'bg-[#00D4FF] border-[#00D4FF] text-[#0A192F] shadow-lg shadow-[#00D4FF]/20 scale-[1.02]'
-                            : 'bg-slate-950/80 border-slate-800 text-slate-200 hover:border-[#00D4FF]/60 hover:text-white'
+                            ? 'bg-brand-600 border-brand-600 text-white scale-[1.02]'
+                            : 'bg-white border-line text-ink hover:border-brand-600 hover:text-navy-900'
                         }`}
                       >
                         <Clock className="w-3.5 h-3.5" />
@@ -508,13 +490,13 @@ export const ConsultationBookingPage: React.FC = () => {
                   })}
                 </div>
               )}
-              {errors.slot && <p className="text-[11px] text-rose-400">{errors.slot}</p>}
+              {errors.slot && <p className="text-[11px] text-red-700">{errors.slot}</p>}
             </div>
 
             {/* Meeting Method Selection */}
             <div className="space-y-3 pt-2">
-              <label className="text-xs font-semibold text-slate-300 block">
-                Preferred Consultation Meeting Method <span className="text-rose-400">*</span>
+              <label className="text-xs font-semibold text-ink block">
+                Preferred Consultation Meeting Method <span className="text-red-700">*</span>
               </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -527,18 +509,18 @@ export const ConsultationBookingPage: React.FC = () => {
                       key={m.id}
                       type="button"
                       onClick={() => setMeetingMethod(m.id)}
-                      className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`p-3.5 rounded-md border text-left transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-[#00D4FF]/10 border-[#00D4FF] text-white'
-                          : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                          ? 'bg-brand-50 border-brand-600 text-navy-900'
+                          : 'bg-white border-line text-ink hover:border-slate-400'
                       }`}
                     >
                       <div className="flex items-center gap-2 mb-1">
-                        <Icon className={`w-4 h-4 ${isSelected ? 'text-[#00D4FF]' : 'text-slate-400'}`} />
+                        <Icon className={`w-4 h-4 ${isSelected ? 'text-brand-600' : 'text-ink-muted'}`} />
                         <span className="text-xs font-bold">{m.label}</span>
                       </div>
                       {m.note && (
-                        <p className="text-[10px] text-amber-400 leading-tight mt-1">{m.note}</p>
+                        <p className="text-[10px] text-amber-800 leading-tight mt-1">{m.note}</p>
                       )}
                     </button>
                   );
@@ -547,19 +529,19 @@ export const ConsultationBookingPage: React.FC = () => {
             </div>
 
             {/* Step 2: Client & Topic Details */}
-            <div className="border-t border-slate-800 pt-6 space-y-4">
+            <div className="border-t border-line pt-6 space-y-4">
               <div className="space-y-1">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#00D4FF] block">
+                <span className="text-xs font-bold uppercase tracking-widest text-brand-600 block">
                   Step 2: Client &amp; Topic Details
                 </span>
-                <h3 className="text-lg font-bold text-white">Your Technical Focus</h3>
+                <h3 className="text-lg font-bold text-navy-900">Your Technical Focus</h3>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Full Name */}
                 <div className="space-y-1.5">
-                  <label htmlFor="book-name" className="text-xs font-semibold text-slate-300 block">
-                    Full Name <span className="text-rose-400">*</span>
+                  <label htmlFor="book-name" className="text-xs font-semibold text-ink block">
+                    Full Name <span className="text-red-700">*</span>
                   </label>
                   <input
                     id="book-name"
@@ -567,16 +549,16 @@ export const ConsultationBookingPage: React.FC = () => {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Dr. Sarah Nabirye"
-                    className={`w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                      errors.fullName ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                    className={`w-full px-4 py-2.5 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                      errors.fullName ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                     }`}
                   />
-                  {errors.fullName && <p className="text-[11px] text-rose-400">{errors.fullName}</p>}
+                  {errors.fullName && <p className="text-[11px] text-red-700">{errors.fullName}</p>}
                 </div>
 
                 {/* Organization */}
                 <div className="space-y-1.5">
-                  <label htmlFor="book-org" className="text-xs font-semibold text-slate-300 block">
+                  <label htmlFor="book-org" className="text-xs font-semibold text-ink block">
                     Organization / Company
                   </label>
                   <input
@@ -585,14 +567,14 @@ export const ConsultationBookingPage: React.FC = () => {
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
                     placeholder="e.g. Nabirye Health Systems (or Individual)"
-                    className="w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
+                    className="w-full px-4 py-2.5 bg-white rounded-md border border-line text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
 
                 {/* Email */}
                 <div className="space-y-1.5">
-                  <label htmlFor="book-email" className="text-xs font-semibold text-slate-300 block">
-                    Corporate / Work Email <span className="text-rose-400">*</span>
+                  <label htmlFor="book-email" className="text-xs font-semibold text-ink block">
+                    Corporate / Work Email <span className="text-red-700">*</span>
                   </label>
                   <input
                     id="book-email"
@@ -600,17 +582,17 @@ export const ConsultationBookingPage: React.FC = () => {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="sarah@nabiryehealth.org"
-                    className={`w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                      errors.email ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                    className={`w-full px-4 py-2.5 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                      errors.email ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                     }`}
                   />
-                  {errors.email && <p className="text-[11px] text-rose-400">{errors.email}</p>}
+                  {errors.email && <p className="text-[11px] text-red-700">{errors.email}</p>}
                 </div>
 
                 {/* Phone */}
                 <div className="space-y-1.5">
-                  <label htmlFor="book-phone" className="text-xs font-semibold text-slate-300 block">
-                    Telephone Number <span className="text-rose-400">*</span>
+                  <label htmlFor="book-phone" className="text-xs font-semibold text-ink block">
+                    Telephone Number <span className="text-red-700">*</span>
                   </label>
                   <input
                     id="book-phone"
@@ -619,16 +601,16 @@ export const ConsultationBookingPage: React.FC = () => {
                     onBlur={handlePhoneBlur}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+256 700 000 000"
-                    className={`w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                      errors.phone ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                    className={`w-full px-4 py-2.5 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                      errors.phone ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                     }`}
                   />
-                  {errors.phone && <p className="text-[11px] text-rose-400">{errors.phone}</p>}
+                  {errors.phone && <p className="text-[11px] text-red-700">{errors.phone}</p>}
                 </div>
 
                 {/* WhatsApp */}
                 <div className="space-y-1.5">
-                  <label htmlFor="book-whatsapp" className="text-xs font-semibold text-slate-300 block">
+                  <label htmlFor="book-whatsapp" className="text-xs font-semibold text-ink block">
                     WhatsApp Number
                   </label>
                   <input
@@ -637,20 +619,20 @@ export const ConsultationBookingPage: React.FC = () => {
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
                     placeholder="+256 700 000 000"
-                    className="w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
+                    className="w-full px-4 py-2.5 bg-white rounded-md border border-line text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"
                   />
                 </div>
 
                 {/* Service Dropdown */}
                 <div className="space-y-1.5">
-                  <label htmlFor="book-service" className="text-xs font-semibold text-slate-300 block">
-                    Primary Service Category <span className="text-rose-400">*</span>
+                  <label htmlFor="book-service" className="text-xs font-semibold text-ink block">
+                    Primary Service Category <span className="text-red-700">*</span>
                   </label>
                   <select
                     id="book-service"
                     value={selectedService}
                     onChange={(e) => setSelectedService(e.target.value)}
-                    className="w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#00D4FF] cursor-pointer"
+                    className="w-full px-4 py-2.5 bg-white rounded-md border border-line text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-brand-600 cursor-pointer"
                   >
                     {servicesData.map((s) => (
                       <option key={s.id} value={s.title}>
@@ -664,8 +646,8 @@ export const ConsultationBookingPage: React.FC = () => {
 
               {/* Topic */}
               <div className="space-y-1.5 pt-1">
-                <label htmlFor="book-topic" className="text-xs font-semibold text-slate-300 block">
-                  Consultation Topic or Subject <span className="text-rose-400">*</span>
+                <label htmlFor="book-topic" className="text-xs font-semibold text-ink block">
+                  Consultation Topic or Subject <span className="text-red-700">*</span>
                 </label>
                 <input
                   id="book-topic"
@@ -673,17 +655,17 @@ export const ConsultationBookingPage: React.FC = () => {
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g. School Biometric Attendance & Grade Portal Deployment"
-                  className={`w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                    errors.topic ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                  className={`w-full px-4 py-2.5 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                    errors.topic ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                   }`}
                 />
-                {errors.topic && <p className="text-[11px] text-rose-400">{errors.topic}</p>}
+                {errors.topic && <p className="text-[11px] text-red-700">{errors.topic}</p>}
               </div>
 
               {/* Description */}
               <div className="space-y-1.5">
-                <label htmlFor="book-description" className="text-xs font-semibold text-slate-300 block">
-                  Detailed Discussion Objectives &amp; Background <span className="text-rose-400">*</span>
+                <label htmlFor="book-description" className="text-xs font-semibold text-ink block">
+                  Detailed Discussion Objectives &amp; Background <span className="text-red-700">*</span>
                 </label>
                 <textarea
                   id="book-description"
@@ -691,16 +673,16 @@ export const ConsultationBookingPage: React.FC = () => {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Briefly describe what challenges your organization is facing, existing software in place, or specific questions for our solutions architect..."
-                  className={`w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                    errors.description ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                  className={`w-full px-4 py-2.5 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                    errors.description ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                   }`}
                 />
-                {errors.description && <p className="text-[11px] text-rose-400">{errors.description}</p>}
+                {errors.description && <p className="text-[11px] text-red-700">{errors.description}</p>}
               </div>
 
               {/* Additional Notes */}
               <div className="space-y-1.5">
-                <label htmlFor="book-notes" className="text-xs font-semibold text-slate-300 block">
+                <label htmlFor="book-notes" className="text-xs font-semibold text-ink block">
                   Additional Notes or Special Attendee Requirements
                 </label>
                 <input
@@ -709,33 +691,33 @@ export const ConsultationBookingPage: React.FC = () => {
                   value={additionalNotes}
                   onChange={(e) => setAdditionalNotes(e.target.value)}
                   placeholder="e.g. 2 additional colleagues will join the call; please prepare screen sharing"
-                  className="w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
+                  className="w-full px-4 py-2.5 bg-white rounded-md border border-line text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"
                 />
               </div>
 
               {/* Privacy Consent */}
               <div className="pt-2">
-                <div className="flex items-start gap-3 p-3.5 bg-slate-950/70 rounded-xl border border-slate-800">
+                <div className="flex items-start gap-3 p-3.5 bg-white rounded-md border border-line">
                   <input
                     id="book-consent"
                     type="checkbox"
                     checked={privacyConsent}
                     onChange={(e) => setPrivacyConsent(e.target.checked)}
-                    className="w-4 h-4 rounded text-[#00D4FF] focus:ring-[#00D4FF] bg-slate-900 border-slate-700 mt-0.5"
+                    className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 bg-surface-muted border-slate-300 mt-0.5"
                   />
-                  <label htmlFor="book-consent" className="text-xs text-slate-300 leading-relaxed cursor-pointer">
+                  <label htmlFor="book-consent" className="text-xs text-ink leading-relaxed cursor-pointer">
                     I agree to the KJT TECHNOLOGIES{' '}
-                    <Link to="/privacy-policy" target="_blank" className="text-[#00D4FF] underline">
+                    <Link to="/privacy-policy" target="_blank" className="text-brand-600 underline">
                       Privacy Policy
                     </Link>{' '}
                     and consent to receiving a meeting invitation and follow-up communication for this session.
                   </label>
                 </div>
-                {errors.privacyConsent && <p className="text-[11px] text-rose-400 pl-7 mt-1">{errors.privacyConsent}</p>}
+                {errors.privacyConsent && <p className="text-[11px] text-red-700 pl-7 mt-1">{errors.privacyConsent}</p>}
               </div>
 
               {submitError && (
-                <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-xs flex items-center gap-2">
+                <div className="p-4 bg-red-50 border border-red-200 rounded-md text-red-700 text-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 flex-shrink-0" />
                   <span>{submitError}</span>
                 </div>
@@ -743,26 +725,26 @@ export const ConsultationBookingPage: React.FC = () => {
             </div>
 
             {/* Submit Button */}
-            <div className="pt-4 border-t border-slate-800 flex items-center justify-between">
-              <div className="text-xs text-slate-400">
+            <div className="pt-4 border-t border-line flex items-center justify-between">
+              <div className="text-xs text-ink-muted">
                 {selectedSlot ? (
                   <span>
-                    Selected: <strong className="text-white">{selectedDate}</strong> at{' '}
-                    <strong className="text-[#00D4FF]">{selectedSlot.startTime} EAT</strong>
+                    Selected: <strong className="text-navy-900">{selectedDate}</strong> at{' '}
+                    <strong className="text-brand-600">{selectedSlot.startTime} EAT</strong>
                   </span>
                 ) : (
-                  <span className="text-slate-500">Please choose a date &amp; slot above</span>
+                  <span className="text-ink-subtle">Please choose a date &amp; slot above</span>
                 )}
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-8 py-3 rounded-xl bg-gradient-to-r from-[#00D4FF] to-[#0055FF] text-[#0A192F] font-bold text-xs uppercase tracking-widest hover:brightness-110 active:scale-95 flex items-center gap-2 shadow-xl shadow-[#00D4FF]/20 transition cursor-pointer disabled:opacity-50"
+                className="px-8 py-3 rounded-md bg-brand-600 text-white font-bold text-xs uppercase tracking-widest hover:bg-brand-700 active:scale-95 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-[#0A192F] border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     <span>Reserving Slot...</span>
                   </>
                 ) : (

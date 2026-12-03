@@ -16,7 +16,7 @@
  * =====================================================================
  */
 
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, Suspense } from 'react';
 import { useNavigate, Link, useLocation, Outlet } from 'react-router-dom';
 import {
   FileText,
@@ -28,6 +28,7 @@ import {
   Calendar,
   Menu,
   X,
+  Mail,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { SEOHead } from '../common/SEOHead';
@@ -38,6 +39,8 @@ export const AdminLayout: React.FC = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const authChecked = useRef(false);
+  // Content is only rendered after the session has been verified.
+  const [verified, setVerified] = useState(false);
 
   // ── Logout handler (useCallback so useEffect dependency is stable) ──
   const handleLogout = useCallback(async () => {
@@ -76,6 +79,20 @@ export const AdminLayout: React.FC = () => {
       }
     }
 
+    // Without Supabase, the admin area is only available in local development.
+    if (!isSupabaseConfigured() || !supabase) {
+      if ((import.meta as any).env?.DEV === true) setVerified(true);
+      else handleLogout();
+      return;
+    }
+
+    // A localStorage flag alone is not proof of login: confirm that Supabase
+    // actually holds a valid session before showing any admin screen.
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) setVerified(true);
+      else handleLogout();
+    });
+
     // Supabase real-time auth state listener
     if (isSupabaseConfigured() && supabase) {
       const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
@@ -112,6 +129,7 @@ export const AdminLayout: React.FC = () => {
     { label: 'Consultations', path: '/admin/consultations', icon: Calendar },
     { label: 'New Article', path: '/admin/articles/new', icon: PlusCircle },
     { label: 'Media', path: '/admin/media', icon: FolderOpen },
+    { label: 'Newsletter', path: '/admin/newsletter', icon: Mail },
   ];
 
   return (
@@ -243,7 +261,13 @@ export const AdminLayout: React.FC = () => {
 
       {/* ── Main Content ─────────────────────────────────────────────── */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <Outlet />
+        {verified ? (
+          <Suspense fallback={<p className="text-sm text-slate-400">Loading…</p>}>
+            <Outlet />
+          </Suspense>
+        ) : (
+          <p className="text-sm text-slate-400" role="status">Verifying your session…</p>
+        )}
       </main>
     </div>
   );

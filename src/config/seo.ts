@@ -127,7 +127,8 @@ export const seoConfig: SEOConfig = {
     "software developers Kampala",
     "CCTV installation Kampala"
   ],
-  defaultOgImage: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&h=630&q=80",
+  // Branded share image generated from the official logo (public/images/branding/og-image.jpg)
+  defaultOgImage: "https://kjttechnologies.com/images/branding/og-image.jpg",
   defaultTwitterImage: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&h=600&q=80",
   themeColor: "#0A192F",
   locale: "en_UG",

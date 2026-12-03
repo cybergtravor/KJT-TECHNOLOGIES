@@ -9,14 +9,14 @@
  *                  booking confirmations. Uses a public access key
  *                  (safe for the browser bundle).
  *
- *  2. Resend     — newsletter welcome email. API key is private and
- *                  lives server-side in api/newsletter-subscribe.cjs.
- *                  The browser POSTs to /api/newsletter-subscribe and
- *                  the Vercel serverless function makes the Resend call.
+ *  2. Newsletter — the browser POSTs to /api/newsletter-subscribe; the
+ *                  Vercel function stores the subscriber in Supabase and
+ *                  (optionally) sends a welcome email through Resend.
  *
  * Environment variables required:
- *   VITE_WEB3FORMS_ACCESS_KEY  — client-side, already configured
- *   RESEND_API_KEY             — server-side, set in Vercel env vars
+ *   VITE_WEB3FORMS_ACCESS_KEY  — client-side (public by design)
+ *   SUPABASE_SERVICE_ROLE_KEY  — server-side only (newsletter storage)
+ *   RESEND_API_KEY             — server-side only (optional welcome email)
  * =====================================================================
  */
 
@@ -72,8 +72,7 @@ export async function sendContactMessageWeb3Forms(
 ): Promise<EmailDispatchResult> {
   const key = getWeb3FormsKey();
   if (!isWeb3FormsConfigured(key)) {
-    console.info('[ContactForm] Web3Forms key not configured — simulating success.');
-    return { success: true, messageId: `dev-simulated-${Date.now()}` };
+    return { success: false, error: 'The enquiry service is not configured.' };
   }
 
   try {
@@ -108,7 +107,7 @@ export async function sendQuotationNotification(
 ): Promise<EmailDispatchResult> {
   const key = getWeb3FormsKey();
   if (!isWeb3FormsConfigured(key)) {
-    return { success: true, messageId: `dev-simulated-quote-${quote.referenceNumber}` };
+    return { success: false, error: 'The enquiry service is not configured.' };
   }
 
   try {
@@ -149,7 +148,7 @@ export async function sendConsultationConfirmationEmail(
 ): Promise<EmailDispatchResult> {
   const key = getWeb3FormsKey();
   if (!isWeb3FormsConfigured(key)) {
-    return { success: true, messageId: `dev-simulated-consult-${booking.bookingReference}` };
+    return { success: false, error: 'The enquiry service is not configured.' };
   }
 
   try {
@@ -184,51 +183,74 @@ export async function sendConsultationConfirmationEmail(
 // =====================================================================
 // 4. NEWSLETTER SUBSCRIPTION
 // =====================================================================
-// POSTs to /api/newsletter-subscribe — a Vercel serverless function
-// (api/newsletter-subscribe.cjs) that sends a branded HTML welcome
-// email via the Resend transactional email API.
-//
-// The RESEND_API_KEY is kept server-side (no VITE_ prefix) and is
-// never bundled into the browser JavaScript.
-//
-// To enable: add RESEND_API_KEY=re_xxxx in Vercel project settings.
-// Get a free key at https://resend.com (3,000 emails/month).
+// The browser POSTs to /api/newsletter-subscribe (api/newsletter-subscribe.ts).
+// That Vercel function stores the subscriber in Supabase using the
+// server-only service-role key and, if RESEND_API_KEY is configured,
+// sends a welcome email. No secrets are ever bundled into the browser.
 // =====================================================================
 
-/**
- * Subscribe a visitor to the KJT Technology Digest.
- * POSTs to /api/newsletter-subscribe which sends the HTML email via Resend.
- */
-export async function sendNewsletterSubscriptionEmail(
-  subscriberEmail: string
-): Promise<EmailDispatchResult> {
-  const trimmed = subscriberEmail.trim().toLowerCase();
+export type NewsletterStatus = 'subscribed' | 'resubscribed' | 'already_subscribed';
 
-  if (!trimmed || !EMAIL_REGEX.test(trimmed)) {
+export interface NewsletterResult {
+  success: boolean;
+  status?: NewsletterStatus;
+  welcomeEmailSent?: boolean;
+  error?: string;
+}
+
+/**
+ * Subscribe a visitor to the newsletter.
+ * @param honeypot value of the hidden anti-spam field (must be empty for humans)
+ */
+export async function subscribeToNewsletter(
+  email: string,
+  options: { source?: string; honeypot?: string } = {}
+): Promise<NewsletterResult> {
+  const trimmed = email.trim().toLowerCase();
+  if (!trimmed || trimmed.length > 254 || !EMAIL_REGEX.test(trimmed)) {
     return { success: false, error: 'Please enter a valid email address.' };
   }
-  if (trimmed.length > 254) {
-    return { success: false, error: 'Email address is too long.' };
+
+  let res: Response;
+  try {
+    res = await fetch('/api/newsletter-subscribe', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ email: trimmed, source: options.source, website: options.honeypot || '' }),
+    });
+  } catch {
+    return { success: false, error: 'We could not reach the server. Please check your connection and try again.' };
   }
 
+  // A non-JSON reply means the API route is not deployed (e.g. the SPA page
+  // was returned instead). Treat it as a failure — never as a success.
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    return { success: false, error: 'Newsletter sign-up is temporarily unavailable. Please try again later.' };
+  }
+
+  const data: any = await res.json().catch(() => null);
+  if (res.ok && data?.success) {
+    return { success: true, status: data.status, welcomeEmailSent: Boolean(data.welcomeEmailSent) };
+  }
+  return { success: false, error: data?.error || 'Subscription failed. Please try again.' };
+}
+
+/** Unsubscribe using the token from the link in a newsletter email. */
+export async function unsubscribeFromNewsletter(
+  token: string
+): Promise<{ success: boolean; status?: 'unsubscribed' | 'already_unsubscribed'; error?: string }> {
   try {
-    const res = await fetch('/api/newsletter-subscribe', {
+    const res = await fetch('/api/newsletter-unsubscribe', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: trimmed }),
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ token }),
     });
-
-    const data: any = await res.json().catch(() => ({}));
-
-    if (res.ok) {
-      return { success: true, messageId: data?.id || data?.messageId || `ok-${Date.now()}` };
-    }
-
-    return {
-      success: false,
-      error: data?.error || data?.message || `Server error ${res.status}`,
-    };
-  } catch (err: any) {
-    return { success: false, error: err?.message || 'Network error. Please try again.' };
+    const isJson = (res.headers.get('content-type') || '').includes('application/json');
+    const data: any = isJson ? await res.json().catch(() => null) : null;
+    if (res.ok && data?.success) return { success: true, status: data.status };
+    return { success: false, error: data?.error || 'We could not process your request. Please try again later.' };
+  } catch {
+    return { success: false, error: 'We could not reach the server. Please check your connection and try again.' };
   }
 }

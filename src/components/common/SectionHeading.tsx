@@ -1,11 +1,15 @@
 import React from 'react';
 
 interface SectionHeadingProps {
+  /** Small label above the title (rendered as a quiet eyebrow, not a pill). */
   badge?: string;
   title: string;
   subtitle?: string;
   align?: 'left' | 'center' | 'right';
+  /** "dark" = heading sits on a navy background. */
   theme?: 'light' | 'dark';
+  /** Use "h1" for the main heading of a page. */
+  as?: 'h1' | 'h2';
   className?: string;
 }
 
@@ -13,8 +17,9 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
   badge,
   title,
   subtitle,
-  align = 'center',
+  align = 'left',
   theme = 'light',
+  as = 'h2',
   className = '',
 }) => {
   const isDark = theme === 'dark';
@@ -24,25 +29,22 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
       : align === 'right'
       ? 'text-right ml-auto items-end'
       : 'text-left items-start';
+  const Heading = as;
 
   return (
-    <div className={`flex flex-col max-w-3xl ${alignmentClass} ${className}`}>
+    <div className={`flex flex-col max-w-2xl ${alignmentClass} ${className}`}>
       {badge && (
-        <span
-          className="inline-block px-3.5 py-1 bg-[#00D4FF]/10 border border-[#00D4FF]/30 text-[#00D4FF] text-xs font-bold uppercase tracking-[0.2em] rounded-sm mb-4"
-        >
-          {badge}
-        </span>
+        <span className={`eyebrow mb-3 ${isDark ? 'text-accent-300' : ''}`}>{badge}</span>
       )}
-      <h2
-        className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight"
+      <Heading
+        className={`${
+          as === 'h1' ? 'text-3xl sm:text-4xl lg:text-[2.75rem]' : 'text-2xl sm:text-3xl lg:text-[2.125rem]'
+        } font-semibold leading-tight ${isDark ? 'text-white' : 'text-navy-900'}`}
       >
         {title}
-      </h2>
+      </Heading>
       {subtitle && (
-        <p
-          className="mt-4 text-base sm:text-lg leading-relaxed text-slate-400 max-w-2xl"
-        >
+        <p className={`mt-4 text-base sm:text-lg leading-relaxed ${isDark ? 'text-slate-300' : 'text-ink-muted'}`}>
           {subtitle}
         </p>
       )}

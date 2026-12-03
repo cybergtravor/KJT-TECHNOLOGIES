@@ -1,258 +1,207 @@
 /**
  * =====================================================================
- * CORPORATE FOOTER - KJT TECHNOLOGIES
+ * SITE FOOTER — KJT TECHNOLOGIES
  * =====================================================================
- * 
- * Features:
- * - Company introduction & official Motto
- * - Quick links & direct services links
- * - Contact information mapped from src/config/company.ts
- * - Social media placeholders with icons
- * - Newsletter subscription form
- * - Dynamic copyright year (new Date().getFullYear())
- * - "Designed and developed by KJT TECHNOLOGIES"
- * - Privacy Policy & Terms and Conditions links
+ * All contact details come from src/config/company.ts.
+ * Social icons are hidden automatically when a link is left empty there.
  * =====================================================================
  */
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Phone,
-  Mail,
-  MapPin,
-  Clock,
-  ArrowUpRight,
-  ShieldCheck,
-  Server,
-  Lock
-} from 'lucide-react';
-import { FaWhatsapp } from 'react-icons/fa';
+import { Mail, MapPin, Phone, Clock } from 'lucide-react';
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube, FaXTwitter, FaTiktok, FaWhatsapp } from 'react-icons/fa6';
 import { companyConfig } from '../../config/company';
-import { servicesData } from '../../data/servicesData';
 import { BrandLogo } from '../common/BrandLogo';
 import { NewsletterForm } from '../common/NewsletterForm';
-import { SocialMediaIcons } from '../common/SocialMediaIcons';
+import { serviceCategories } from '../../data/serviceCategories';
+
+const companyLinks = [
+  { name: 'About us', path: '/about' },
+  { name: 'Services', path: '/services' },
+  { name: 'Projects', path: '/projects' },
+  { name: 'Insights & news', path: '/blog' },
+  { name: 'FAQ', path: '/faq' },
+  { name: 'Contact', path: '/contact' },
+];
+
+const getStarted = [
+  { name: 'Request a quote', path: '/request-quote' },
+  { name: 'Book a consultation', path: '/book-consultation' },
+];
+
+// One representative service from each category keeps the footer scannable
+const featuredServices = serviceCategories.flatMap((c) => c.items.slice(0, 2));
+
+const socials = [
+  { key: 'facebook', label: 'Facebook', Icon: FaFacebookF },
+  { key: 'linkedin', label: 'LinkedIn', Icon: FaLinkedinIn },
+  { key: 'instagram', label: 'Instagram', Icon: FaInstagram },
+  { key: 'twitter', label: 'X (Twitter)', Icon: FaXTwitter },
+  { key: 'youtube', label: 'YouTube', Icon: FaYoutube },
+  { key: 'tiktok', label: 'TikTok', Icon: FaTiktok },
+] as const;
+
+const headingClass = 'text-sm font-semibold text-white mb-4';
+const linkClass = 'text-[0.9375rem] text-slate-300 hover:text-white transition-colors';
 
 export const Footer: React.FC = () => {
-  const currentYear = new Date().getFullYear();
-
-  const quickLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Request a Quote', path: '/request-quote' },
-    { name: 'Book a Consultation', path: '/book-consultation' },
-    { name: 'About Us', path: '/about' },
-    { name: 'Our Services', path: '/services' },
-    { name: 'Featured Projects', path: '/projects' },
-    { name: 'Technology News & Insights', path: '/blog' },
-    { name: 'Frequently Asked Questions', path: '/faq' },
-    { name: 'Contact & Inquiries', path: '/contact' },
-  ];
+  const year = new Date().getFullYear();
+  const telHref = `tel:${companyConfig.contact.primaryPhone.replace(/[^+\d]/g, '')}`;
 
   return (
-    <footer className="bg-[#071324] text-slate-300 border-t border-slate-800" aria-label="Company Footer">
-      {/* Geometric Balance Enterprise Trust Bar */}
-      <div className="border-b border-slate-800 py-4 px-4 sm:px-12 bg-slate-900/60">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-bold uppercase tracking-widest text-slate-400">
-          <div className="flex items-center gap-2 text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-[#00D4FF]" />
-            <span>Trusted by leading enterprises &amp; institutions</span>
+    <footer className="bg-navy-950 text-slate-300" aria-labelledby="footer-heading">
+      <h2 id="footer-heading" className="sr-only">
+        Footer
+      </h2>
+
+      {/* Newsletter band */}
+      <div className="border-b border-white/10">
+        <div className="container-page py-10 grid gap-6 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className="text-lg font-semibold text-white">Practical IT and security insights</p>
+            <p className="mt-1 text-[0.9375rem] text-slate-300 max-w-lg">
+              Occasional articles and company news from KJT TECHNOLOGIES. No spam — unsubscribe at any time.
+            </p>
           </div>
-          <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-12 text-slate-400">
-            <span className="font-serif tracking-wider hover:text-white transition">TECHCORE</span>
-            <span className="font-sans font-extrabold tracking-widest hover:text-white transition">AURORA SYSTEMS</span>
-            <span className="font-mono tracking-widest hover:text-[#00D4FF] transition">GLOBALSEC</span>
-            <span className="font-sans font-bold tracking-wider hover:text-white transition">NETLINK</span>
-          </div>
+          <NewsletterForm theme="dark" source="footer" />
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
-        {/* Upper Grid: 4 Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8 pb-14 border-b border-slate-800">
-          {/* Column 1: Company Profile & Motto (4 cols on lg) */}
-          <div className="lg:col-span-4 space-y-4">
-            <BrandLogo variant="dark" />
-
-            <div className="p-3.5 bg-slate-900/90 rounded-sm border border-slate-800 inline-block">
-              <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#00D4FF] mb-1">
-                Company Motto
-              </div>
-              <p className="text-sm font-semibold text-white italic">
-                “{companyConfig.motto}”
-              </p>
-            </div>
-
-            <p className="text-sm text-slate-400 leading-relaxed max-w-sm">
-              {companyConfig.shortDescription}
-            </p>
-
-            {/* Official Social Media Channels */}
-            <div className="pt-2">
-              <span className="text-xs font-bold text-slate-300 uppercase tracking-widest block mb-3">
-                Connect With Our Engineers
-              </span>
-              <SocialMediaIcons variant="circular" size="md" align="left" theme="colored" />
-            </div>
-          </div>
-
-          {/* Column 2: Quick Links (2 cols on lg) */}
-          <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#00D4FF]">
-              Quick Links
-            </h3>
-            <ul className="space-y-2.5">
-              {quickLinks.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    to={item.path}
-                    className="text-sm text-slate-400 hover:text-[#00D4FF] transition-colors inline-flex items-center gap-1 group"
+      <div className="container-page py-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="sm:col-span-2 lg:col-span-4 space-y-5">
+          <BrandLogo variant="dark" size="md" />
+          <p className="text-[0.9375rem] leading-relaxed text-slate-300 max-w-sm">{companyConfig.shortDescription}</p>
+          <ul className="flex flex-wrap gap-2" aria-label="Social media">
+            {socials.map(({ key, label, Icon }) => {
+              const href = companyConfig.socialLinks[key];
+              if (!href) return null;
+              return (
+                <li key={key}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${companyConfig.name} on ${label}`}
+                    className="inline-flex w-9 h-9 items-center justify-center rounded-md border border-white/15 text-slate-300 hover:text-white hover:border-white/40 transition-colors"
                   >
-                    <span className="group-hover:translate-x-0.5 transition-transform">
-                      {item.name}
-                    </span>
-                  </Link>
+                    <Icon size={16} />
+                  </a>
                 </li>
-              ))}
-            </ul>
-          </div>
+              );
+            })}
+          </ul>
+        </div>
 
-          {/* Column 3: Services (3 cols on lg) */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#00D4FF]">
-              Core Services
-            </h3>
-            <ul className="space-y-2.5">
-              {servicesData.map((svc) => (
-                <li key={svc.id}>
-                  <Link
-                    to={`/services/${svc.slug}`}
-                    className="text-sm text-slate-400 hover:text-[#00D4FF] transition-colors flex items-center justify-between group"
-                  >
-                    <span className="line-clamp-1 group-hover:text-white">
-                      {svc.title}
-                    </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 text-[#00D4FF] transition" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 4: Contact & Newsletter (3 cols on lg) */}
-          <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-[0.2em] text-[#00D4FF]">
-              Headquarters
-            </h3>
-            
-            <ul className="space-y-3 text-sm text-slate-400">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-[#00D4FF] flex-shrink-0 mt-0.5" />
-                <span>{companyConfig.address.fullFormatted}</span>
+        <nav className="lg:col-span-2" aria-label="Company">
+          <p className={headingClass}>Company</p>
+          <ul className="space-y-2.5">
+            {companyLinks.map((l) => (
+              <li key={l.path}>
+                <Link to={l.path} className={linkClass}>
+                  {l.name}
+                </Link>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-[#00D4FF] flex-shrink-0" />
-                <a
-                  href={`tel:${companyConfig.contact.primaryPhone.replace(/[^+\d]/g, '')}`}
-                  className="hover:text-[#00D4FF] transition"
-                >
+            ))}
+            {getStarted.map((l) => (
+              <li key={l.path}>
+                <Link to={l.path} className={linkClass}>
+                  {l.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <nav className="lg:col-span-3" aria-label="Services">
+          <p className={headingClass}>Services</p>
+          <ul className="space-y-2.5">
+            {featuredServices.map((s) => (
+              <li key={s.slug}>
+                <Link to={`/services/${s.slug}`} className={linkClass}>
+                  {s.title}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/services" className="text-[0.9375rem] font-medium text-accent-300 hover:text-white">
+                All services →
+              </Link>
+            </li>
+          </ul>
+        </nav>
+
+        <div className="lg:col-span-3">
+          <p className={headingClass}>Contact</p>
+          <ul className="space-y-3.5 text-[0.9375rem]">
+            <li className="flex gap-3">
+              <MapPin className="w-4 h-4 mt-1 flex-shrink-0 text-slate-400" aria-hidden="true" />
+              <span>{companyConfig.address.fullFormatted}</span>
+            </li>
+            <li className="flex gap-3">
+              <Phone className="w-4 h-4 mt-1 flex-shrink-0 text-slate-400" aria-hidden="true" />
+              <span className="flex flex-col">
+                <a href={telHref} className="hover:text-white">
                   {companyConfig.contact.primaryPhone}
                 </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-[#00D4FF] flex-shrink-0" />
                 <a
-                  href={`mailto:${companyConfig.contact.primaryEmail}`}
-                  className="hover:text-[#00D4FF] transition"
+                  href={`tel:${companyConfig.contact.secondaryPhone.replace(/[^+\d]/g, '')}`}
+                  className="hover:text-white"
                 >
-                  {companyConfig.contact.primaryEmail}
+                  {companyConfig.contact.secondaryPhone}
                 </a>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <span className="text-[#25D366] flex-shrink-0 flex items-center justify-center">
-                  <FaWhatsapp size={16} />
-                </span>
-                <a
-                  href={`https://wa.me/${companyConfig.whatsappNumber}?text=${encodeURIComponent(
-                    'Hello KJT TECHNOLOGIES. I would like to learn more about your technology services.'
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-emerald-400 hover:text-emerald-300 transition"
-                  aria-label="Direct WhatsApp chat with KJT TECHNOLOGIES"
-                >
-                  WhatsApp: +{companyConfig.whatsappNumber}
-                </a>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-[#00D4FF] flex-shrink-0 mt-0.5" />
-                <div>
-                  <p>{companyConfig.businessHours.weekdays}</p>
-                  <p className="text-xs text-[#00D4FF]/90 font-medium mt-0.5">
-                    {companyConfig.businessHours.emergencySupport}
-                  </p>
-                </div>
-              </li>
-            </ul>
-
-            <div className="pt-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-300 block mb-2">
-                Tech &amp; Security Newsletter
               </span>
-              <NewsletterForm theme="dark" />
-            </div>
-          </div>
-        </div>
-
-        {/* Discreet Administrator Access Bar */}
-        <div className="pt-6 pb-2 border-t border-slate-800/70 mt-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-slate-800 border border-slate-700/60 text-[#00D4FF]">
-                <Lock className="w-3 h-3" />
-              </span>
-              <span className="font-semibold text-slate-300">Website Administration</span>
-              <span className="text-slate-600 hidden sm:inline">&bull;</span>
-              <span className="text-slate-400 hidden sm:inline">Manage News &amp; Articles</span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <Link
-                to={typeof window !== 'undefined' && localStorage.getItem('kjt_admin_authenticated') === 'true' ? '/admin/dashboard' : '/admin/login'}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium text-slate-400 hover:text-[#00D4FF] hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 transition"
-                title="KJT Technologies CMS Portal"
+            </li>
+            <li className="flex gap-3">
+              <span className="mt-1 flex-shrink-0 text-slate-400"><FaWhatsapp size={16} /></span>
+              <a
+                href={companyConfig.contact.whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-white"
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#00D4FF]" />
-                <span>
-                  {typeof window !== 'undefined' && localStorage.getItem('kjt_admin_authenticated') === 'true'
-                    ? 'Manage News & Articles (Dashboard)'
-                    : 'Administrator Login'}
-                </span>
-              </Link>
-            </div>
-          </div>
+                Chat on WhatsApp
+              </a>
+            </li>
+            <li className="flex gap-3 min-w-0">
+              <Mail className="w-4 h-4 mt-1 flex-shrink-0 text-slate-400" aria-hidden="true" />
+              <a href={`mailto:${companyConfig.contact.primaryEmail}`} className="hover:text-white break-all">
+                {companyConfig.contact.primaryEmail}
+              </a>
+            </li>
+            <li className="flex gap-3">
+              <Clock className="w-4 h-4 mt-1 flex-shrink-0 text-slate-400" aria-hidden="true" />
+              <span className="flex flex-col">
+                <span>{companyConfig.businessHours.weekdays}</span>
+                <span>{companyConfig.businessHours.saturday}</span>
+              </span>
+            </li>
+          </ul>
         </div>
+      </div>
 
-        {/* Lower Row: Compliance, Copyright & Credits */}
-        <div className="pt-4 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <div className="flex flex-wrap items-center gap-4">
-            <span>
-              &copy; {currentYear} {companyConfig.legalName} All rights reserved.
-            </span>
-            <span className="text-slate-700 hidden sm:inline">&bull;</span>
-            <Link to="/privacy-policy" className="hover:text-[#00D4FF] transition underline underline-offset-4">
-              Privacy Policy
-            </Link>
-            <span className="text-slate-700">&bull;</span>
-            <Link to="/terms-and-conditions" className="hover:text-[#00D4FF] transition underline underline-offset-4">
-              Terms and Conditions
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-2 text-slate-400">
-            <ShieldCheck className="w-4 h-4 text-[#00D4FF]" />
-            <span>Designed and developed by <strong className="text-white font-bold">{companyConfig.name}</strong></span>
-          </div>
+      <div className="border-t border-white/10">
+        <div className="container-page py-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between text-sm text-slate-400">
+          <p>
+            &copy; {year} {companyConfig.legalName} All rights reserved.
+          </p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <li>
+              <Link to="/privacy-policy" className="hover:text-white">
+                Privacy policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/terms-and-conditions" className="hover:text-white">
+                Terms and conditions
+              </Link>
+            </li>
+            <li>
+              <Link to="/admin/login" className="hover:text-white" rel="nofollow">
+                Staff login
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </footer>

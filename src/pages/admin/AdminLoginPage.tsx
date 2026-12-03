@@ -195,6 +195,13 @@ export const AdminLoginPage: React.FC = () => {
     }
 
     if (!supabaseReady) {
+      // Demo login is a local-development convenience only. A production
+      // build without Supabase credentials must never grant admin access.
+      if ((import.meta as any).env?.DEV !== true) {
+        setErrorMsg('Administrator sign-in is unavailable: the authentication service is not configured for this deployment.');
+        setLoading(false);
+        return;
+      }
       if (emailTrimmed && passwordTrimmed.length >= 8) {
         const expiryTime = Date.now() + SESSION_DURATION_HOURS * 60 * 60 * 1000;
         localStorage.setItem('kjt_admin_authenticated', 'true');

@@ -1,450 +1,265 @@
 /**
  * =====================================================================
- * CONTACT FORM COMPONENT - KJT TECHNOLOGIES (Geometric Balance Theme)
+ * CONTACT FORM — KJT TECHNOLOGIES
  * =====================================================================
- * Features:
- * - Full Name, Email, Phone Number, Service Required (Dropdown), Subject, Message
- * - Honeypot spam prevention field (botcheck)
- * - Direct Web3Forms integration via environment variable or companyConfig
- * - Comprehensive client-side validation and responsive submission states
+ * Sends enquiries through Web3Forms (VITE_WEB3FORMS_ACCESS_KEY).
+ * - Client-side validation with accessible error messages
+ * - Hidden honeypot field (botcheck) for basic spam protection
+ * - Shows success ONLY when Web3Forms confirms delivery
+ * - If the key is missing, shows a clear error with direct contact details
  * =====================================================================
  */
 
-import React, { useState } from 'react';
-import { Send, CheckCircle2, AlertCircle, Loader2, ShieldCheck } from 'lucide-react';
+import React, { useId, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { companyConfig } from '../../config/company';
 import { servicesData } from '../../data/servicesData';
-import { WhatsAppButton } from './WhatsAppButton';
 
 interface ContactFormProps {
   defaultService?: string;
   className?: string;
+  title?: string;
 }
+
+const GENERAL = 'General enquiry';
+
+const emptyForm = (defaultService: string) => ({
+  fullName: '',
+  email: '',
+  phone: '',
+  service: defaultService || GENERAL,
+  subject: defaultService ? `Enquiry about ${defaultService}` : '',
+  message: '',
+  consent: false,
+  botcheck: '',
+});
 
 export const ContactForm: React.FC<ContactFormProps> = ({
   defaultService = '',
   className = '',
+  title = 'Send us a message',
 }) => {
-  const [formData, setFormData] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    service: defaultService || servicesData[0]?.title || 'Website Design and Development',
-    subject: defaultService ? `Inquiry regarding ${defaultService}` : '',
-    message: '',
-    consent: false,
-    // Honeypot field - must stay empty
-    botcheck: '',
-  });
+  const uid = useId();
+  const fid = (name: string) => `${uid}-${name}`;
 
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [formData, setFormData] = useState(() => emptyForm(defaultService));
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [sentName, setSentName] = useState('');
 
   const accessKey =
-    ((import.meta as any).env?.VITE_WEB3FORMS_ACCESS_KEY as string) ||
-    companyConfig.contactFormKey;
-
-  const isKeyConfigured =
-    accessKey &&
-    !accessKey.includes('YOUR_WEB3FORMS') &&
-    accessKey !== 'YOUR_WEB3FORMS_ACCESS_KEY';
+    ((import.meta as any).env?.VITE_WEB3FORMS_ACCESS_KEY as string) || companyConfig.contactFormKey;
+  const isKeyConfigured = Boolean(accessKey) && !accessKey.includes('YOUR_WEB3FORMS');
 
   const validateForm = () => {
-    const newErrors: { [key: string]: string } = {};
-
-    if (!formData.fullName.trim()) {
-      newErrors.fullName = 'Please enter your full name';
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.email.trim()) {
-      newErrors.email = 'Please enter your corporate or personal email';
-    } else if (!emailRegex.test(formData.email.trim())) {
-      newErrors.email = 'Please enter a valid email address';
-    }
-
-    const phoneDigits = formData.phone.replace(/\D/g, '');
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'Please provide a valid contact or WhatsApp phone number';
-    } else if (phoneDigits.length < 7) {
-      newErrors.phone = 'Please enter a valid phone number with at least 7 digits';
-    }
-
-    if (!formData.subject.trim()) {
-      newErrors.subject = 'Please provide a subject for your message';
-    }
-
-    if (!formData.message.trim()) {
-      newErrors.message = 'Please provide details about your project or inquiry';
-    } else if (formData.message.trim().length < 10) {
-      newErrors.message = 'Please provide at least 10 characters describing your request';
-    }
-
-    if (!formData.consent) {
-      newErrors.consent = 'You must agree to the privacy policy to submit your inquiry.';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const e: Record<string, string> = {};
+    if (!formData.fullName.trim()) e.fullName = 'Please enter your full name.';
+    if (!formData.email.trim()) e.email = 'Please enter your email address.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) e.email = 'Please enter a valid email address.';
+    const digits = formData.phone.replace(/\D/g, '');
+    if (!formData.phone.trim()) e.phone = 'Please enter a phone or WhatsApp number.';
+    else if (digits.length < 7) e.phone = 'Please enter a valid phone number.';
+    if (!formData.subject.trim()) e.subject = 'Please add a subject.';
+    if (formData.message.trim().length < 10) e.message = 'Please describe your request (at least 10 characters).';
+    if (!formData.consent) e.consent = 'Please confirm you agree to the privacy policy.';
+    setErrors(e);
+    return Object.keys(e).length === 0;
   };
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const target = e.target;
-    const name = target.name;
-    const value = target.type === 'checkbox' ? (target as HTMLInputElement).checked : target.value;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
-    }
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const t = e.target;
+    const value = t.type === 'checkbox' ? (t as HTMLInputElement).checked : t.value;
+    setFormData((prev) => ({ ...prev, [t.name]: value }));
+    if (errors[t.name]) setErrors((prev) => ({ ...prev, [t.name]: '' }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Honeypot validation: if bot filled this hidden field, silently reject
+    // Honeypot filled → silently drop (bots only)
     if (formData.botcheck) {
-      console.warn('Bot detected via honeypot field.');
       setStatus('success');
       return;
     }
-
-    if (!validateForm()) {
-      return;
-    }
+    if (!validateForm()) return;
 
     setStatus('submitting');
     setErrorMessage('');
 
-    try {
-      if (isKeyConfigured) {
-        const response = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-          },
-          body: JSON.stringify({
-            access_key: accessKey,
-            subject: `[KJT Inquiry] ${formData.subject} - from ${formData.fullName}`,
-            from_name: formData.fullName,
-            name: formData.fullName,
-            email: formData.email,
-            phone: formData.phone,
-            service: formData.service,
-            message: formData.message,
-          }),
-        });
-
-        const data = await response.json();
-        if (data.success) {
-          setStatus('success');
-          // Reset form fields after successful submission
-          setFormData({
-            fullName: '',
-            email: '',
-            phone: '',
-            service: defaultService || servicesData[0]?.title || 'Website Design and Development',
-            subject: defaultService ? `Inquiry regarding ${defaultService}` : '',
-            message: '',
-            consent: false,
-            botcheck: '',
-          });
-          setErrors({});
-        } else {
-          throw new Error(data.message || 'Submission was not accepted by the mail gateway.');
-        }
-      } else {
-        // Clear configuration guidance when Web3Forms key is not yet set
-        setStatus('error');
-        setErrorMessage(
-          'Web3Forms access key is not configured (VITE_WEB3FORMS_ACCESS_KEY). Please configure your key in environment settings or contact us directly at ' +
-            companyConfig.contact.primaryEmail +
-            '.'
-        );
-      }
-    } catch (err: any) {
-      console.error('Contact Form Error:', err);
+    if (!isKeyConfigured) {
+      console.error('[ContactForm] VITE_WEB3FORMS_ACCESS_KEY is not configured.');
       setStatus('error');
       setErrorMessage(
-        err.message ||
-          `Unable to send at this moment. Please reach out directly to ${companyConfig.contact.primaryEmail} or call ${companyConfig.contact.displayPhone}.`
+        `Our online form is temporarily unavailable. Please email ${companyConfig.contact.primaryEmail} or call ${companyConfig.contact.displayPhone}.`
+      );
+      return;
+    }
+
+    try {
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `[KJT Enquiry] ${formData.subject} - from ${formData.fullName}`,
+          from_name: formData.fullName,
+          name: formData.fullName,
+          email: formData.email,
+          phone: formData.phone,
+          service: formData.service,
+          message: formData.message,
+        }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || 'The message could not be delivered.');
+      }
+      setSentName(formData.fullName.trim());
+      setFormData(emptyForm(defaultService));
+      setErrors({});
+      setStatus('success');
+    } catch (err: any) {
+      console.error('[ContactForm] submission failed:', err);
+      setStatus('error');
+      setErrorMessage(
+        `We could not send your message. Please try again, email ${companyConfig.contact.primaryEmail} or call ${companyConfig.contact.displayPhone}.`
       );
     }
   };
 
+  const fieldError = (name: string) =>
+    errors[name] ? (
+      <p id={`${fid(name)}-error`} className="mt-1.5 text-sm text-red-700">
+        {errors[name]}
+      </p>
+    ) : null;
+
+  const aria = (name: string) => ({
+    id: fid(name),
+    name,
+    'aria-invalid': Boolean(errors[name]) || undefined,
+    'aria-describedby': errors[name] ? `${fid(name)}-error` : undefined,
+  });
+
   return (
-    <div className={`bg-slate-800/40 rounded-2xl border border-slate-700/50 shadow-xl p-6 sm:p-8 lg:p-10 text-slate-200 ${className}`}>
+    <div className={`@container rounded-lg border border-line bg-white p-6 sm:p-8 ${className}`}>
       {status === 'success' ? (
-        <div className="text-center py-10 space-y-4">
-          <div className="w-16 h-16 bg-[#00D4FF]/20 text-[#00D4FF] rounded-full flex items-center justify-center mx-auto border border-[#00D4FF]/30">
-            <CheckCircle2 className="w-8 h-8" />
-          </div>
-          <h3 className="text-2xl font-bold text-white">Inquiry Successfully Received!</h3>
-          <p className="text-slate-300 max-w-md mx-auto text-sm leading-relaxed">
-            Thank you, <span className="font-bold text-white">{formData.fullName}</span>. An engineer from <span className="text-[#00D4FF] font-semibold">{companyConfig.name}</span> will review your technical requirements for <strong>{formData.service}</strong> and respond within 2 to 4 business hours.
+        <div className="py-6 text-center" role="status">
+          <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" aria-hidden="true" />
+          <h3 className="mt-4 text-xl font-semibold text-navy-900">Message sent</h3>
+          <p className="mx-auto mt-2 max-w-md text-[0.9375rem] leading-relaxed text-ink-muted">
+            Thank you{sentName ? `, ${sentName}` : ''}. Your message has been delivered to our team and we will reply by
+            email or phone. For anything urgent, call {companyConfig.contact.displayPhone}.
           </p>
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <button
-              onClick={() => {
-                setStatus('idle');
-                setFormData({
-                  fullName: '',
-                  email: '',
-                  phone: '',
-                  service: servicesData[0]?.title || 'Website Design and Development',
-                  subject: '',
-                  message: '',
-                  botcheck: '',
-                });
-                setErrors({});
-              }}
-              className="px-6 py-2.5 rounded-sm bg-slate-900 text-xs font-bold uppercase tracking-widest text-[#00D4FF] hover:bg-slate-800 border border-slate-700 transition cursor-pointer"
-            >
-              Send Another Inquiry
-            </button>
-            <WhatsAppButton
-              variant="service"
-              serviceName={formData.service || 'Technology Services'}
-              label="Continue on WhatsApp"
-              className="px-6 py-2.5 rounded-sm text-xs font-bold uppercase tracking-widest"
-            />
-          </div>
+          <button
+            type="button"
+            onClick={() => setStatus('idle')}
+            className="mt-6 text-sm font-semibold text-brand-600 hover:text-brand-700"
+          >
+            Send another message
+          </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-          <div className="border-b border-slate-800 pb-4 mb-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-[#00D4FF] block mb-1">
-              Direct Communication Channel
-            </span>
-            <h3 className="text-xl font-bold text-white">
-              Request a Technical Consultation or Quote
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
-              Fill out this form and our engineering team will respond promptly with recommendations and itemized pricing.
-            </p>
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <h3 className="text-lg font-semibold text-navy-900">{title}</h3>
+
+          {/* Honeypot: hidden from people, often filled by bots */}
+          <div className="hidden" aria-hidden="true">
+            <label>
+              Leave this field empty
+              <input type="text" name="botcheck" tabIndex={-1} autoComplete="off" value={formData.botcheck} onChange={handleChange} />
+            </label>
           </div>
 
-          {status === 'error' && (
-            <div className="p-4 bg-red-950/60 border border-red-800/80 rounded-sm flex items-start gap-3 text-red-300 text-xs leading-relaxed">
-              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-red-400" />
-              <div>
-                <strong className="block text-white font-bold">Submission Notice:</strong>
-                {errorMessage}
-              </div>
-            </div>
-          )}
-
-          {/* Honeypot field (hidden from human view for anti-spam) */}
-          <div style={{ display: 'none' }} aria-hidden="true">
-            <label htmlFor="botcheck">Do not fill this field</label>
-            <input
-              type="text"
-              id="botcheck"
-              name="botcheck"
-              value={formData.botcheck}
-              onChange={handleChange}
-              tabIndex={-1}
-              autoComplete="off"
-            />
-          </div>
-
-          {/* Name and Email */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid gap-5 @md:grid-cols-2">
             <div>
-              <label htmlFor="fullName" className="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">
-                Full Name <span className="text-[#00D4FF]">*</span>
+              <label htmlFor={fid('fullName')} className="form-label">
+                Full name
               </label>
-              <input
-                type="text"
-                id="fullName"
-                name="fullName"
-                required
-                value={formData.fullName}
-                onChange={handleChange}
-                placeholder="e.g. Samuel K. Johnson"
-                className={`w-full px-4 py-2.5 rounded-sm bg-slate-900/90 border ${
-                  errors.fullName ? 'border-red-500' : 'border-slate-700'
-                } text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF] text-sm transition`}
-              />
-              {errors.fullName && (
-                <p className="text-red-400 text-xs mt-1">{errors.fullName}</p>
-              )}
+              <input type="text" autoComplete="name" className="form-input" value={formData.fullName} onChange={handleChange} {...aria('fullName')} />
+              {fieldError('fullName')}
             </div>
-
             <div>
-              <label htmlFor="email" className="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">
-                Email Address <span className="text-[#00D4FF]">*</span>
+              <label htmlFor={fid('email')} className="form-label">
+                Email
               </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                required
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="name@company.com"
-                className={`w-full px-4 py-2.5 rounded-sm bg-slate-900/90 border ${
-                  errors.email ? 'border-red-500' : 'border-slate-700'
-                } text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF] text-sm transition`}
-              />
-              {errors.email && (
-                <p className="text-red-400 text-xs mt-1">{errors.email}</p>
-              )}
+              <input type="email" autoComplete="email" className="form-input" value={formData.email} onChange={handleChange} {...aria('email')} />
+              {fieldError('email')}
             </div>
-          </div>
-
-          {/* Phone Number and Service Required */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="phone" className="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">
-                Phone / WhatsApp Number <span className="text-[#00D4FF]">*</span>
+              <label htmlFor={fid('phone')} className="form-label">
+                Phone / WhatsApp
               </label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                required
-                value={formData.phone}
-                onChange={handleChange}
-                placeholder="+1 (555) 000-0000"
-                className={`w-full px-4 py-2.5 rounded-sm bg-slate-900/90 border ${
-                  errors.phone ? 'border-red-500' : 'border-slate-700'
-                } text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF] text-sm transition`}
-              />
-              {errors.phone && (
-                <p className="text-red-400 text-xs mt-1">{errors.phone}</p>
-              )}
+              <input type="tel" autoComplete="tel" className="form-input" value={formData.phone} onChange={handleChange} {...aria('phone')} />
+              {fieldError('phone')}
             </div>
-
             <div>
-              <label htmlFor="service" className="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">
-                Service Required <span className="text-[#00D4FF]">*</span>
+              <label htmlFor={fid('service')} className="form-label">
+                Service
               </label>
-              <select
-                id="service"
-                name="service"
-                value={formData.service}
-                onChange={handleChange}
-                className="w-full px-4 py-2.5 rounded-sm bg-slate-900/90 border border-slate-700 text-white focus:outline-none focus:border-[#00D4FF] text-sm transition"
-              >
+              <select className="form-input" value={formData.service} onChange={handleChange} {...aria('service')}>
+                <option value={GENERAL}>{GENERAL}</option>
                 {servicesData.map((s) => (
-                  <option key={s.id} value={s.title}>
+                  <option key={s.slug} value={s.title}>
                     {s.title}
                   </option>
                 ))}
-                <option value="General IT Consultation">General IT Consultation</option>
-                <option value="Urgent Cyber Incident Response">Urgent Cyber Incident Response</option>
-                <option value="Custom Integrated Solution">Custom Integrated Solution</option>
               </select>
             </div>
           </div>
 
-          {/* Subject Field */}
           <div>
-            <label htmlFor="subject" className="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">
-              Subject <span className="text-[#00D4FF]">*</span>
+            <label htmlFor={fid('subject')} className="form-label">
+              Subject
             </label>
-            <input
-              type="text"
-              id="subject"
-              name="subject"
-              required
-              value={formData.subject}
-              onChange={handleChange}
-              placeholder="e.g., CCTV Installation for Warehouse or School Management System Demo"
-              className={`w-full px-4 py-2.5 rounded-sm bg-slate-900/90 border ${
-                errors.subject ? 'border-red-500' : 'border-slate-700'
-              } text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF] text-sm transition`}
-            />
-            {errors.subject && (
-              <p className="text-red-400 text-xs mt-1">{errors.subject}</p>
-            )}
+            <input type="text" className="form-input" value={formData.subject} onChange={handleChange} {...aria('subject')} />
+            {fieldError('subject')}
           </div>
 
-          {/* Message Field */}
           <div>
-            <label htmlFor="message" className="block text-[11px] font-bold uppercase tracking-widest text-slate-300 mb-1.5">
-              Message &amp; Project Requirements <span className="text-[#00D4FF]">*</span>
+            <label htmlFor={fid('message')} className="form-label">
+              Message
             </label>
-            <textarea
-              id="message"
-              name="message"
-              required
-              rows={4}
-              value={formData.message}
-              onChange={handleChange}
-              placeholder="Tell us about your organization, current systems, project timeline, and specific goals..."
-              className={`w-full px-4 py-2.5 rounded-sm bg-slate-900/90 border ${
-                errors.message ? 'border-red-500' : 'border-slate-700'
-              } text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF] text-sm transition resize-y`}
-            />
-            {errors.message && (
-              <p className="text-red-400 text-xs mt-1">{errors.message}</p>
-            )}
+            <textarea rows={5} className="form-input resize-y" value={formData.message} onChange={handleChange} {...aria('message')} />
+            {fieldError('message')}
           </div>
 
-          {/* Consent Checkbox */}
           <div>
-            <label htmlFor="consent" className="flex items-start gap-3 cursor-pointer select-none">
+            <label htmlFor={fid('consent')} className="flex items-start gap-3 text-sm text-ink-muted">
               <input
                 type="checkbox"
-                id="consent"
-                name="consent"
                 checked={formData.consent}
                 onChange={handleChange}
-                className="mt-1 w-4 h-4 rounded border-slate-700 bg-slate-900 text-[#00D4FF] focus:ring-[#00D4FF] focus:ring-offset-slate-900 cursor-pointer"
+                className="mt-0.5 h-4 w-4 flex-shrink-0 rounded border-slate-300 accent-brand-600"
+                {...aria('consent')}
               />
-              <span className="text-xs text-slate-300 leading-relaxed">
-                I agree to the processing of my contact information in accordance with KJT TECHNOLOGIES{' '}
-                <a
-                  href="/privacy-policy"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#00D4FF] underline hover:text-white"
-                >
-                  Privacy Policy
-                </a>
-                . <span className="text-[#00D4FF]">*</span>
+              <span>
+                I agree that KJT TECHNOLOGIES may use these details to respond to my enquiry, as described in the{' '}
+                <Link to="/privacy-policy" className="text-brand-600 underline underline-offset-2">
+                  privacy policy
+                </Link>
+                .
               </span>
             </label>
-            {errors.consent && (
-              <p className="text-red-400 text-xs mt-1">{errors.consent}</p>
-            )}
+            {fieldError('consent')}
           </div>
 
-          {/* Submit Button & Privacy Notice */}
-          <div className="pt-2">
-            <button
-              type="submit"
-              disabled={status === 'submitting'}
-              className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-[#00D4FF] to-[#0055FF] text-[#0A192F] font-bold rounded-sm shadow-lg shadow-[#00D4FF]/20 hover:brightness-110 active:brightness-90 transition-all duration-200 inline-flex items-center justify-center gap-2 text-xs uppercase tracking-widest cursor-pointer disabled:opacity-70"
-            >
-              {status === 'submitting' ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#0A192F]" />
-                  <span>Submitting Securely...</span>
-                </>
-              ) : (
-                <>
-                  <span>Send Message</span>
-                  <Send className="w-4 h-4 text-[#0A192F]" />
-                </>
-              )}
-            </button>
-            <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-3">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#00D4FF] flex-shrink-0" />
-              <span>
-                Protected under strict confidentiality. Your contact information is never shared.
-              </span>
+          {status === 'error' && errorMessage && (
+            <div role="alert" className="flex gap-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+              <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+              <span>{errorMessage}</span>
             </div>
-          </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={status === 'submitting'}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-5 py-3 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            {status === 'submitting' && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {status === 'submitting' ? 'Sending…' : 'Send message'}
+          </button>
         </form>
       )}
     </div>

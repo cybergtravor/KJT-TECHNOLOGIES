@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { ArrowUp } from 'lucide-react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
-import { ArrowUp } from 'lucide-react';
 import { CookieConsent } from '../common/CookieConsent';
 import { WhatsAppButton } from '../common/WhatsAppButton';
 
@@ -10,57 +10,56 @@ export const Layout: React.FC = () => {
   const { pathname } = useLocation();
   const [showBackToTop, setShowBackToTop] = useState(false);
 
-  // Scroll to top on route change
+  // Start every new page at the top
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as any });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [pathname]);
 
-  // Back to top visibility listener
   useEffect(() => {
-    const handleScroll = () => {
-      setShowBackToTop(window.scrollY > 350);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setShowBackToTop(window.scrollY > 600);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <div className="min-h-screen flex flex-col bg-[#0A192F] text-slate-200 selection:bg-[#00D4FF] selection:text-[#0A192F]">
-      {/* Navigation */}
+    <div className="min-h-screen flex flex-col bg-white text-ink">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-navy-900 focus:shadow"
+      >
+        Skip to main content
+      </a>
       <Navbar />
 
-      {/* Main Content Area */}
-      <main className="flex-grow">
-        <Outlet />
+      <main id="main-content" className="flex-grow">
+        <Suspense
+          fallback={
+            <div className="min-h-[60vh] flex items-center justify-center" role="status">
+              <span className="h-6 w-6 rounded-full border-2 border-slate-300 border-t-brand-600 animate-spin" />
+              <span className="sr-only">Loading…</span>
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
 
-      {/* Corporate Footer */}
       <Footer />
-
-      {/* Cookie Consent Notification */}
       <CookieConsent />
 
-      {/* Floating Action Buttons Container */}
-      <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3 pointer-events-none">
-        {/* WhatsApp Quick Inquiries Float */}
-        <WhatsAppButton />
-
-        {/* Back to Top Button */}
+      {/* Floating actions */}
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end gap-3 pointer-events-none">
         {showBackToTop && (
           <button
-            onClick={scrollToTop}
-            id="back-to-top-button"
-            className="pointer-events-auto w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-900/90 hover:bg-slate-800 text-[#00D4FF] border border-slate-700/80 flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
-            aria-label="Scroll back to top"
-            title="Scroll to top"
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="pointer-events-auto w-10 h-10 rounded-full bg-white text-navy-900 border border-line shadow-md flex items-center justify-center hover:bg-slate-50"
+            aria-label="Back to top"
           >
             <ArrowUp className="w-5 h-5" />
           </button>
         )}
+        <WhatsAppButton />
       </div>
     </div>
   );

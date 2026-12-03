@@ -33,6 +33,8 @@ export interface CompanyConfig {
   logoPath: string;
   logo: {
     path: string;
+    onDarkPath: string;
+    markPath: string;
     alt: string;
     textLogo: string;
     accentWord: string;
@@ -41,7 +43,6 @@ export interface CompanyConfig {
   // CUSTOMIZE HERE: Favicon Icon Paths (located in public/)
   faviconPaths: {
     ico: string;
-    svg: string;
     png16: string;
     png32: string;
     appleTouchIcon: string;
@@ -168,11 +169,16 @@ export const companyConfig: CompanyConfig = {
   websiteUrl: "https://kjttechnologies.com",
 
   // CUSTOMIZE HERE: Primary company logo file path (stored in public/images/branding/)
-  logoPath: "/images/branding/kjt-technologies-logo.png",
+  // kjt-logo.png         → transparent version for white / light backgrounds
+  // kjt-logo-on-dark.png → official app-icon mark + white wordmark for navy backgrounds
+  // kjt-technologies-logo.png is the untouched master file supplied by the company.
+  logoPath: "/images/branding/kjt-logo.png",
 
   // CUSTOMIZE HERE: Logo metadata and visual text styling
   logo: {
-    path: "/images/branding/kjt-technologies-logo.png",
+    path: "/images/branding/kjt-logo.png",
+    onDarkPath: "/images/branding/kjt-logo-on-dark.png",
+    markPath: "/images/branding/kjt-mark.png",
     alt: "KJT TECHNOLOGIES — Accelerating Innovation, Securing Data",
     textLogo: "KJT",
     accentWord: "TECHNOLOGIES",
@@ -181,12 +187,10 @@ export const companyConfig: CompanyConfig = {
   // CUSTOMIZE HERE: Favicon files placed inside public/ directory.
   // Replace these image files when rebranding:
   // - public/favicon.ico (Standard browser icon)
-  // - public/favicon.svg (Modern vector browser icon)
   // - public/favicon-16x16.png & favicon-32x32.png (Desktop tabs)
   // - public/apple-touch-icon.png (Apple iOS home screen bookmark, 180x180)
   faviconPaths: {
     ico: "/favicon.ico",
-    svg: "/favicon.svg",
     png16: "/favicon-16x16.png",
     png32: "/favicon-32x32.png",
     appleTouchIcon: "/apple-touch-icon.png",

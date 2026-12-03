@@ -184,7 +184,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     }
 
     // // CUSTOMIZE HERE: Set the official domain so search engines can find the complete logo URL.
-    const absoluteLogoUrl = `${seoConfig.siteUrl.replace(/\/$/, '')}/images/branding/kjt-technologies-logo.png`;
+    const absoluteLogoUrl = `${seoConfig.siteUrl.replace(/\/$/, '')}/images/branding/kjt-logo.png`;
 
     // Base Corporate Organization Schema
     const organizationSchema = {

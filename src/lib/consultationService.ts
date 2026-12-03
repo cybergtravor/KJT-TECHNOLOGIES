@@ -400,6 +400,7 @@ export async function submitConsultationBooking(
   };
 
   // 2. Insert into Supabase if configured
+  let supabaseSuccess = false;
   if (isSupabaseConfigured() && supabase) {
     try {
       const dbRow = {
@@ -434,14 +435,14 @@ export async function submitConsultationBooking(
           };
         }
         console.warn('Supabase booking insert notice:', error.message);
+      } else {
+        supabaseSuccess = true;
       }
     } catch (err: any) {
       console.warn('Supabase connection error for booking:', err?.message || err);
     }
   }
 
-  // 3. Save to localStorage
-  saveLocalBookings([newBooking, ...localList]);
 
   // 4. Trigger Web3Forms notification email to company
   const accessKey =
@@ -453,9 +454,10 @@ export async function submitConsultationBooking(
     !accessKey.includes('YOUR_WEB3FORMS') &&
     accessKey !== 'YOUR_WEB3FORMS_ACCESS_KEY';
 
+  let emailSuccess = false;
   if (isKeyConfigured) {
     try {
-      fetch('https://api.web3forms.com/submit', {
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -480,11 +482,28 @@ export async function submitConsultationBooking(
           status: 'Pending Confirmation',
           timestamp: newBooking.createdAt,
         }),
-      }).catch((e) => console.warn('Email gateway notice:', e));
+      });
+      const result = await response.json().catch(() => ({}));
+      emailSuccess = Boolean(result?.success);
+      if (!emailSuccess) console.warn('Web3Forms rejected the booking notification:', result?.message);
     } catch (e) {
-      // Non-blocking
+      console.warn('Web3Forms request failed:', e);
     }
   }
+
+  // Only confirm the booking request if it reached the company.
+  const delivered = supabaseSuccess || emailSuccess;
+  const devLocalOnly = !delivered && (import.meta as any).env?.DEV === true;
+  if (!delivered && !devLocalOnly) {
+    return {
+      success: false,
+      error: `We could not send your booking request right now. Please try again, or call us on ${companyConfig.contact.displayPhone}.`,
+    };
+  }
+  if (devLocalOnly) console.warn('[DEV] Booking saved to this browser only — configure Supabase or Web3Forms.');
+
+  // Keep a local copy for the admin dashboard's offline view
+  saveLocalBookings([newBooking, ...localList]);
 
   return {
     success: true,

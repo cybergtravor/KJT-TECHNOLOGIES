@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 import { servicesData } from '../data/servicesData';
 import { SEOHead } from '../components/common/SEOHead';
+import { PageHeader } from '../components/common/PageHeader';
 import { companyConfig } from '../config/company';
 import { WhatsAppButton } from '../components/common/WhatsAppButton';
 import {
@@ -353,7 +354,7 @@ export const QuoteRequestPage: React.FC = () => {
   ];
 
   return (
-    <div className="bg-[#0A192F] text-slate-200 min-h-screen">
+    <div className="bg-white text-ink min-h-screen">
       <SEOHead
         title="Request a Detailed Project Quotation | KJT TECHNOLOGIES"
         description="Submit your enterprise project specifications for custom software, web & mobile applications, CCTV security installation, networking, or cybersecurity audits. Receive a transparent itemized quotation."
@@ -364,78 +365,59 @@ export const QuoteRequestPage: React.FC = () => {
         ]}
       />
 
-      {/* Hero Header */}
-      <section className="relative py-16 lg:py-20 bg-[#071324] border-b border-slate-800">
-        <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(#00D4FF 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-          }}
-        />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#00D4FF]/10 border border-[#00D4FF]/30 text-[#00D4FF] text-xs font-bold uppercase tracking-[0.2em] rounded-sm mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Fast &bull; Transparent &bull; Confidential NDA</span>
-          </div>
-
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
-            Smart Project Quotation Request
-          </h1>
-
-          <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            Provide your technical specifications, timeline, and goals below. Our senior engineering architects will review your requirements and prepare an itemized commercial proposal.
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        title="Request a quote"
+        breadcrumbs={[{ label: 'Request a quote' }]}
+        intro="Tell us about your project in a few short steps. We review every request and reply with a written proposal or follow-up questions."
+      />
 
       {/* Main Quotation Container */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
         {submittedQuotation ? (
           /* SUCCESS CONFIRMATION SCREEN */
-          <div className="bg-slate-900/90 rounded-2xl border border-[#00D4FF]/40 p-8 sm:p-12 shadow-2xl space-y-8 text-center animate-fadeIn">
-            <div className="w-16 h-16 rounded-full bg-[#00D4FF]/20 text-[#00D4FF] border border-[#00D4FF]/40 flex items-center justify-center mx-auto shadow-lg shadow-[#00D4FF]/20">
+          <div className="bg-white rounded-lg border border-brand-600/40 p-8 sm:p-12 space-y-8 text-center animate-fadeIn">
+            <div className="w-16 h-16 rounded-full bg-brand-50 text-brand-600 border border-brand-600/40 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-9 h-9" />
             </div>
 
             <div className="space-y-3">
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#00D4FF]">
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-600">
                 Submission Received Successfully
               </span>
-              <h2 className="text-2xl sm:text-3xl font-bold text-white">
+              <h2 className="text-2xl sm:text-3xl font-bold text-navy-900">
                 Thank You, {submittedQuotation.fullName}
               </h2>
-              <p className="text-sm text-slate-300 max-w-xl mx-auto leading-relaxed">
-                Your project quotation request has been securely dispatched to the KJT TECHNOLOGIES solutions team. A certified engineer will review your deliverables and contact you via your preferred method ({submittedQuotation.preferredContactMethod}).
+              <p className="text-sm text-ink max-w-xl mx-auto leading-relaxed">
+                Your quotation request has been received by the KJT TECHNOLOGIES team. We will review your requirements and contact you by your preferred method ({submittedQuotation.preferredContactMethod}).
               </p>
             </div>
 
             {/* Reference Number Card */}
-            <div className="bg-[#050D1A] border border-slate-700/80 rounded-xl p-6 max-w-md mx-auto space-y-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-400 block">
-                Official Quotation Reference Number
+            <div className="bg-surface-muted border border-slate-300 rounded-md p-6 max-w-md mx-auto space-y-2">
+              <span className="text-xs font-bold uppercase tracking-widest text-ink-muted block">
+                Your reference number
               </span>
-              <div className="text-2xl sm:text-3xl font-mono font-extrabold text-[#00D4FF] tracking-wider selection:bg-[#00D4FF] selection:text-[#0A192F]">
+              <div className="text-2xl sm:text-3xl font-mono font-extrabold text-brand-600 tracking-wider selection:bg-brand-100 selection:text-navy-900">
                 {submittedQuotation.referenceNumber}
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-ink-muted">
                 Please quote this reference number in all future communications or inquiries.
               </p>
             </div>
 
             {/* Next Steps Summary */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left max-w-2xl mx-auto pt-2">
-              <div className="p-4 bg-slate-800/60 rounded-xl border border-slate-700/60 space-y-1">
-                <span className="text-[10px] font-bold uppercase text-[#00D4FF]">1. Technical Audit</span>
-                <p className="text-xs text-slate-300">Engineers review your project requirements and scope.</p>
+              <div className="p-4 bg-surface-muted rounded-md border border-slate-300 space-y-1">
+                <span className="text-[10px] font-bold uppercase text-brand-600">1. Review</span>
+                <p className="text-xs text-ink">We review your requirements and scope.</p>
               </div>
-              <div className="p-4 bg-slate-800/60 rounded-xl border border-slate-700/60 space-y-1">
-                <span className="text-[10px] font-bold uppercase text-[#00D4FF]">2. Cost Breakdown</span>
-                <p className="text-xs text-slate-300">Itemized quotation prepared in UGX based on deliverables.</p>
+              <div className="p-4 bg-surface-muted rounded-md border border-slate-300 space-y-1">
+                <span className="text-[10px] font-bold uppercase text-brand-600">2. Proposal</span>
+                <p className="text-xs text-ink">We prepare an itemised quotation for the agreed deliverables.</p>
               </div>
-              <div className="p-4 bg-slate-800/60 rounded-xl border border-slate-700/60 space-y-1">
-                <span className="text-[10px] font-bold uppercase text-[#00D4FF]">3. Direct Dispatch</span>
-                <p className="text-xs text-slate-300">Sent via official email &amp; WhatsApp within 24 business hours.</p>
+              <div className="p-4 bg-surface-muted rounded-md border border-slate-300 space-y-1">
+                <span className="text-[10px] font-bold uppercase text-brand-600">3. Follow-up</span>
+                <p className="text-xs text-ink">We send it to you, or contact you first if we need more details.</p>
               </div>
             </div>
 
@@ -446,13 +428,13 @@ export const QuoteRequestPage: React.FC = () => {
                 variant="quote-followup"
                 quoteReference={submittedQuotation.referenceNumber}
                 label="Follow Up via WhatsApp"
-                className="px-6 py-3 rounded-xl text-xs"
+                className="px-6 py-3 rounded-md text-xs"
               />
 
               {/* Consultation booking button as required */}
               <Link
                 to={`/book-consultation?service=${encodeURIComponent(submittedQuotation.services[0] || '')}`}
-                className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#00D4FF] to-[#0055FF] text-[#0A192F] hover:brightness-110 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition"
+                className="px-6 py-3 rounded-md bg-brand-600 text-white hover:bg-brand-700 font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-2 transition"
               >
                 <Calendar className="w-4 h-4" />
                 <span>Schedule Live Consultation</span>
@@ -462,7 +444,7 @@ export const QuoteRequestPage: React.FC = () => {
             <div className="pt-4">
               <Link
                 to="/"
-                className="text-xs font-semibold text-slate-400 hover:text-white transition inline-flex items-center gap-1.5"
+                className="text-xs font-semibold text-ink-muted hover:text-navy-900 transition inline-flex items-center gap-1.5"
               >
                 <span>Return to KJT Homepage</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -472,7 +454,7 @@ export const QuoteRequestPage: React.FC = () => {
         ) : (
           <div className="space-y-8">
             {/* Step Progress Bar */}
-            <div className="bg-slate-900/80 rounded-2xl border border-slate-800 p-4 sm:p-6 shadow-xl">
+            <div className="bg-white rounded-lg border border-line p-4 sm:p-6">
               <div className="grid grid-cols-5 gap-2 sm:gap-4">
                 {stepsList.map((step) => {
                   const isCompleted = step.num < currentStep;
@@ -490,19 +472,19 @@ export const QuoteRequestPage: React.FC = () => {
                       disabled={step.num > currentStep}
                       className={`flex flex-col items-center gap-1.5 text-center transition-all ${
                         isCompleted
-                          ? 'text-[#00D4FF] cursor-pointer hover:opacity-80'
+                          ? 'text-brand-600 cursor-pointer hover:opacity-80'
                           : isActive
-                          ? 'text-white font-bold'
-                          : 'text-slate-500 cursor-not-allowed'
+                          ? 'text-navy-900 font-bold'
+                          : 'text-ink-subtle cursor-not-allowed'
                       }`}
                     >
                       <div
                         className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                           isCompleted
-                            ? 'bg-[#00D4FF] text-[#0A192F]'
+                            ? 'bg-brand-600 text-navy-900'
                             : isActive
-                            ? 'bg-transparent border-2 border-[#00D4FF] text-[#00D4FF]'
-                            : 'bg-slate-800 text-slate-400'
+                            ? 'bg-transparent border-2 border-brand-600 text-brand-600'
+                            : 'bg-slate-100 text-ink-muted'
                         }`}
                       >
                         {isCompleted ? <CheckCircle2 className="w-4 h-4" /> : step.num}
@@ -516,16 +498,16 @@ export const QuoteRequestPage: React.FC = () => {
               </div>
 
               {/* Visual Track Line */}
-              <div className="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+              <div className="w-full bg-slate-100 h-1.5 rounded-full mt-4 overflow-hidden">
                 <div
-                  className="bg-gradient-to-r from-[#00D4FF] to-[#0055FF] h-full transition-all duration-300"
+                  className="bg-brand-600 h-full transition-all duration-300"
                   style={{ width: `${((currentStep - 1) / 4) * 100}%` }}
                 />
               </div>
             </div>
 
             {/* Interactive Form Card */}
-            <form onSubmit={handleSubmit} noValidate className="bg-slate-900/60 rounded-2xl border border-slate-800 p-6 sm:p-10 shadow-2xl space-y-8">
+            <form onSubmit={handleSubmit} noValidate className="bg-white rounded-lg border border-line p-6 sm:p-10 space-y-8">
               {/* Spam Honeypot (hidden) */}
               <div className="hidden" aria-hidden="true">
                 <label htmlFor="quote-botcheck">Leave this field blank</label>
@@ -545,14 +527,14 @@ export const QuoteRequestPage: React.FC = () => {
               {/* ============================================================ */}
               {currentStep === 1 && (
                 <div className="space-y-6 animate-fadeIn">
-                  <div className="border-b border-slate-800 pb-4">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[#00D4FF] block mb-1">
+                  <div className="border-b border-line pb-4">
+                    <span className="text-xs font-bold uppercase tracking-widest text-brand-600 block mb-1">
                       Step 1 of 5
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-bold text-white">
+                    <h2 className="text-xl sm:text-2xl font-bold text-navy-900">
                       Client &amp; Contact Details
                     </h2>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       Provide contact information for receiving the formal quotation and scope assessment.
                     </p>
                   </div>
@@ -560,8 +542,8 @@ export const QuoteRequestPage: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {/* Full Name */}
                     <div className="space-y-1.5 sm:col-span-2">
-                      <label htmlFor="client-fullname" className="text-xs font-semibold text-slate-300 block">
-                        Full Name or Representative <span className="text-rose-400">*</span>
+                      <label htmlFor="client-fullname" className="text-xs font-semibold text-ink block">
+                        Full Name or Representative <span className="text-red-700">*</span>
                       </label>
                       <input
                         id="client-fullname"
@@ -569,16 +551,16 @@ export const QuoteRequestPage: React.FC = () => {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="e.g. Eng. David Mukasa"
-                        className={`w-full px-4 py-3 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] transition ${
-                          errors.fullName ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                        className={`w-full px-4 py-3 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 transition ${
+                          errors.fullName ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                         }`}
                       />
-                      {errors.fullName && <p className="text-[11px] text-rose-400">{errors.fullName}</p>}
+                      {errors.fullName && <p className="text-[11px] text-red-700">{errors.fullName}</p>}
                     </div>
 
                     {/* Company / Organisation */}
                     <div className="space-y-1.5">
-                      <label htmlFor="client-company" className="text-xs font-semibold text-slate-300 block">
+                      <label htmlFor="client-company" className="text-xs font-semibold text-ink block">
                         Company or Organisation Name
                       </label>
                       <input
@@ -587,14 +569,14 @@ export const QuoteRequestPage: React.FC = () => {
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
                         placeholder="e.g. Mukasa Logistics Ltd (or Individual)"
-                        className="w-full px-4 py-3 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] transition"
+                        className="w-full px-4 py-3 bg-white rounded-md border border-line text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 transition"
                       />
                     </div>
 
                     {/* Location */}
                     <div className="space-y-1.5">
-                      <label htmlFor="client-location" className="text-xs font-semibold text-slate-300 block">
-                        Town, District or Location <span className="text-rose-400">*</span>
+                      <label htmlFor="client-location" className="text-xs font-semibold text-ink block">
+                        Town, District or Location <span className="text-red-700">*</span>
                       </label>
                       <input
                         id="client-location"
@@ -602,17 +584,17 @@ export const QuoteRequestPage: React.FC = () => {
                         value={location}
                         onChange={(e) => setLocation(e.target.value)}
                         placeholder="e.g. Kampala, Entebbe, Jinja, or International"
-                        className={`w-full px-4 py-3 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] transition ${
-                          errors.location ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                        className={`w-full px-4 py-3 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 transition ${
+                          errors.location ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                         }`}
                       />
-                      {errors.location && <p className="text-[11px] text-rose-400">{errors.location}</p>}
+                      {errors.location && <p className="text-[11px] text-red-700">{errors.location}</p>}
                     </div>
 
                     {/* Email */}
                     <div className="space-y-1.5">
-                      <label htmlFor="client-email" className="text-xs font-semibold text-slate-300 block">
-                        Email Address <span className="text-rose-400">*</span>
+                      <label htmlFor="client-email" className="text-xs font-semibold text-ink block">
+                        Email Address <span className="text-red-700">*</span>
                       </label>
                       <input
                         id="client-email"
@@ -620,17 +602,17 @@ export const QuoteRequestPage: React.FC = () => {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="david@company.com"
-                        className={`w-full px-4 py-3 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] transition ${
-                          errors.email ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                        className={`w-full px-4 py-3 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 transition ${
+                          errors.email ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                         }`}
                       />
-                      {errors.email && <p className="text-[11px] text-rose-400">{errors.email}</p>}
+                      {errors.email && <p className="text-[11px] text-red-700">{errors.email}</p>}
                     </div>
 
                     {/* Phone */}
                     <div className="space-y-1.5">
-                      <label htmlFor="client-phone" className="text-xs font-semibold text-slate-300 block">
-                        Telephone Number <span className="text-rose-400">*</span>
+                      <label htmlFor="client-phone" className="text-xs font-semibold text-ink block">
+                        Telephone Number <span className="text-red-700">*</span>
                       </label>
                       <input
                         id="client-phone"
@@ -639,16 +621,16 @@ export const QuoteRequestPage: React.FC = () => {
                         onBlur={handlePhoneBlur}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+256 700 000 000"
-                        className={`w-full px-4 py-3 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] transition ${
-                          errors.phone ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                        className={`w-full px-4 py-3 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 transition ${
+                          errors.phone ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                         }`}
                       />
-                      {errors.phone && <p className="text-[11px] text-rose-400">{errors.phone}</p>}
+                      {errors.phone && <p className="text-[11px] text-red-700">{errors.phone}</p>}
                     </div>
 
                     {/* WhatsApp */}
                     <div className="space-y-1.5">
-                      <label htmlFor="client-whatsapp" className="text-xs font-semibold text-slate-300 block">
+                      <label htmlFor="client-whatsapp" className="text-xs font-semibold text-ink block">
                         WhatsApp Number
                       </label>
                       <input
@@ -657,20 +639,20 @@ export const QuoteRequestPage: React.FC = () => {
                         value={whatsapp}
                         onChange={(e) => setWhatsapp(e.target.value)}
                         placeholder="+256 700 000 000"
-                        className="w-full px-4 py-3 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] transition"
+                        className="w-full px-4 py-3 bg-white rounded-md border border-line text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 transition"
                       />
                     </div>
 
                     {/* Preferred Contact Method */}
                     <div className="space-y-1.5">
-                      <label htmlFor="client-contact-method" className="text-xs font-semibold text-slate-300 block">
+                      <label htmlFor="client-contact-method" className="text-xs font-semibold text-ink block">
                         Preferred Contact Method
                       </label>
                       <select
                         id="client-contact-method"
                         value={preferredContactMethod}
                         onChange={(e) => setPreferredContactMethod(e.target.value as any)}
-                        className="w-full px-4 py-3 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#00D4FF] transition cursor-pointer"
+                        className="w-full px-4 py-3 bg-white rounded-md border border-line text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-brand-600 transition cursor-pointer"
                       >
                         <option value="email">Email Address</option>
                         <option value="phone">Direct Phone Call</option>
@@ -686,20 +668,20 @@ export const QuoteRequestPage: React.FC = () => {
               {/* ============================================================ */}
               {currentStep === 2 && (
                 <div className="space-y-6 animate-fadeIn">
-                  <div className="border-b border-slate-800 pb-4">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[#00D4FF] block mb-1">
+                  <div className="border-b border-line pb-4">
+                    <span className="text-xs font-bold uppercase tracking-widest text-brand-600 block mb-1">
                       Step 2 of 5
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-bold text-white">
+                    <h2 className="text-xl sm:text-2xl font-bold text-navy-900">
                       Select Required Services
                     </h2>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       Choose one or multiple capabilities from our standard engineering catalog or describe custom needs.
                     </p>
                   </div>
 
                   {errors.services && (
-                    <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-xs flex items-center gap-2">
+                    <div className="p-3 bg-red-50 border border-red-200 rounded-md text-red-700 text-xs flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 flex-shrink-0" />
                       <span>{errors.services}</span>
                     </div>
@@ -714,14 +696,14 @@ export const QuoteRequestPage: React.FC = () => {
                         <div
                           key={svc.id}
                           onClick={() => toggleService(svc.title)}
-                          className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                          className={`p-3.5 rounded-md border transition-all cursor-pointer flex items-start justify-between gap-3 ${
                             isSelected
-                              ? 'bg-[#00D4FF]/10 border-[#00D4FF] text-white shadow-sm'
-                              : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                              ? 'bg-brand-50 border-brand-600 text-navy-900 shadow-sm'
+                              : 'bg-white border-line text-ink hover:border-slate-400'
                           }`}
                         >
                           <div>
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#00D4FF] block mb-0.5">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-brand-600 block mb-0.5">
                               {svc.badge}
                             </span>
                             <h4 className="text-xs sm:text-sm font-semibold">{svc.title}</h4>
@@ -730,8 +712,8 @@ export const QuoteRequestPage: React.FC = () => {
                           <div
                             className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 mt-0.5 transition ${
                               isSelected
-                                ? 'bg-[#00D4FF] border-[#00D4FF] text-[#0A192F]'
-                                : 'border-slate-700 bg-slate-900'
+                                ? 'bg-brand-600 border-brand-600 text-navy-900'
+                                : 'border-slate-300 bg-surface-muted'
                             }`}
                           >
                             {isSelected && <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />}
@@ -743,14 +725,14 @@ export const QuoteRequestPage: React.FC = () => {
                     {/* "Other" Option */}
                     <div
                       onClick={() => setHasOtherService(!hasOtherService)}
-                      className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-3 ${
+                      className={`p-3.5 rounded-md border transition-all cursor-pointer flex items-start justify-between gap-3 ${
                         hasOtherService
-                          ? 'bg-[#00D4FF]/10 border-[#00D4FF] text-white'
-                          : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                          ? 'bg-brand-50 border-brand-600 text-navy-900'
+                          : 'bg-white border-line text-ink hover:border-slate-400'
                       }`}
                     >
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-0.5">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-ink-muted block mb-0.5">
                           Custom
                         </span>
                         <h4 className="text-xs sm:text-sm font-semibold">Other (Custom Requirement)</h4>
@@ -759,8 +741,8 @@ export const QuoteRequestPage: React.FC = () => {
                       <div
                         className={`w-5 h-5 rounded-md border flex items-center justify-center flex-shrink-0 mt-0.5 transition ${
                           hasOtherService
-                            ? 'bg-[#00D4FF] border-[#00D4FF] text-[#0A192F]'
-                            : 'border-slate-700 bg-slate-900'
+                            ? 'bg-brand-600 border-brand-600 text-navy-900'
+                            : 'border-slate-300 bg-surface-muted'
                         }`}
                       >
                         {hasOtherService && <CheckCircle2 className="w-3.5 h-3.5 stroke-[3]" />}
@@ -770,9 +752,9 @@ export const QuoteRequestPage: React.FC = () => {
 
                   {/* If Other is checked, show description field as mandated */}
                   {hasOtherService && (
-                    <div className="space-y-1.5 p-4 bg-slate-950/80 rounded-xl border border-slate-800 animate-fadeIn">
-                      <label htmlFor="other-service-desc" className="text-xs font-semibold text-slate-300 block">
-                        Describe the Custom Technical Service or Scope <span className="text-rose-400">*</span>
+                    <div className="space-y-1.5 p-4 bg-white rounded-md border border-line animate-fadeIn">
+                      <label htmlFor="other-service-desc" className="text-xs font-semibold text-ink block">
+                        Describe the Custom Technical Service or Scope <span className="text-red-700">*</span>
                       </label>
                       <textarea
                         id="other-service-desc"
@@ -780,17 +762,17 @@ export const QuoteRequestPage: React.FC = () => {
                         value={otherServiceDescription}
                         onChange={(e) => setOtherServiceDescription(e.target.value)}
                         placeholder="Describe any specialized hardware, legacy integrations, custom scripting, or custom engineering tasks..."
-                        className="w-full px-4 py-3 bg-slate-900 rounded-xl border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
+                        className="w-full px-4 py-3 bg-surface-muted rounded-md border border-slate-300 text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"
                       />
                       {errors.otherServiceDescription && (
-                        <p className="text-[11px] text-rose-400">{errors.otherServiceDescription}</p>
+                        <p className="text-[11px] text-red-700">{errors.otherServiceDescription}</p>
                       )}
                     </div>
                   )}
 
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-ink-muted">
                     Selected services:{' '}
-                    <span className="text-[#00D4FF] font-bold">
+                    <span className="text-brand-600 font-bold">
                       {selectedServices.length + (hasOtherService ? 1 : 0)} selected
                     </span>
                   </div>
@@ -802,14 +784,14 @@ export const QuoteRequestPage: React.FC = () => {
               {/* ============================================================ */}
               {currentStep === 3 && (
                 <div className="space-y-6 animate-fadeIn">
-                  <div className="border-b border-slate-800 pb-4">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[#00D4FF] block mb-1">
+                  <div className="border-b border-line pb-4">
+                    <span className="text-xs font-bold uppercase tracking-widest text-brand-600 block mb-1">
                       Step 3 of 5
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-bold text-white">
+                    <h2 className="text-xl sm:text-2xl font-bold text-navy-900">
                       Project Details &amp; Specifications
                     </h2>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       Tell our solutions architects what you are building, target users, and key features.
                     </p>
                   </div>
@@ -817,8 +799,8 @@ export const QuoteRequestPage: React.FC = () => {
                   <div className="space-y-4">
                     {/* Project Title */}
                     <div className="space-y-1.5">
-                      <label htmlFor="proj-title" className="text-xs font-semibold text-slate-300 block">
-                        Project Title or Working Name <span className="text-rose-400">*</span>
+                      <label htmlFor="proj-title" className="text-xs font-semibold text-ink block">
+                        Project Title or Working Name <span className="text-red-700">*</span>
                       </label>
                       <input
                         id="proj-title"
@@ -826,26 +808,26 @@ export const QuoteRequestPage: React.FC = () => {
                         value={projectTitle}
                         onChange={(e) => setProjectTitle(e.target.value)}
                         placeholder="e.g. Uganda Campus Biometric Attendance & Tuition Portal"
-                        className={`w-full px-4 py-3 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                          errors.projectTitle ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                        className={`w-full px-4 py-3 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                          errors.projectTitle ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                         }`}
                       />
-                      {errors.projectTitle && <p className="text-[11px] text-rose-400">{errors.projectTitle}</p>}
+                      {errors.projectTitle && <p className="text-[11px] text-red-700">{errors.projectTitle}</p>}
                     </div>
 
                     {/* New vs Improvement */}
                     <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-slate-300 block">
-                        Is this a new project or an improvement to an existing system? <span className="text-rose-400">*</span>
+                      <label className="text-xs font-semibold text-ink block">
+                        Is this a new project or an improvement to an existing system? <span className="text-red-700">*</span>
                       </label>
                       <div className="grid grid-cols-2 gap-3">
                         <button
                           type="button"
                           onClick={() => setProjectType('new')}
-                          className={`py-3 px-4 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 ${
+                          className={`py-3 px-4 rounded-md border text-xs font-bold transition flex items-center justify-center gap-2 ${
                             projectType === 'new'
-                              ? 'bg-[#00D4FF]/10 border-[#00D4FF] text-[#00D4FF]'
-                              : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white'
+                              ? 'bg-brand-50 border-brand-600 text-brand-600'
+                              : 'bg-white border-line text-ink-muted hover:text-navy-900'
                           }`}
                         >
                           <Sparkles className="w-4 h-4" />
@@ -854,10 +836,10 @@ export const QuoteRequestPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setProjectType('improvement')}
-                          className={`py-3 px-4 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 ${
+                          className={`py-3 px-4 rounded-md border text-xs font-bold transition flex items-center justify-center gap-2 ${
                             projectType === 'improvement'
-                              ? 'bg-[#00D4FF]/10 border-[#00D4FF] text-[#00D4FF]'
-                              : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white'
+                              ? 'bg-brand-50 border-brand-600 text-brand-600'
+                              : 'bg-white border-line text-ink-muted hover:text-navy-900'
                           }`}
                         >
                           <Layers className="w-4 h-4" />
@@ -868,8 +850,8 @@ export const QuoteRequestPage: React.FC = () => {
 
                     {/* Description */}
                     <div className="space-y-1.5">
-                      <label htmlFor="proj-description" className="text-xs font-semibold text-slate-300 block">
-                        Description of the Project <span className="text-rose-400">*</span>
+                      <label htmlFor="proj-description" className="text-xs font-semibold text-ink block">
+                        Description of the Project <span className="text-red-700">*</span>
                       </label>
                       <textarea
                         id="proj-description"
@@ -877,18 +859,18 @@ export const QuoteRequestPage: React.FC = () => {
                         value={projectDescription}
                         onChange={(e) => setProjectDescription(e.target.value)}
                         placeholder="Provide a comprehensive summary of what your business or institution intends to accomplish..."
-                        className={`w-full px-4 py-3 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                          errors.projectDescription ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                        className={`w-full px-4 py-3 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                          errors.projectDescription ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                         }`}
                       />
-                      {errors.projectDescription && <p className="text-[11px] text-rose-400">{errors.projectDescription}</p>}
+                      {errors.projectDescription && <p className="text-[11px] text-red-700">{errors.projectDescription}</p>}
                     </div>
 
                     {/* Main Goals & Target Users in 2 columns */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label htmlFor="proj-goals" className="text-xs font-semibold text-slate-300 block">
-                          Main Project Goals <span className="text-rose-400">*</span>
+                        <label htmlFor="proj-goals" className="text-xs font-semibold text-ink block">
+                          Main Project Goals <span className="text-red-700">*</span>
                         </label>
                         <textarea
                           id="proj-goals"
@@ -896,16 +878,16 @@ export const QuoteRequestPage: React.FC = () => {
                           value={mainGoals}
                           onChange={(e) => setMainGoals(e.target.value)}
                           placeholder="e.g. Automate report card generation, prevent payroll fraud..."
-                          className={`w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                            errors.mainGoals ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                          className={`w-full px-4 py-2.5 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                            errors.mainGoals ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                           }`}
                         />
-                        {errors.mainGoals && <p className="text-[11px] text-rose-400">{errors.mainGoals}</p>}
+                        {errors.mainGoals && <p className="text-[11px] text-red-700">{errors.mainGoals}</p>}
                       </div>
 
                       <div className="space-y-1.5">
-                        <label htmlFor="proj-users" className="text-xs font-semibold text-slate-300 block">
-                          Target Users <span className="text-rose-400">*</span>
+                        <label htmlFor="proj-users" className="text-xs font-semibold text-ink block">
+                          Target Users <span className="text-red-700">*</span>
                         </label>
                         <textarea
                           id="proj-users"
@@ -913,18 +895,18 @@ export const QuoteRequestPage: React.FC = () => {
                           value={targetUsers}
                           onChange={(e) => setTargetUsers(e.target.value)}
                           placeholder="e.g. School bursars, 1,200 students, IT administrators..."
-                          className={`w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                            errors.targetUsers ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                          className={`w-full px-4 py-2.5 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                            errors.targetUsers ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                           }`}
                         />
-                        {errors.targetUsers && <p className="text-[11px] text-rose-400">{errors.targetUsers}</p>}
+                        {errors.targetUsers && <p className="text-[11px] text-red-700">{errors.targetUsers}</p>}
                       </div>
                     </div>
 
                     {/* Required Features */}
                     <div className="space-y-1.5">
-                      <label htmlFor="proj-features" className="text-xs font-semibold text-slate-300 block">
-                        Required Features / Modules <span className="text-rose-400">*</span>
+                      <label htmlFor="proj-features" className="text-xs font-semibold text-ink block">
+                        Required Features / Modules <span className="text-red-700">*</span>
                       </label>
                       <textarea
                         id="proj-features"
@@ -932,17 +914,17 @@ export const QuoteRequestPage: React.FC = () => {
                         value={requiredFeatures}
                         onChange={(e) => setRequiredFeatures(e.target.value)}
                         placeholder="List specific functionalities (e.g. Mobile money payment gateway, SMS notifications, fingerprint scanner integration, export to Excel)..."
-                        className={`w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF] ${
-                          errors.requiredFeatures ? 'border-rose-500 ring-1 ring-rose-500' : 'border-slate-800'
+                        className={`w-full px-4 py-2.5 bg-white rounded-md border text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 ${
+                          errors.requiredFeatures ? 'border-red-600 ring-1 ring-red-600' : 'border-line'
                         }`}
                       />
-                      {errors.requiredFeatures && <p className="text-[11px] text-rose-400">{errors.requiredFeatures}</p>}
+                      {errors.requiredFeatures && <p className="text-[11px] text-red-700">{errors.requiredFeatures}</p>}
                     </div>
 
                     {/* Existing URL & Preferred Tech in 2 columns */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label htmlFor="proj-existing-url" className="text-xs font-semibold text-slate-300 block">
+                        <label htmlFor="proj-existing-url" className="text-xs font-semibold text-ink block">
                           Existing Website or System URL (Optional)
                         </label>
                         <input
@@ -951,12 +933,12 @@ export const QuoteRequestPage: React.FC = () => {
                           value={existingUrl}
                           onChange={(e) => setExistingUrl(e.target.value)}
                           placeholder="https://example.com"
-                          className="w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
+                          className="w-full px-4 py-2.5 bg-white rounded-md border border-line text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"
                         />
                       </div>
 
                       <div className="space-y-1.5">
-                        <label htmlFor="proj-tech" className="text-xs font-semibold text-slate-300 block">
+                        <label htmlFor="proj-tech" className="text-xs font-semibold text-ink block">
                           Preferred Technology, if known (Optional)
                         </label>
                         <input
@@ -965,14 +947,14 @@ export const QuoteRequestPage: React.FC = () => {
                           value={preferredTechnology}
                           onChange={(e) => setPreferredTechnology(e.target.value)}
                           placeholder="e.g. React, Node.js, Python, Hikvision, Mikrotik..."
-                          className="w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
+                          className="w-full px-4 py-2.5 bg-white rounded-md border border-line text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"
                         />
                       </div>
                     </div>
 
                     {/* File Upload Zone (Private Storage) */}
                     <div className="space-y-2 pt-2">
-                      <label className="text-xs font-semibold text-slate-300 block">
+                      <label className="text-xs font-semibold text-ink block">
                         Optional Specification Documents &amp; Reference Images
                       </label>
 
@@ -980,13 +962,13 @@ export const QuoteRequestPage: React.FC = () => {
                         onDragOver={(e) => e.preventDefault()}
                         onDrop={handleDrop}
                         onClick={() => fileInputRef.current?.click()}
-                        className="p-6 rounded-2xl border-2 border-dashed border-slate-700 hover:border-[#00D4FF] bg-slate-950/50 text-center cursor-pointer transition space-y-2 group"
+                        className="p-6 rounded-lg border-2 border-dashed border-slate-300 hover:border-brand-600 bg-surface-muted text-center cursor-pointer transition space-y-2 group"
                       >
-                        <UploadCloud className="w-8 h-8 text-slate-400 group-hover:text-[#00D4FF] mx-auto transition-transform group-hover:-translate-y-0.5" />
-                        <div className="text-xs text-slate-300">
-                          <span className="font-bold text-[#00D4FF]">Click to upload</span> or drag and drop files here
+                        <UploadCloud className="w-8 h-8 text-ink-muted group-hover:text-brand-600 mx-auto transition-transform group-hover:-translate-y-0.5" />
+                        <div className="text-xs text-ink">
+                          <span className="font-bold text-brand-600">Click to upload</span> or drag and drop files here
                         </div>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-ink-subtle">
                           PDF, Word (.docx), Excel (.xlsx), PowerPoint (.pptx), TXT, PNG, JPG, or WEBP (Up to 10MB per file, max 5 files)
                         </p>
                         <input
@@ -1000,7 +982,7 @@ export const QuoteRequestPage: React.FC = () => {
                       </div>
 
                       {fileError && (
-                        <p className="text-xs text-rose-400 flex items-center gap-1.5">
+                        <p className="text-xs text-red-700 flex items-center gap-1.5">
                           <AlertCircle className="w-3.5 h-3.5" />
                           <span>{fileError}</span>
                         </p>
@@ -1009,19 +991,19 @@ export const QuoteRequestPage: React.FC = () => {
                       {/* File preview chips */}
                       {attachedFiles.length > 0 && (
                         <div className="space-y-2 pt-2">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-ink-muted block">
                             Attached Files ({attachedFiles.length}/5):
                           </span>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {attachedFiles.map((file, i) => (
                               <div
                                 key={i}
-                                className="flex items-center justify-between p-2.5 bg-slate-950 rounded-xl border border-slate-800 text-xs"
+                                className="flex items-center justify-between p-2.5 bg-white rounded-md border border-line text-xs"
                               >
                                 <div className="flex items-center gap-2 truncate">
-                                  <FileText className="w-4 h-4 text-[#00D4FF] flex-shrink-0" />
-                                  <span className="truncate text-slate-200">{file.name}</span>
-                                  <span className="text-[10px] text-slate-500 flex-shrink-0">
+                                  <FileText className="w-4 h-4 text-brand-600 flex-shrink-0" />
+                                  <span className="truncate text-ink">{file.name}</span>
+                                  <span className="text-[10px] text-ink-subtle flex-shrink-0">
                                     ({(file.size / 1024).toFixed(0)} KB)
                                   </span>
                                 </div>
@@ -1031,7 +1013,7 @@ export const QuoteRequestPage: React.FC = () => {
                                     e.stopPropagation();
                                     removeFile(i);
                                   }}
-                                  className="p-1 text-slate-400 hover:text-rose-400 transition"
+                                  className="p-1 text-ink-muted hover:text-red-700 transition"
                                   aria-label="Remove attached file"
                                 >
                                   <X className="w-3.5 h-3.5" />
@@ -1051,22 +1033,22 @@ export const QuoteRequestPage: React.FC = () => {
               {/* ============================================================ */}
               {currentStep === 4 && (
                 <div className="space-y-6 animate-fadeIn">
-                  <div className="border-b border-slate-800 pb-4">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[#00D4FF] block mb-1">
+                  <div className="border-b border-line pb-4">
+                    <span className="text-xs font-bold uppercase tracking-widest text-brand-600 block mb-1">
                       Step 4 of 5
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-bold text-white">
+                    <h2 className="text-xl sm:text-2xl font-bold text-navy-900">
                       Budget &amp; Delivery Timeline
                     </h2>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       All standard project estimates are benchmarked in Uganda Shillings (UGX).
                     </p>
                   </div>
 
                   {/* Budget Options */}
                   <div className="space-y-3">
-                    <label className="text-xs font-semibold text-slate-300 block">
-                      Estimated Project Budget (UGX) <span className="text-rose-400">*</span>
+                    <label className="text-xs font-semibold text-ink block">
+                      Estimated Project Budget (UGX) <span className="text-red-700">*</span>
                     </label>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1075,15 +1057,15 @@ export const QuoteRequestPage: React.FC = () => {
                           key={opt}
                           type="button"
                           onClick={() => setBudgetRange(opt)}
-                          className={`p-3.5 rounded-xl border text-left transition-all ${
+                          className={`p-3.5 rounded-md border text-left transition-all ${
                             budgetRange === opt
-                              ? 'bg-[#00D4FF]/10 border-[#00D4FF] text-white shadow-sm'
-                              : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                              ? 'bg-brand-50 border-brand-600 text-navy-900 shadow-sm'
+                              : 'bg-white border-line text-ink hover:border-slate-400'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold">{opt}</span>
-                            {budgetRange === opt && <CheckCircle2 className="w-4 h-4 text-[#00D4FF]" />}
+                            {budgetRange === opt && <CheckCircle2 className="w-4 h-4 text-brand-600" />}
                           </div>
                         </button>
                       ))}
@@ -1092,8 +1074,8 @@ export const QuoteRequestPage: React.FC = () => {
 
                   {/* Timeline Options */}
                   <div className="space-y-3 pt-2">
-                    <label className="text-xs font-semibold text-slate-300 block">
-                      Expected Timeline <span className="text-rose-400">*</span>
+                    <label className="text-xs font-semibold text-ink block">
+                      Expected Timeline <span className="text-red-700">*</span>
                     </label>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1102,15 +1084,15 @@ export const QuoteRequestPage: React.FC = () => {
                           key={opt}
                           type="button"
                           onClick={() => setTimeline(opt)}
-                          className={`p-3.5 rounded-xl border text-left transition-all ${
+                          className={`p-3.5 rounded-md border text-left transition-all ${
                             timeline === opt
-                              ? 'bg-[#00D4FF]/10 border-[#00D4FF] text-white shadow-sm'
-                              : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                              ? 'bg-brand-50 border-brand-600 text-navy-900 shadow-sm'
+                              : 'bg-white border-line text-ink hover:border-slate-400'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-bold">{opt}</span>
-                            {timeline === opt && <CheckCircle2 className="w-4 h-4 text-[#00D4FF]" />}
+                            {timeline === opt && <CheckCircle2 className="w-4 h-4 text-brand-600" />}
                           </div>
                         </button>
                       ))}
@@ -1120,7 +1102,7 @@ export const QuoteRequestPage: React.FC = () => {
                   {/* Dates & Deadlines */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                     <div className="space-y-1.5">
-                      <label htmlFor="proj-start-date" className="text-xs font-semibold text-slate-300 block">
+                      <label htmlFor="proj-start-date" className="text-xs font-semibold text-ink block">
                         Preferred Start Date (Optional)
                       </label>
                       <input
@@ -1128,12 +1110,12 @@ export const QuoteRequestPage: React.FC = () => {
                         type="date"
                         value={preferredStartDate}
                         onChange={(e) => setPreferredStartDate(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
+                        className="w-full px-4 py-2.5 bg-white rounded-md border border-line text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-brand-600"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label htmlFor="proj-deadline" className="text-xs font-semibold text-slate-300 block">
+                      <label htmlFor="proj-deadline" className="text-xs font-semibold text-ink block">
                         Target Project Deadline (Optional)
                       </label>
                       <input
@@ -1141,28 +1123,28 @@ export const QuoteRequestPage: React.FC = () => {
                         type="date"
                         value={deadline}
                         onChange={(e) => setDeadline(e.target.value)}
-                        className="w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
+                        className="w-full px-4 py-2.5 bg-white rounded-md border border-line text-sm text-navy-900 focus:outline-none focus:ring-2 focus:ring-brand-600"
                       />
                     </div>
                   </div>
 
                   {/* Flexible Deadline Checkbox */}
-                  <div className="flex items-center gap-3 p-3 bg-slate-950/50 rounded-xl border border-slate-800">
+                  <div className="flex items-center gap-3 p-3 bg-surface-muted rounded-md border border-line">
                     <input
                       id="deadline-flex"
                       type="checkbox"
                       checked={isDeadlineFlexible}
                       onChange={(e) => setIsDeadlineFlexible(e.target.checked)}
-                      className="w-4 h-4 rounded text-[#00D4FF] focus:ring-[#00D4FF] bg-slate-900 border-slate-700"
+                      className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 bg-surface-muted border-slate-300"
                     />
-                    <label htmlFor="deadline-flex" className="text-xs text-slate-300 cursor-pointer">
+                    <label htmlFor="deadline-flex" className="text-xs text-ink cursor-pointer">
                       Is this deadline flexible? (Recommended for agile phased milestones)
                     </label>
                   </div>
 
                   {/* Additional Comments */}
                   <div className="space-y-1.5">
-                    <label htmlFor="proj-comments" className="text-xs font-semibold text-slate-300 block">
+                    <label htmlFor="proj-comments" className="text-xs font-semibold text-ink block">
                       Additional Comments, SLA Constraints or Requirements
                     </label>
                     <textarea
@@ -1171,7 +1153,7 @@ export const QuoteRequestPage: React.FC = () => {
                       value={additionalComments}
                       onChange={(e) => setAdditionalComments(e.target.value)}
                       placeholder="e.g. Needs payment via bank wire or mobile money, requires on-site training in Jinja..."
-                      className="w-full px-4 py-2.5 bg-slate-950/70 rounded-xl border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]"
+                      className="w-full px-4 py-2.5 bg-white rounded-md border border-line text-sm text-navy-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600"
                     />
                   </div>
                 </div>
@@ -1182,14 +1164,14 @@ export const QuoteRequestPage: React.FC = () => {
               {/* ============================================================ */}
               {currentStep === 5 && (
                 <div className="space-y-6 animate-fadeIn">
-                  <div className="border-b border-slate-800 pb-4">
-                    <span className="text-xs font-bold uppercase tracking-widest text-[#00D4FF] block mb-1">
+                  <div className="border-b border-line pb-4">
+                    <span className="text-xs font-bold uppercase tracking-widest text-brand-600 block mb-1">
                       Step 5 of 5
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-bold text-white">
+                    <h2 className="text-xl sm:text-2xl font-bold text-navy-900">
                       Review Quotation Summary
                     </h2>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-ink-muted mt-1">
                       Please verify all technical requirements before submitting to the KJT solutions team.
                     </p>
                   </div>
@@ -1197,57 +1179,57 @@ export const QuoteRequestPage: React.FC = () => {
                   {/* Review Cards */}
                   <div className="space-y-4">
                     {/* Section 1 Review */}
-                    <div className="p-4 bg-slate-950/70 rounded-xl border border-slate-800 space-y-2">
+                    <div className="p-4 bg-white rounded-md border border-line space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#00D4FF]">
+                        <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
                           1. Client &amp; Contact
                         </span>
                         <button
                           type="button"
                           onClick={() => setCurrentStep(1)}
-                          className="text-[11px] font-semibold text-slate-400 hover:text-white underline cursor-pointer"
+                          className="text-[11px] font-semibold text-ink-muted hover:text-navy-900 underline cursor-pointer"
                         >
                           Edit
                         </button>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Name</span>
-                          <span className="text-white font-medium">{fullName}</span>
+                          <span className="text-ink-subtle block text-[10px]">Name</span>
+                          <span className="text-navy-900 font-medium">{fullName}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Company</span>
-                          <span className="text-white font-medium">{company || 'Individual'}</span>
+                          <span className="text-ink-subtle block text-[10px]">Company</span>
+                          <span className="text-navy-900 font-medium">{company || 'Individual'}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Email</span>
-                          <span className="text-white font-medium truncate block">{email}</span>
+                          <span className="text-ink-subtle block text-[10px]">Email</span>
+                          <span className="text-navy-900 font-medium truncate block">{email}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Phone / WhatsApp</span>
-                          <span className="text-white font-medium">{phone}</span>
+                          <span className="text-ink-subtle block text-[10px]">Phone / WhatsApp</span>
+                          <span className="text-navy-900 font-medium">{phone}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Location</span>
-                          <span className="text-white font-medium">{location}</span>
+                          <span className="text-ink-subtle block text-[10px]">Location</span>
+                          <span className="text-navy-900 font-medium">{location}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Preferred Contact</span>
-                          <span className="text-white font-medium uppercase text-[11px]">{preferredContactMethod}</span>
+                          <span className="text-ink-subtle block text-[10px]">Preferred Contact</span>
+                          <span className="text-navy-900 font-medium uppercase text-[11px]">{preferredContactMethod}</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Section 2 Review */}
-                    <div className="p-4 bg-slate-950/70 rounded-xl border border-slate-800 space-y-2">
+                    <div className="p-4 bg-white rounded-md border border-line space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#00D4FF]">
+                        <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
                           2. Selected Services
                         </span>
                         <button
                           type="button"
                           onClick={() => setCurrentStep(2)}
-                          className="text-[11px] font-semibold text-slate-400 hover:text-white underline cursor-pointer"
+                          className="text-[11px] font-semibold text-ink-muted hover:text-navy-900 underline cursor-pointer"
                         >
                           Edit
                         </button>
@@ -1256,13 +1238,13 @@ export const QuoteRequestPage: React.FC = () => {
                         {selectedServices.map((svc) => (
                           <span
                             key={svc}
-                            className="px-2.5 py-1 bg-slate-900 rounded-md border border-slate-700 text-xs text-slate-200"
+                            className="px-2.5 py-1 bg-surface-muted rounded-md border border-slate-300 text-xs text-ink"
                           >
                             {svc}
                           </span>
                         ))}
                         {hasOtherService && (
-                          <span className="px-2.5 py-1 bg-[#00D4FF]/10 border border-[#00D4FF]/40 text-xs text-[#00D4FF]">
+                          <span className="px-2.5 py-1 bg-brand-50 border border-brand-600/40 text-xs text-brand-600">
                             Custom: {otherServiceDescription}
                           </span>
                         )}
@@ -1270,69 +1252,69 @@ export const QuoteRequestPage: React.FC = () => {
                     </div>
 
                     {/* Section 3 Review */}
-                    <div className="p-4 bg-slate-950/70 rounded-xl border border-slate-800 space-y-2">
+                    <div className="p-4 bg-white rounded-md border border-line space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#00D4FF]">
+                        <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
                           3. Project Scope
                         </span>
                         <button
                           type="button"
                           onClick={() => setCurrentStep(3)}
-                          className="text-[11px] font-semibold text-slate-400 hover:text-white underline cursor-pointer"
+                          className="text-[11px] font-semibold text-ink-muted hover:text-navy-900 underline cursor-pointer"
                         >
                           Edit
                         </button>
                       </div>
                       <div className="space-y-1.5 text-xs">
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Title</span>
-                          <span className="text-white font-semibold">{projectTitle}</span>
+                          <span className="text-ink-subtle block text-[10px]">Title</span>
+                          <span className="text-navy-900 font-semibold">{projectTitle}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Overview</span>
-                          <p className="text-slate-300 line-clamp-2">{projectDescription}</p>
+                          <span className="text-ink-subtle block text-[10px]">Overview</span>
+                          <p className="text-ink line-clamp-2">{projectDescription}</p>
                         </div>
                         <div className="grid grid-cols-2 gap-2 pt-1">
                           <div>
-                            <span className="text-slate-500 block text-[10px]">Type</span>
-                            <span className="text-slate-200 font-medium">
+                            <span className="text-ink-subtle block text-[10px]">Type</span>
+                            <span className="text-ink font-medium">
                               {projectType === 'new' ? 'Brand New Project' : 'Improvement to Existing'}
                             </span>
                           </div>
                           <div>
-                            <span className="text-slate-500 block text-[10px]">Files Attached</span>
-                            <span className="text-slate-200 font-medium">{attachedFiles.length} file(s)</span>
+                            <span className="text-ink-subtle block text-[10px]">Files Attached</span>
+                            <span className="text-ink font-medium">{attachedFiles.length} file(s)</span>
                           </div>
                         </div>
                       </div>
                     </div>
 
                     {/* Section 4 Review */}
-                    <div className="p-4 bg-slate-950/70 rounded-xl border border-slate-800 space-y-2">
+                    <div className="p-4 bg-white rounded-md border border-line space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase tracking-wider text-[#00D4FF]">
+                        <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
                           4. Budget &amp; Delivery
                         </span>
                         <button
                           type="button"
                           onClick={() => setCurrentStep(4)}
-                          className="text-[11px] font-semibold text-slate-400 hover:text-white underline cursor-pointer"
+                          className="text-[11px] font-semibold text-ink-muted hover:text-navy-900 underline cursor-pointer"
                         >
                           Edit
                         </button>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Budget Bracket</span>
-                          <span className="text-[#00D4FF] font-bold">{budgetRange}</span>
+                          <span className="text-ink-subtle block text-[10px]">Budget Bracket</span>
+                          <span className="text-brand-600 font-bold">{budgetRange}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Timeline</span>
-                          <span className="text-white font-medium">{timeline}</span>
+                          <span className="text-ink-subtle block text-[10px]">Timeline</span>
+                          <span className="text-navy-900 font-medium">{timeline}</span>
                         </div>
                         <div>
-                          <span className="text-slate-500 block text-[10px]">Deadline</span>
-                          <span className="text-white font-medium">
+                          <span className="text-ink-subtle block text-[10px]">Deadline</span>
+                          <span className="text-navy-900 font-medium">
                             {deadline || 'Not specified'}{' '}
                             {isDeadlineFlexible ? '(Flexible)' : '(Strict)'}
                           </span>
@@ -1343,41 +1325,41 @@ export const QuoteRequestPage: React.FC = () => {
 
                   {/* Consents & Verification Checklist */}
                   <div className="space-y-3 pt-2">
-                    <div className="flex items-start gap-3 p-3 bg-slate-950/70 rounded-xl border border-slate-800">
+                    <div className="flex items-start gap-3 p-3 bg-white rounded-md border border-line">
                       <input
                         id="quote-privacy-consent"
                         type="checkbox"
                         checked={privacyConsent}
                         onChange={(e) => setPrivacyConsent(e.target.checked)}
-                        className="w-4 h-4 rounded text-[#00D4FF] focus:ring-[#00D4FF] bg-slate-900 border-slate-700 mt-0.5"
+                        className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 bg-surface-muted border-slate-300 mt-0.5"
                       />
-                      <label htmlFor="quote-privacy-consent" className="text-xs text-slate-300 leading-relaxed cursor-pointer">
+                      <label htmlFor="quote-privacy-consent" className="text-xs text-ink leading-relaxed cursor-pointer">
                         I agree to the KJT TECHNOLOGIES{' '}
-                        <Link to="/privacy-policy" target="_blank" className="text-[#00D4FF] underline">
+                        <Link to="/privacy-policy" target="_blank" className="text-brand-600 underline">
                           Privacy Policy
                         </Link>{' '}
                         and consent to having my project specifications securely processed under professional confidentiality.
                       </label>
                     </div>
-                    {errors.privacyConsent && <p className="text-[11px] text-rose-400 pl-7">{errors.privacyConsent}</p>}
+                    {errors.privacyConsent && <p className="text-[11px] text-red-700 pl-7">{errors.privacyConsent}</p>}
 
-                    <div className="flex items-start gap-3 p-3 bg-slate-950/70 rounded-xl border border-slate-800">
+                    <div className="flex items-start gap-3 p-3 bg-white rounded-md border border-line">
                       <input
                         id="quote-accuracy-confirmed"
                         type="checkbox"
                         checked={accuracyConfirmed}
                         onChange={(e) => setAccuracyConfirmed(e.target.checked)}
-                        className="w-4 h-4 rounded text-[#00D4FF] focus:ring-[#00D4FF] bg-slate-900 border-slate-700 mt-0.5"
+                        className="w-4 h-4 rounded text-brand-600 focus:ring-brand-600 bg-surface-muted border-slate-300 mt-0.5"
                       />
-                      <label htmlFor="quote-accuracy-confirmed" className="text-xs text-slate-300 leading-relaxed cursor-pointer">
+                      <label htmlFor="quote-accuracy-confirmed" className="text-xs text-ink leading-relaxed cursor-pointer">
                         I confirm that the technical requirements and contact information provided are accurate to the best of my knowledge.
                       </label>
                     </div>
-                    {errors.accuracyConfirmed && <p className="text-[11px] text-rose-400 pl-7">{errors.accuracyConfirmed}</p>}
+                    {errors.accuracyConfirmed && <p className="text-[11px] text-red-700 pl-7">{errors.accuracyConfirmed}</p>}
                   </div>
 
                   {submitError && (
-                    <div className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 text-xs flex items-center gap-2">
+                    <div className="p-4 bg-red-50 border border-red-200 rounded-md text-red-700 text-xs flex items-center gap-2">
                       <AlertCircle className="w-4 h-4 flex-shrink-0" />
                       <span>{submitError}</span>
                     </div>
@@ -1386,13 +1368,13 @@ export const QuoteRequestPage: React.FC = () => {
               )}
 
               {/* Form Navigation Controls */}
-              <div className="pt-6 border-t border-slate-800 flex items-center justify-between gap-4">
+              <div className="pt-6 border-t border-line flex items-center justify-between gap-4">
                 {currentStep > 1 ? (
                   <button
                     type="button"
                     onClick={handlePreviousStep}
                     disabled={isSubmitting}
-                    className="px-5 py-2.5 rounded-xl border border-slate-700 bg-slate-800/60 hover:bg-slate-800 text-slate-300 text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition cursor-pointer"
+                    className="px-5 py-2.5 rounded-md border border-slate-300 bg-surface-muted hover:bg-slate-100 text-ink text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Previous</span>
@@ -1405,7 +1387,7 @@ export const QuoteRequestPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleNextStep}
-                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00D4FF] to-[#0055FF] text-[#0A192F] font-bold text-xs uppercase tracking-wider hover:brightness-110 flex items-center gap-2 shadow-lg shadow-[#00D4FF]/20 transition cursor-pointer"
+                    className="px-6 py-2.5 rounded-md bg-brand-600 text-white font-bold text-xs uppercase tracking-wider hover:bg-brand-700 flex items-center gap-2 transition cursor-pointer"
                   >
                     <span>Continue to Step {currentStep + 1}</span>
                     <ArrowRight className="w-4 h-4" />
@@ -1414,11 +1396,11 @@ export const QuoteRequestPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-8 py-3 rounded-xl bg-gradient-to-r from-[#00D4FF] to-[#0055FF] text-[#0A192F] font-bold text-xs uppercase tracking-widest hover:brightness-110 active:scale-95 flex items-center gap-2 shadow-xl shadow-[#00D4FF]/20 transition cursor-pointer disabled:opacity-50"
+                    className="px-8 py-3 rounded-md bg-brand-600 text-white font-bold text-xs uppercase tracking-widest hover:bg-brand-700 active:scale-95 flex items-center gap-2 transition cursor-pointer disabled:opacity-50"
                   >
                     {isSubmitting ? (
                       <>
-                        <div className="w-4 h-4 border-2 border-[#0A192F] border-t-transparent rounded-full animate-spin" />
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         <span>Submitting Quotation...</span>
                       </>
                     ) : (

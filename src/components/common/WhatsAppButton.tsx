@@ -206,7 +206,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
           onClick={handleClick}
           id={id || 'floating-whatsapp-contact-button'}
           aria-label={effectiveAriaLabel}
-          className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white flex items-center justify-center shadow-lg hover:shadow-[#25D366]/40 hover:scale-105 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-[#25D366]/40 cursor-pointer ${className}`}
+          className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white flex items-center justify-center shadow-lg transition-colors focus:outline-none focus:ring-4 focus:ring-[#25D366]/40 cursor-pointer ${className}`}
         >
           <span className="flex items-center justify-center text-white drop-shadow-sm">
             <FaWhatsapp size={28} />
@@ -265,7 +265,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
         id={id}
         aria-label={effectiveAriaLabel}
         title={effectiveTooltip}
-        className={`rounded-xl bg-[#25D366]/20 text-[#25D366] hover:bg-[#25D366] hover:text-white border border-[#25D366]/40 flex items-center justify-center transition-all duration-200 hover:shadow-md hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#25D366] cursor-pointer ${boxPadding} ${className}`}
+        className={`rounded-md bg-[#25D366]/15 text-[#178347] hover:bg-[#25D366] hover:text-white border border-[#25D366]/40 flex items-center justify-center transition-all duration-200 hover:shadow-md hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#25D366] cursor-pointer ${boxPadding} ${className}`}
       >
         <FaWhatsapp size={iconSize} />
       </a>
@@ -298,7 +298,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
       id={id}
       aria-label={effectiveAriaLabel}
       title={effectiveTooltip}
-      className={`inline-flex items-center justify-center font-bold uppercase tracking-wider rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-md hover:shadow-[#25D366]/30 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#25D366] focus:ring-offset-2 focus:ring-offset-[#0A192F] cursor-pointer ${sizeClasses} ${className}`}
+      className={`inline-flex items-center justify-center font-semibold rounded-md bg-[#1f9d55] hover:bg-[#178347] text-white transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1f9d55] focus-visible:ring-offset-2 cursor-pointer ${sizeClasses} ${className}`}
     >
       <span className="flex-shrink-0 flex items-center justify-center">
         <FaWhatsapp size={iconDimensions} />

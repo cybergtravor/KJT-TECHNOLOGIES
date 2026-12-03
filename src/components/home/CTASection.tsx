@@ -1,80 +1,50 @@
 import React from 'react';
-import { ArrowRight, Phone, MessageSquare, Shield } from 'lucide-react';
-import { companyConfig } from '../../config/company';
+import { Phone } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa';
 import { Button } from '../common/Button';
+import { companyConfig } from '../../config/company';
 
-export const CTASection: React.FC = () => {
-  return (
-    <section className="relative py-24 bg-[#0A192F] text-slate-200 overflow-hidden border-t border-slate-800">
-      {/* Signature Geometric Balance radial dot matrix */}
-      <div
-        className="absolute inset-0 opacity-10 pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(#00D4FF 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
-        }}
-      />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-[#00D4FF]/10 rounded-full blur-[140px] pointer-events-none" />
-
-      <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-        <div className="inline-block px-3.5 py-1 bg-[#00D4FF]/10 border border-[#00D4FF]/30 text-[#00D4FF] text-xs font-bold uppercase tracking-[0.2em] rounded-sm">
-          Confidential Discovery &bull; Rapid NDA
-        </div>
-
-        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white max-w-3xl mx-auto leading-tight">
-          Ready to Accelerate Innovation and Safeguard Your Mission-Critical Data?
-        </h2>
-
-        <p className="text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Whether you need a custom enterprise application, an impenetrable cybersecurity posture, or high-speed network infrastructure, our senior engineers are ready to assist.
-        </p>
-
-        {/* Action Buttons */}
-        <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
-          <Button
-            to="/request-quote"
-            variant="cyan"
-            size="lg"
-            icon={<ArrowRight className="w-5 h-5" />}
-          >
-            Request a Quote
+/** Closing call-to-action used on the homepage and service pages. */
+export const CTASection: React.FC<{ title?: string; text?: string }> = ({
+  title = 'Tell us what you need. We will recommend the right solution.',
+  text = 'Share a few details about your project or problem. We reply with clear next steps and, where appropriate, a written quotation.',
+}) => (
+  <section className="bg-navy-900 text-white">
+    <div className="container-page section-y grid gap-10 lg:grid-cols-12 lg:items-center">
+      <div className="lg:col-span-7">
+        <h2 className="text-2xl sm:text-3xl font-semibold leading-tight">{title}</h2>
+        <p className="mt-4 max-w-2xl text-lg text-slate-300">{text}</p>
+        <div className="mt-8 flex flex-col gap-3 min-[420px]:flex-row">
+          <Button to="/request-quote" size="lg">
+            Request a quote
           </Button>
-
-          <Button
-            to="/book-consultation"
-            variant="outline-cyan"
-            size="lg"
-            icon={<ArrowRight className="w-4 h-4" />}
-          >
-            Book a Consultation
-          </Button>
-
-          <Button
-            href={`tel:${companyConfig.contact.primaryPhone.replace(/[^+\d]/g, '')}`}
-            variant="outline-white"
-            size="lg"
-            icon={<Phone className="w-4 h-4 text-[#00D4FF]" />}
-            iconPosition="left"
-          >
-            Call {companyConfig.contact.displayPhone}
-          </Button>
-
-          <Button
-            href={companyConfig.contact.whatsappLink}
-            external
-            variant="whatsapp"
-            size="lg"
-            icon={<MessageSquare className="w-4 h-4" />}
-            iconPosition="left"
-          >
-            WhatsApp Direct
+          <Button to="/book-consultation" variant="outline-white" size="lg">
+            Book a consultation
           </Button>
         </div>
-
-        <p className="text-xs text-slate-500 uppercase tracking-widest pt-4 font-semibold">
-          Direct response from certified solutions architects &bull; No obligation discovery assessment
-        </p>
       </div>
-    </section>
-  );
-};
+      <div className="lg:col-span-5 lg:border-l lg:border-white/10 lg:pl-10 space-y-5">
+        <p className="text-sm font-semibold uppercase tracking-wide text-slate-400">Prefer to talk?</p>
+        <a
+          href={`tel:${companyConfig.contact.primaryPhone.replace(/[^+\d]/g, '')}`}
+          className="flex items-center gap-3 text-xl font-semibold hover:text-accent-300"
+        >
+          <Phone className="h-5 w-5 text-accent-400" aria-hidden="true" />
+          {companyConfig.contact.displayPhone}
+        </a>
+        <a
+          href={companyConfig.contact.whatsappLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-3 text-lg hover:text-accent-300"
+        >
+          <span className="text-[#25D366]">
+            <FaWhatsapp size={20} />
+          </span>
+          Message us on WhatsApp
+        </a>
+        <p className="text-sm text-slate-400">{companyConfig.businessHours.weekdays}</p>
+      </div>
+    </div>
+  </section>
+);

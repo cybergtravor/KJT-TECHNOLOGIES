@@ -1,252 +1,207 @@
-import React, { useState } from 'react';
+/**
+ * =====================================================================
+ * PROJECTS — KJT TECHNOLOGIES
+ * =====================================================================
+ * Only REAL projects are shown: entries in src/data/projectsData.ts with
+ * `isSampleProject: true` are hidden from the public site, so visitors
+ * never see invented clients or results.
+ *
+ * To publish a case study, add or edit an entry in projectsData.ts with
+ * genuine details (and the client's permission) and set
+ * `isSampleProject: false`.
+ * =====================================================================
+ */
+
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, Check, ExternalLink } from 'lucide-react';
 import { projectsData } from '../data/projectsData';
-import { Button } from '../components/common/Button';
-import { CheckCircle, ArrowRight, Calendar, Building, ExternalLink, ChevronRight, Info } from 'lucide-react';
+import { PageHeader } from '../components/common/PageHeader';
+import { SmartImage } from '../components/common/SmartImage';
 import { CTASection } from '../components/home/CTASection';
 import { SEOHead } from '../components/common/SEOHead';
+import type { ProjectCategory } from '../types';
 
-const categories = [
-  'All',
-  'Websites',
-  'Mobile applications',
-  'Desktop applications',
-  'School systems',
-  'Business systems',
-  'Cybersecurity',
-  'Networking',
-  'CCTV installations',
+/** The kinds of work KJT delivers, with the service page for each. */
+const projectTypes: { category: ProjectCategory; text: string; slug: string }[] = [
+  {
+    category: 'Websites',
+    text: 'Company and organisation websites that are fast, secure, mobile-friendly and easy for staff to update.',
+    slug: 'website-design-and-development',
+  },
+  {
+    category: 'Mobile applications',
+    text: 'Android and iOS apps for customers, field staff and internal processes.',
+    slug: 'mobile-app-development',
+  },
+  {
+    category: 'Desktop applications',
+    text: 'Desktop software for offices, tills and workstations, including offline-capable systems.',
+    slug: 'desktop-software-development',
+  },
+  {
+    category: 'School systems',
+    text: 'Admissions, fees, results, report cards, attendance and parent communication in one system.',
+    slug: 'school-management-systems',
+  },
+  {
+    category: 'Business systems',
+    text: 'Sales, inventory, invoicing, HR and reporting systems built around how your business works.',
+    slug: 'business-management-systems',
+  },
+  {
+    category: 'Cybersecurity',
+    text: 'Security assessments, firewall configuration, staff awareness training and incident response.',
+    slug: 'cybersecurity-services',
+  },
+  {
+    category: 'Networking',
+    text: 'Structured cabling, Wi-Fi coverage, switching and secure office or campus networks.',
+    slug: 'computer-networking',
+  },
+  {
+    category: 'CCTV installations',
+    text: 'IP camera systems with recording, remote viewing and planned coverage of key areas.',
+    slug: 'cctv-and-security-camera-installation',
+  },
 ];
 
-export const ProjectsPage: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState('All');
+const realProjects = projectsData.filter((p) => !p.isSampleProject);
 
-  const filteredProjects =
-    selectedCategory === 'All'
-      ? projectsData
-      : projectsData.filter((p) => p.category.toLowerCase() === selectedCategory.toLowerCase());
+export const ProjectsPage: React.FC = () => {
+  const [category, setCategory] = useState<string>('All');
+  const categories = useMemo(
+    () => ['All', ...Array.from(new Set(realProjects.map((p) => p.category)))],
+    []
+  );
+  const shown = category === 'All' ? realProjects : realProjects.filter((p) => p.category === category);
 
   return (
-    <div className="space-y-0 bg-[#0A192F] text-slate-200">
+    <>
       <SEOHead
-        title="Featured Client Projects & Engineering Portfolio | KJT TECHNOLOGIES"
-        description="Explore verified client case studies: Enterprise ERPs, cybersecurity hardening, school management platforms, 4K CCTV surveillance networks, and corporate web applications."
+        title="Projects and Solutions"
+        description="The types of projects KJT TECHNOLOGIES delivers: websites, mobile and desktop apps, school and business systems, cybersecurity, networking and CCTV."
         canonicalPath="/projects"
         breadcrumbs={[
           { name: 'Home', item: '/' },
-          { name: 'Projects & Case Studies', item: '/projects' },
+          { name: 'Projects', item: '/projects' },
         ]}
       />
-      {/* Portfolio Header */}
-      <section className="relative py-24 bg-[#0A192F] text-slate-200 overflow-hidden border-b border-slate-800">
-        <div
-          className="absolute inset-0 opacity-10 pointer-events-none"
-          style={{
-            backgroundImage: 'radial-gradient(#00D4FF 1px, transparent 1px)',
-            backgroundSize: '32px 32px',
-          }}
-        />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <div className="flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-400 mb-2">
-            <Link to="/" className="hover:text-[#00D4FF]">Home</Link>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-            <span className="text-[#00D4FF]">Portfolio</span>
-          </div>
 
-          <div className="inline-block px-3.5 py-1 bg-[#00D4FF]/10 border border-[#00D4FF]/30 text-[#00D4FF] text-xs font-bold uppercase tracking-[0.2em] rounded-sm">
-            Technical Deployments &amp; Case Studies
-          </div>
+      <PageHeader
+        title="Projects"
+        breadcrumbs={[{ label: 'Projects' }]}
+        intro="The kinds of solutions we design, build and install for businesses, schools and organisations."
+      />
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white max-w-4xl mx-auto">
-            Engineering Projects &amp; Proven Impact
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-400 max-w-3xl mx-auto leading-relaxed">
-            Explore our engineering case studies spanning custom websites, mobile apps, school management systems, business ERPs, cybersecurity defense, fiber networking, and 4K CCTV surveillance.
-          </p>
-
-          {/* Editable Portfolio Notice Banner */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-800/80 border border-slate-700 rounded-sm text-xs text-slate-300 max-w-xl mx-auto">
-            <Info className="w-4 h-4 text-[#00D4FF] flex-shrink-0" />
-            <span>
-              <strong>Note:</strong> Demonstration projects below are labeled as <em>[Sample Project]</em> for portfolio presentation until replaced with your live client data in <code>src/data/projectsData.ts</code>.
-            </span>
-          </div>
-        </div>
-      </section>
-
-      {/* Category Filter Buttons */}
-      <section className="py-6 bg-[#081528] border-b border-slate-800 sticky top-16 z-30 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 scrollbar-none justify-start lg:justify-center">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-widest whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-[#00D4FF] text-[#0A192F] shadow-lg shadow-[#00D4FF]/20 font-bold'
-                    : 'bg-slate-800/60 border border-slate-700/60 text-slate-300 hover:text-white hover:border-[#00D4FF]/40'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Projects Grid */}
-      <section className="py-24 bg-[#081528] border-b border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-8 text-xs text-slate-400 font-semibold uppercase tracking-wider">
-            <span>Showing {filteredProjects.length} Projects in {selectedCategory}</span>
-            {selectedCategory !== 'All' && (
-              <button
-                onClick={() => setSelectedCategory('All')}
-                className="text-[#00D4FF] hover:underline cursor-pointer"
-              >
-                View All Categories
-              </button>
+      {realProjects.length > 0 && (
+        <section className="section-y" aria-labelledby="case-studies">
+          <div className="container-page">
+            <h2 id="case-studies" className="text-2xl font-semibold text-navy-900">
+              Case studies
+            </h2>
+            {categories.length > 2 && (
+              <div className="mt-6 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter projects">
+                {categories.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => setCategory(c)}
+                    aria-pressed={category === c}
+                    className={`whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium ${
+                      category === c
+                        ? 'border-navy-900 bg-navy-900 text-white'
+                        : 'border-slate-300 bg-white text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
             )}
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
-            {filteredProjects.map((project) => (
-              <div
-                key={project.id}
-                className="bg-slate-800/40 rounded-2xl border border-slate-700/50 shadow-xl overflow-hidden hover:border-[#00D4FF]/50 transition-all duration-300 flex flex-col justify-between group"
-              >
-                <div>
-                  {/* Visual Header */}
-                  <div className="relative h-64 sm:h-72 w-full overflow-hidden bg-slate-900">
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
-                    
-                    <div className="absolute top-4 left-4 flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-sm text-[10px] font-bold uppercase tracking-widest bg-[#0A192F]/90 text-[#00D4FF] border border-[#00D4FF]/40">
-                        {project.category}
-                      </span>
-                      {project.isSampleProject && (
-                        <span className="px-2.5 py-1 rounded-sm text-[10px] font-bold uppercase tracking-widest bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                          Sample Project
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-xs text-white">
-                      {project.clientName && (
-                        <span className="flex items-center gap-1.5 font-medium">
-                          <Building className="w-3.5 h-3.5 text-[#00D4FF]" />
-                          {project.clientName}
-                        </span>
-                      )}
-                      {project.year && (
-                        <span className="flex items-center gap-1 text-slate-400 font-mono">
-                          <Calendar className="w-3.5 h-3.5 text-[#00D4FF]" />
-                          {project.year}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Body Content */}
-                  <div className="p-6 sm:p-8 space-y-4">
-                    <h2 className="text-xl sm:text-2xl font-bold text-white group-hover:text-[#00D4FF] transition-colors leading-snug">
-                      {project.title}
-                    </h2>
-
-                    {/* Short Description */}
-                    <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-medium">
-                      {project.shortDescription}
+            <div className="mt-8 grid gap-8 lg:grid-cols-2">
+              {shown.map((p) => (
+                <article key={p.id} className="flex flex-col overflow-hidden rounded-lg border border-line bg-white">
+                  <SmartImage src={p.image} alt={p.title} width={1200} height={750} wrapperClassName="aspect-[16/10]" />
+                  <div className="flex flex-1 flex-col p-6 sm:p-8">
+                    <p className="text-sm text-ink-subtle">
+                      {p.category}
+                      {p.clientName ? ` · ${p.clientName}` : ''}
+                      {p.year ? ` · ${p.year}` : ''}
                     </p>
-
-                    <p className="text-xs text-slate-400 leading-relaxed">
-                      {project.fullDescription}
-                    </p>
-
-                    {/* Challenge & Solution Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
-                      <div className="p-3.5 bg-slate-900/80 border border-slate-800 rounded-sm">
-                        <span className="font-bold text-amber-400 block mb-1 uppercase text-[10px] tracking-widest">
-                          The Challenge:
-                        </span>
-                        <p className="text-slate-400 leading-relaxed">{project.challenge}</p>
+                    <h3 className="mt-2 text-xl font-semibold text-navy-900">{p.title}</h3>
+                    <p className="mt-3 text-[0.9375rem] leading-relaxed text-ink-muted">{p.shortDescription}</p>
+                    <dl className="mt-5 space-y-3 text-[0.9375rem]">
+                      <div>
+                        <dt className="font-medium text-navy-900">Challenge</dt>
+                        <dd className="mt-1 text-ink-muted">{p.challenge}</dd>
                       </div>
-                      <div className="p-3.5 bg-slate-900/80 border border-slate-800 rounded-sm">
-                        <span className="font-bold text-[#00D4FF] block mb-1 uppercase text-[10px] tracking-widest">
-                          The Solution:
-                        </span>
-                        <p className="text-slate-400 leading-relaxed">{project.solution}</p>
+                      <div>
+                        <dt className="font-medium text-navy-900">Solution</dt>
+                        <dd className="mt-1 text-ink-muted">{p.solution}</dd>
                       </div>
-                    </div>
-
-                    {/* Measurable Results Checklist */}
-                    <div className="pt-2">
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#00D4FF] block mb-2">
-                        Quantified Results &amp; ROI:
-                      </span>
-                      <div className="space-y-1.5">
-                        {project.results.map((res, i) => (
-                          <div key={i} className="flex items-start gap-2 text-xs text-slate-300 font-medium">
-                            <CheckCircle className="w-3.5 h-3.5 text-[#00D4FF] flex-shrink-0 mt-0.5" />
-                            <span>{res}</span>
-                          </div>
+                    </dl>
+                    {p.results.length > 0 && (
+                      <ul className="mt-5 space-y-1.5">
+                        {p.results.map((r) => (
+                          <li key={r} className="flex gap-2 text-[0.9375rem] text-ink">
+                            <Check className="mt-1 h-4 w-4 flex-shrink-0 text-brand-600" aria-hidden="true" />
+                            {r}
+                          </li>
                         ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Footer Tech Stack & Actions */}
-                <div className="p-6 sm:p-8 pt-0 border-t border-slate-800 mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.technologiesUsed.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2.5 py-1 rounded-sm text-[10px] font-medium bg-slate-900 text-slate-300 border border-slate-800"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center gap-3 flex-shrink-0">
-                    {project.projectLink && (
+                      </ul>
+                    )}
+                    {p.projectLink && (
                       <a
-                        href={project.projectLink}
+                        href={p.projectLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 text-xs font-bold text-slate-400 hover:text-[#00D4FF] inline-flex items-center gap-1 transition"
-                        title="View Project Link"
+                        className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600"
                       >
-                        <ExternalLink className="w-4 h-4" />
+                        Visit project <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </a>
                     )}
-                    <Button
-                      to={`/contact?service=${encodeURIComponent(project.category)}`}
-                      variant="cyan"
-                      size="sm"
-                      icon={<ArrowRight className="w-3.5 h-3.5" />}
-                    >
-                      Inquire Similar Project
-                    </Button>
                   </div>
-                </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section
+        className={`section-y ${realProjects.length > 0 ? 'bg-surface-muted border-t border-line' : ''}`}
+        aria-labelledby="project-types"
+      >
+        <div className="container-page">
+          <div className="max-w-2xl">
+            <h2 id="project-types" className="text-2xl font-semibold text-navy-900">
+              What we deliver
+            </h2>
+            <p className="mt-3 text-ink-muted">
+              Detailed case studies are published with our clients' permission. In the meantime, here are the types of
+              projects we take on — we are happy to discuss relevant past work during a consultation.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+            {projectTypes.map((t) => (
+              <div key={t.category} className="flex flex-col bg-white p-6">
+                <h3 className="font-semibold text-navy-900">{t.category}</h3>
+                <p className="mt-2 flex-1 text-[0.9375rem] leading-relaxed text-ink-muted">{t.text}</p>
+                <Link
+                  to={`/services/${t.slug}`}
+                  className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+                  aria-label={`Learn more about ${t.category.toLowerCase()}`}
+                >
+                  Learn more <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <CTASection />
-    </div>
+      <CTASection title="Have a project in mind?" text="Tell us what you need and we will prepare a clear proposal." />
+    </>
   );
 };

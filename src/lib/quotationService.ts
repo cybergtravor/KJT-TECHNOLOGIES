@@ -217,8 +217,6 @@ export async function submitQuotationRequest(
     }
   }
 
-  // 2. Always persist to localStorage for instant client & admin access
-  saveLocalQuotations([newQuotation, ...localList]);
 
   // 3. Trigger email notification via Web3Forms if key exists
   const accessKey =
@@ -230,9 +228,10 @@ export async function submitQuotationRequest(
     !accessKey.includes('YOUR_WEB3FORMS') &&
     accessKey !== 'YOUR_WEB3FORMS_ACCESS_KEY';
 
+  let emailSuccess = false;
   if (isKeyConfigured) {
     try {
-      fetch('https://api.web3forms.com/submit', {
+      const response = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -261,11 +260,30 @@ export async function submitQuotationRequest(
           system_url: newQuotation.existingUrl || 'N/A',
           timestamp: newQuotation.createdAt,
         }),
-      }).catch((e) => console.warn('Email gateway notice:', e));
+      });
+      const result = await response.json().catch(() => ({}));
+      emailSuccess = Boolean(result?.success);
+      if (!emailSuccess) console.warn('Web3Forms rejected the quotation notification:', result?.message);
     } catch (e) {
-      // Non-blocking email dispatch
+      console.warn('Web3Forms request failed:', e);
     }
   }
+
+  // The request only counts as submitted if it reached the company through
+  // at least one real channel (database or email). Never report a false success.
+  const delivered = supabaseSuccess || emailSuccess;
+  const devLocalOnly = !delivered && (import.meta as any).env?.DEV === true;
+  if (!delivered && !devLocalOnly) {
+    return {
+      success: false,
+      quotation: newQuotation,
+      error: `We could not send your request right now. Please try again, or contact us directly on ${companyConfig.contact.displayPhone} / WhatsApp.`,
+    };
+  }
+  if (devLocalOnly) console.warn('[DEV] Quotation saved to this browser only — configure Supabase or Web3Forms.');
+
+  // Keep a local copy for the admin dashboard's offline view
+  saveLocalQuotations([newQuotation, ...localList]);
 
   return {
     success: true,

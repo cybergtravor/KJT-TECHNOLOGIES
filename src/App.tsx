@@ -18,37 +18,52 @@
  * =====================================================================
  */
 
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import { HomePage } from './pages/HomePage';
-import { AboutPage } from './pages/AboutPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { ServiceDetailPage } from './pages/ServiceDetailPage';
-import { ProjectsPage } from './pages/ProjectsPage';
-import { BlogPage } from './pages/BlogPage';
-import { BlogPostDetailPage } from './pages/BlogPostDetailPage';
-import { FAQPage } from './pages/FAQPage';
-import { ContactPage } from './pages/ContactPage';
-import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
-import { TermsPage } from './pages/TermsPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { QuoteRequestPage } from './pages/QuoteRequestPage';
-import { ConsultationBookingPage } from './pages/ConsultationBookingPage';
 
-// Admin CMS Components
-import { AdminLoginPage } from './pages/admin/AdminLoginPage';
-import { AdminLayout } from './components/admin/AdminLayout';
-import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
-import { ArticleEditorPage } from './pages/admin/ArticleEditorPage';
-import { MediaLibraryPage } from './pages/admin/MediaLibraryPage';
-import { AdminQuotationsPage } from './pages/admin/AdminQuotationsPage';
-import { AdminConsultationsPage } from './pages/admin/AdminConsultationsPage';
-import { AdminSetupPage } from './pages/admin/AdminSetupPage';
+// Every other page is loaded on demand so the first visit downloads less JavaScript.
+const page = <T extends string>(loader: () => Promise<Record<T, React.ComponentType>>, name: T) =>
+  lazy(() => loader().then((m) => ({ default: m[name] })));
+
+const AboutPage = page(() => import('./pages/AboutPage'), 'AboutPage');
+const ServicesPage = page(() => import('./pages/ServicesPage'), 'ServicesPage');
+const ServiceDetailPage = page(() => import('./pages/ServiceDetailPage'), 'ServiceDetailPage');
+const ProjectsPage = page(() => import('./pages/ProjectsPage'), 'ProjectsPage');
+const BlogPage = page(() => import('./pages/BlogPage'), 'BlogPage');
+const BlogPostDetailPage = page(() => import('./pages/BlogPostDetailPage'), 'BlogPostDetailPage');
+const FAQPage = page(() => import('./pages/FAQPage'), 'FAQPage');
+const ContactPage = page(() => import('./pages/ContactPage'), 'ContactPage');
+const PrivacyPolicyPage = page(() => import('./pages/PrivacyPolicyPage'), 'PrivacyPolicyPage');
+const TermsPage = page(() => import('./pages/TermsPage'), 'TermsPage');
+const NotFoundPage = page(() => import('./pages/NotFoundPage'), 'NotFoundPage');
+const QuoteRequestPage = page(() => import('./pages/QuoteRequestPage'), 'QuoteRequestPage');
+const ConsultationBookingPage = page(() => import('./pages/ConsultationBookingPage'), 'ConsultationBookingPage');
+const NewsletterUnsubscribePage = page(() => import('./pages/NewsletterUnsubscribePage'), 'NewsletterUnsubscribePage');
+
+// Admin CMS
+const AdminLoginPage = page(() => import('./pages/admin/AdminLoginPage'), 'AdminLoginPage');
+const AdminSetupPage = page(() => import('./pages/admin/AdminSetupPage'), 'AdminSetupPage');
+const AdminLayout = page(() => import('./components/admin/AdminLayout'), 'AdminLayout');
+const AdminDashboardPage = page(() => import('./pages/admin/AdminDashboardPage'), 'AdminDashboardPage');
+const ArticleEditorPage = page(() => import('./pages/admin/ArticleEditorPage'), 'ArticleEditorPage');
+const MediaLibraryPage = page(() => import('./pages/admin/MediaLibraryPage'), 'MediaLibraryPage');
+const AdminQuotationsPage = page(() => import('./pages/admin/AdminQuotationsPage'), 'AdminQuotationsPage');
+const AdminConsultationsPage = page(() => import('./pages/admin/AdminConsultationsPage'), 'AdminConsultationsPage');
+const AdminNewsletterPage = page(() => import('./pages/admin/AdminNewsletterPage'), 'AdminNewsletterPage');
+
+const PageFallback: React.FC = () => (
+  <div className="min-h-[50vh] flex items-center justify-center" role="status" aria-live="polite">
+    <span className="h-6 w-6 rounded-full border-2 border-slate-300 border-t-brand-600 animate-spin" />
+    <span className="sr-only">Loading…</span>
+  </div>
+);
 
 export default function App() {
   return (
     <BrowserRouter>
+      <Suspense fallback={<PageFallback />}>
       <Routes>
         {/* =================================================================
             1. PUBLIC WEBSITE ROUTES
@@ -95,6 +110,9 @@ export default function App() {
           <Route path="terms-of-service" element={<TermsPage />} />
           <Route path="terms" element={<TermsPage />} />
 
+          {/* Newsletter unsubscribe (linked from emails) */}
+          <Route path="newsletter/unsubscribe" element={<NewsletterUnsubscribePage />} />
+
           {/* 404 Catch-All Route */}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
@@ -114,8 +132,10 @@ export default function App() {
           <Route path="articles/new" element={<ArticleEditorPage />} />
           <Route path="articles/edit/:id" element={<ArticleEditorPage />} />
           <Route path="media" element={<MediaLibraryPage />} />
+          <Route path="newsletter" element={<AdminNewsletterPage />} />
         </Route>
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
