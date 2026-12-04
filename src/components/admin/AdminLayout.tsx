@@ -256,6 +256,11 @@ const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ ses
   );
 
   const isActive = (p: string) => location.pathname === p || location.pathname.startsWith(`${p}/`);
+  // Customer data and site-wide settings are for managers. The database
+  // enforces this (RLS); this just explains it instead of showing errors.
+  const restricted =
+    !session.isManager &&
+    NAV.some((g) => g.items.some((i) => i.managerOnly && (location.pathname === i.path || location.pathname.startsWith(`${i.path}/`))));
   const go = (e: React.MouseEvent, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
@@ -383,7 +388,20 @@ const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ ses
               </p>
             }
           >
-            <Outlet />
+            {restricted ? (
+              <div className="max-w-xl rounded-lg border border-line bg-white p-6" role="alert">
+                <h1 className="text-lg font-semibold text-navy-900">You do not have access to this page</h1>
+                <p className="mt-2 text-sm text-ink-muted">
+                  Enquiries, the newsletter and website settings are available to administrators only. Your role ({roleLabel[session.role]}) can manage
+                  projects, articles and images.
+                </p>
+                <Link to="/admin/dashboard" className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline">
+                  Go to the dashboard
+                </Link>
+              </div>
+            ) : (
+              <Outlet />
+            )}
           </Suspense>
         </main>
       </div>

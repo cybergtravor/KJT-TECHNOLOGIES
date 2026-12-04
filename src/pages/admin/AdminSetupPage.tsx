@@ -223,11 +223,11 @@ const INITIAL_CHECKS: DiagCheck[] = [
 ];
 
 const StatusIcon: React.FC<{ status: CheckStatus }> = ({ status }) => {
-  if (status === 'pending') return <div className="w-4 h-4 rounded-full border-2 border-slate-600 flex-shrink-0" />;
-  if (status === 'running') return <Loader2 className="w-4 h-4 text-[#00D4FF] animate-spin flex-shrink-0" />;
-  if (status === 'pass')    return <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />;
-  if (status === 'warn')    return <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />;
-  return <XCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />;
+  if (status === 'pending') return <div className="w-4 h-4 rounded-full border-2 border-slate-300 flex-shrink-0" />;
+  if (status === 'running') return <Loader2 className="w-4 h-4 text-brand-600 animate-spin flex-shrink-0" />;
+  if (status === 'pass')    return <CheckCircle2 className="w-4 h-4 text-emerald-700 flex-shrink-0" />;
+  if (status === 'warn')    return <AlertTriangle className="w-4 h-4 text-amber-700 flex-shrink-0" />;
+  return <XCircle className="w-4 h-4 text-red-600 flex-shrink-0" />;
 };
 
 export const AdminSetupPage: React.FC = () => {
@@ -272,7 +272,7 @@ VITE_BREVO_API_KEY=xkeysib-your-brevo-key`;
   };
 
   return (
-    <div className="min-h-screen bg-[#071324] text-slate-200 py-10 px-4 sm:px-6">
+    <div className="min-h-screen bg-slate-100 text-ink py-10 px-4 sm:px-6">
       <SEOHead
         title="CMS Setup & Diagnostics | KJT TECHNOLOGIES"
         description="Admin setup and environment diagnostics for KJT TECHNOLOGIES CMS."
@@ -284,10 +284,10 @@ VITE_BREVO_API_KEY=xkeysib-your-brevo-key`;
         <div className="flex items-center gap-4">
           <BrandLogo size="sm" />
           <div>
-            <h1 className="text-xl font-extrabold text-white tracking-tight">
+            <h1 className="text-xl font-extrabold text-navy-900 tracking-tight">
               CMS Setup &amp; Diagnostics
             </h1>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-ink-muted mt-0.5">
               Live environment checks — run after deployment or when login isn't working
             </p>
           </div>
@@ -297,10 +297,10 @@ VITE_BREVO_API_KEY=xkeysib-your-brevo-key`;
         {done && (
           <div className={`p-4 rounded-xl border text-sm font-semibold flex items-center gap-3 ${
             failing > 0
-              ? 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+              ? 'bg-red-50 border-red-200 text-red-800'
               : warning > 0
-              ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-              : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+              ? 'bg-amber-50 border-amber-200 text-amber-700'
+              : 'bg-emerald-50 border-emerald-200 text-emerald-300'
           }`}>
             {failing > 0 ? (
               <XCircle className="w-5 h-5 flex-shrink-0" />
@@ -320,7 +320,7 @@ VITE_BREVO_API_KEY=xkeysib-your-brevo-key`;
         )}
 
         {/* Checks list */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden divide-y divide-slate-800">
+        <div className="bg-white border border-line rounded-2xl overflow-hidden divide-y divide-line">
           {checks.map((check, idx) => (
             <div key={check.id} className="p-4 space-y-2">
               <div className="flex items-start gap-3">
@@ -330,36 +330,36 @@ VITE_BREVO_API_KEY=xkeysib-your-brevo-key`;
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className={`text-sm font-bold ${
-                      check.status === 'pass' ? 'text-white' :
-                      check.status === 'fail' ? 'text-rose-300' :
-                      check.status === 'warn' ? 'text-amber-300' :
-                      'text-slate-300'
+                      check.status === 'pass' ? 'text-navy-900' :
+                      check.status === 'fail' ? 'text-red-800' :
+                      check.status === 'warn' ? 'text-amber-700' :
+                      'text-ink'
                     }`}>
                       {idx + 1}. {check.label}
                     </span>
                     <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border flex-shrink-0 ${
-                      check.status === 'pass'    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' :
-                      check.status === 'fail'    ? 'bg-rose-500/10 text-rose-400 border-rose-500/30' :
-                      check.status === 'warn'    ? 'bg-amber-500/10 text-amber-400 border-amber-500/30' :
-                      check.status === 'running' ? 'bg-[#00D4FF]/10 text-[#00D4FF] border-[#00D4FF]/30' :
-                      'bg-slate-800 text-slate-500 border-slate-700'
+                      check.status === 'pass'    ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                      check.status === 'fail'    ? 'bg-red-50 text-red-600 border-red-200' :
+                      check.status === 'warn'    ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                      check.status === 'running' ? 'bg-brand-50 text-brand-600 border-brand-100' :
+                      'bg-slate-100 text-ink-subtle border-slate-300'
                     }`}>
                       {check.status === 'running' ? 'checking' : check.status}
                     </span>
                   </div>
 
-                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">{check.detail}</p>
+                  <p className="text-xs text-ink-muted mt-1 leading-relaxed">{check.detail}</p>
 
                   {(check.status === 'fail' || check.status === 'warn') && check.fix && (
-                    <div className="mt-2 p-3 rounded-lg bg-slate-800/80 border border-slate-700 space-y-1.5">
-                      <p className="text-[11px] font-bold text-white uppercase tracking-wider">How to fix:</p>
-                      <p className="text-xs text-slate-300 leading-relaxed">{check.fix}</p>
+                    <div className="mt-2 p-3 rounded-lg bg-slate-50 border border-slate-300 space-y-1.5">
+                      <p className="text-[11px] font-bold text-navy-900 uppercase tracking-wider">How to fix:</p>
+                      <p className="text-xs text-ink leading-relaxed">{check.fix}</p>
                       {check.docsUrl && (
                         <a
                           href={check.docsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] text-[#00D4FF] hover:underline font-semibold"
+                          className="inline-flex items-center gap-1 text-[11px] text-brand-600 hover:underline font-semibold"
                         >
                           Open in browser
                           <ExternalLink className="w-3 h-3" />
@@ -378,49 +378,49 @@ VITE_BREVO_API_KEY=xkeysib-your-brevo-key`;
           type="button"
           onClick={runChecks}
           disabled={running}
-          className="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-bold text-slate-200 flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
+          className="w-full py-3 rounded-xl bg-slate-100 hover:bg-slate-100 border border-slate-300 text-sm font-bold text-ink flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw className={`w-4 h-4 ${running ? 'animate-spin' : ''}`} />
           {running ? 'Running checks...' : 'Re-run all checks'}
         </button>
 
         {/* Vercel env var guide */}
-        <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <h2 className="text-sm font-bold text-white">
+        <div className="bg-white border border-line rounded-2xl p-5 space-y-4">
+          <h2 className="text-sm font-bold text-navy-900">
             Required Vercel Environment Variables
           </h2>
-          <p className="text-xs text-slate-400 leading-relaxed">
+          <p className="text-xs text-ink-muted leading-relaxed">
             Go to{' '}
             <a
               href="https://vercel.com/dashboard"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#00D4FF] hover:underline"
+              className="text-brand-600 hover:underline"
             >
               Vercel Dashboard
             </a>{' '}
-            → your project → <strong className="text-slate-200">Settings</strong> →{' '}
-            <strong className="text-slate-200">Environment Variables</strong> and add each of
+            → your project → <strong className="text-ink">Settings</strong> →{' '}
+            <strong className="text-ink">Environment Variables</strong> and add each of
             these. After adding them, click{' '}
-            <strong className="text-slate-200">Redeploy</strong> for them to take effect.
+            <strong className="text-ink">Redeploy</strong> for them to take effect.
           </p>
 
           <div className="relative">
-            <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-emerald-400 font-mono text-[11px] leading-relaxed overflow-x-auto whitespace-pre-wrap break-all">
+            <pre className="p-4 rounded-xl bg-white border border-line text-emerald-700 font-mono text-[11px] leading-relaxed overflow-x-auto whitespace-pre-wrap break-all">
 {vercelEnvSnippet}
             </pre>
             <button
               type="button"
               onClick={copySnippet}
-              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition cursor-pointer"
+              className="absolute top-3 right-3 p-1.5 rounded-lg bg-slate-100 hover:bg-slate-100 border border-slate-300 text-ink transition cursor-pointer"
               title="Copy to clipboard"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-700" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
           </div>
 
           {/* Quick step guide */}
-          <ol className="space-y-2 text-xs text-slate-400 list-none">
+          <ol className="space-y-2 text-xs text-ink-muted list-none">
             {[
               ['Get Supabase URL + anon key', 'https://supabase.com/dashboard/project/_/settings/api', 'Supabase → Settings → API'],
               ['Create an admin user', 'https://supabase.com/dashboard/project/_/auth/users', 'Supabase → Authentication → Users → Add user'],
@@ -428,13 +428,13 @@ VITE_BREVO_API_KEY=xkeysib-your-brevo-key`;
               ['Redeploy the project', 'https://vercel.com/dashboard', 'Vercel → Deployments → Redeploy latest'],
             ].map(([step, url, label], i) => (
               <li key={i} className="flex items-start gap-2">
-                <span className="w-5 h-5 rounded-full bg-[#00D4FF]/10 border border-[#00D4FF]/30 text-[#00D4FF] text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span className="w-5 h-5 rounded-full bg-brand-50 border border-brand-100 text-brand-600 text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                   {i + 1}
                 </span>
                 <span>
                   {step} —{' '}
                   <a href={url} target="_blank" rel="noopener noreferrer"
-                    className="text-[#00D4FF] hover:underline">
+                    className="text-brand-600 hover:underline">
                     {label} <ExternalLink className="w-2.5 h-2.5 inline" />
                   </a>
                 </span>
@@ -444,12 +444,12 @@ VITE_BREVO_API_KEY=xkeysib-your-brevo-key`;
         </div>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between text-xs text-slate-400">
-          <Link to="/admin/login" className="inline-flex items-center gap-1.5 hover:text-[#00D4FF] transition">
+        <div className="flex items-center justify-between text-xs text-ink-muted">
+          <Link to="/admin/login" className="inline-flex items-center gap-1.5 hover:text-brand-700 transition">
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Login
           </Link>
-          <Link to="/" className="hover:text-[#00D4FF] transition">
+          <Link to="/" className="hover:text-brand-700 transition">
             ← Public Website
           </Link>
         </div>

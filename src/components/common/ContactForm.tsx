@@ -113,7 +113,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
       if (r.ok && data.success) {
         stored = true;
         reference = data.reference || '';
-      } else if (r.status === 400 && data.error) {
+      } else if ((r.status === 400 || r.status === 429) && data.error) {
         setStatus('error');
         setErrorMessage(data.error);
         return;

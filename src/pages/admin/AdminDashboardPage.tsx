@@ -54,8 +54,18 @@ const activityText = (a: ActivityItem) => {
     scheduled: 'scheduled',
     updated: 'updated',
   };
+  if (a.entityType === 'website_content' && a.action === 'created') return { thing: what[a.entityType], verb: 'updated' };
   const v = a.action.startsWith('status_') ? `marked ${a.action.slice(7).replace('_', ' ')}` : verb[a.action] || a.action;
   return { thing: what[a.entityType] || a.entityType, verb: v };
+};
+
+const SECTION_TITLES: Record<string, string> = {
+  home_hero: 'Homepage hero',
+  home_cta: 'Call to action',
+  about: 'About page',
+  contact: 'Contact details',
+  social: 'Social media',
+  footer: 'Company description',
 };
 
 const activityLink = (a: ActivityItem): string | null => {
@@ -160,8 +170,8 @@ export const AdminDashboardPage: React.FC = () => {
         )}
       </section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <div className="space-y-6 xl:col-span-2">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="min-w-0 space-y-6 xl:col-span-2">
           <Card title="Needs attention">
             {!data && !error ? (
               <SkeletonRows rows={3} />
@@ -182,7 +192,7 @@ export const AdminDashboardPage: React.FC = () => {
             )}
           </Card>
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <ListCard title="Recent projects" to="/admin/projects" linkLabel="All projects">
               {!data ? (
                 <div className="p-4"><SkeletonRows rows={3} /></div>
@@ -254,7 +264,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <Card title="Quick actions">
             <div className="grid grid-cols-2 gap-2">
               {[
@@ -307,7 +317,10 @@ export const AdminDashboardPage: React.FC = () => {
                     <li key={a.id} className="text-[13px] leading-snug">
                       <p className="text-ink">
                         <span className="text-ink-muted">{thing.charAt(0).toUpperCase() + thing.slice(1)} {verb}: </span>
-                        {link ? <Link to={link} className="font-medium text-navy-900 hover:text-brand-700">{a.entityLabel}</Link> : <span className="font-medium text-navy-900">{a.entityLabel}</span>}
+                        {(() => {
+                          const label = a.entityType === 'website_content' ? SECTION_TITLES[a.entityLabel] || a.entityLabel : a.entityLabel;
+                          return link ? <Link to={link} className="font-medium text-navy-900 hover:text-brand-700">{label}</Link> : <span className="font-medium text-navy-900">{label}</span>;
+                        })()}
                       </p>
                       <p className="mt-0.5 text-[12px] text-ink-subtle" title={fmtDate(a.createdAt, true)}>
                         {timeAgo(a.createdAt)}

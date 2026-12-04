@@ -195,7 +195,7 @@ export const Card: React.FC<{
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </header>
     )}
-    <div className={cx('p-5', bodyClassName)}>{children}</div>
+    <div className={bodyClassName ?? 'p-5'}>{children}</div>
   </section>
 );
 

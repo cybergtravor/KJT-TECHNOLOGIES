@@ -116,6 +116,10 @@ Follow these simple steps in Windows using PowerShell and your web browser:
 4. Paste it into the Supabase SQL editor (`Ctrl+V`).
 5. Click the green **Run** button (or press `Ctrl+Enter`).
 6. You will see `Success. No rows returned`. All tables, indexes, storage buckets, and security policies are now created!
+7. Run the following files the same way, **in this order** (each is idempotent — safe to run again):
+   1. `supabase/migration_media_files.sql`
+   2. `supabase/migration_newsletter.sql`
+   3. `supabase/migration_cms_v2.sql` — projects, enquiries, website content, FAQs, newsletter campaigns, activity log, `cms-media` storage bucket and hardened permissions. See section 10.
 
 ### Step 4.3: Create an Administrator Account
 1. In the Supabase left sidebar, click **Authentication** (person icon) &rarr; **Users**.
@@ -123,7 +127,7 @@ Follow these simple steps in Windows using PowerShell and your web browser:
 3. Enter the administrator email (e.g. `admin@kjttechnologies.com`) and a strong password.
 4. Set **Auto Confirm User** to **Enabled** so you can log in immediately.
 5. Click **Create user**.
-6. (Optional) Run this SQL query to link the profile:
+6. **Required:** run this SQL query to register the account as a CMS administrator. Accounts without a row in `admin_profiles` cannot use the CMS:
    ```sql
    INSERT INTO public.admin_profiles (id, email, full_name, role, avatar_initials)
    SELECT id, email, 'KJT Administrator', 'superadmin', 'KA'
@@ -255,3 +259,47 @@ Security requires strict physical separation between public marketing assets and
 | [x] ALWAYS use short-lived signed URLs for downloading client briefs            |
 +---------------------------------------------------------------------------------+
 ```
+
+---
+
+## 10. CMS v2 upgrade (projects, enquiries, newsletter campaigns, website content)
+
+`supabase/migration_cms_v2.sql` adds the database objects used by the upgraded CMS. It **never deletes data** and can be run more than once.
+
+### Before deploying the new code
+1. Make sure every staff member who uses the CMS has a row in `public.admin_profiles` (see Step 4.3). Roles:
+   | Role | Can do |
+   |---|---|
+   | `superadmin`, `admin` | Everything, including enquiries, newsletter subscribers and campaigns, and website content |
+   | `editor` | Projects, articles, media library and FAQs only — no customer data |
+2. Run `supabase/migration_cms_v2.sql` in the SQL editor **after** the admin profiles exist. The final "hardening" step replaces older policies that let *any* signed-in user edit articles with admin-only policies. If no admin profile exists yet, it skips that step with a notice so you cannot lock yourself out — add a profile and run the file again.
+3. Do **not** re-run `migration_newsletter.sql` after this file: it would restore its older, wider subscriber policies. (If you do, simply run `migration_cms_v2.sql` again.)
+
+### What it creates
+| Object | Purpose |
+|---|---|
+| `projects`, `project_categories`, `project_images` | Portfolio with drafts, publish/unpublish, archive, recycle bin and ordered galleries |
+| `cms-media` storage bucket | All new CMS images (10 MB limit, JPG/PNG/WebP/AVIF/GIF only, admin-only writes, public read) |
+| `media_files` extra columns + `media_usage()` | Image dimensions/folders; images still used by content cannot be deleted |
+| `contact_enquiries` | Website contact-form messages (inserted only by `/api/contact-enquiry`; managers only) |
+| `site_settings`, `faqs` | Editable website text, contact details, social links and FAQs |
+| `newsletter_campaigns`, `newsletter_deliveries` | Newsletter drafts and a per-recipient record of what the email provider accepted |
+| `activity_log` | Who changed what, written by database triggers (cannot be forged by the browser) |
+
+### Server environment variables (Vercel → Settings → Environment Variables)
+| Variable | Needed for |
+|---|---|
+| `SUPABASE_SERVICE_ROLE_KEY` | Contact enquiries, newsletter sign-up and sending (server only — never `VITE_`) |
+| `RESEND_API_KEY`, `RESEND_SENDER_EMAIL` | Sending newsletters and welcome emails. Without them the CMS lets you write drafts but clearly reports that sending is unavailable |
+| `SITE_URL` | Absolute links (unsubscribe, images) inside emails |
+
+### Testing locally
+Run the automated checks against a **local** Supabase stack (`supabase start`) — never against production:
+
+```bash
+npm run test:db     # database permissions and rules
+npm run test:api    # /api functions (needs npm run dev and tests/mock-resend.mjs)
+npm run test:e2e    # browser tests (needs Playwright)
+```
+
+See the header comment of each file in `tests/` for the environment variables it expects.

@@ -342,7 +342,7 @@ export const ImageField: React.FC<{
         <>
           <DropZone onFiles={(files) => upload(files.slice(0, 1), (m) => { fromMedia(m); toast.success('Image uploaded', 'Add alternative text below the preview.'); })} />
           <div className="mt-2">
-            <Btn size="sm" variant="ghost" icon={<Library className="h-4 w-4" />} onClick={() => setPicker(true)}>
+            <Btn size="sm" variant="ghost" className="!h-auto !whitespace-normal text-left" icon={<Library className="h-4 w-4" />} onClick={() => setPicker(true)}>
               Or choose an existing image from the media library
             </Btn>
           </div>

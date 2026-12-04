@@ -14,22 +14,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import {
-  Lock,
-  Mail,
-  ShieldCheck,
-  AlertCircle,
-  Eye,
-  EyeOff,
-  LogIn,
-  Loader2,
-  Info,
-  ArrowLeft,
-  KeyRound,
-  CheckCircle2,
-  WifiOff,
-  Settings,
-} from 'lucide-react';
+import { Lock, Mail, AlertCircle, Eye, EyeOff, LogIn, Loader2, ArrowLeft, KeyRound, CheckCircle2, WifiOff, Settings } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { BrandLogo } from '../../components/common/BrandLogo';
 import { SEOHead } from '../../components/common/SEOHead';
@@ -265,249 +250,189 @@ export const AdminLoginPage: React.FC = () => {
     setRecoveryLoading(false);
   };
 
+  const fieldCls =
+    'w-full rounded-md border border-slate-300 bg-white py-2.5 text-[0.9375rem] text-navy-900 placeholder:text-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-50 disabled:opacity-70';
+
   return (
-    <div className="min-h-screen bg-[#071324] text-slate-200 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-      <SEOHead
-        title="Website Administration | KJT TECHNOLOGIES"
-        description="Authorized Content Management System login for KJT TECHNOLOGIES."
-        noIndex={true}
-      />
+    <div className="flex min-h-screen flex-col bg-slate-100 lg:flex-row">
+      <SEOHead title="Website Administration | KJT TECHNOLOGIES" description="Authorised content management sign-in for KJT TECHNOLOGIES." noIndex={true} />
 
-      {/* Background dot grid */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 opacity-10 pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(#00D4FF 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-        }}
-      />
-
-      {/* Brand + title */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-md relative z-10 space-y-4 text-center">
-        <div className="flex justify-center">
-          <BrandLogo size="lg" />
-        </div>
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-            Website Administration
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Private Administrator Content Management System
+      {/* Brand panel */}
+      <aside className="hidden flex-col justify-between bg-navy-900 p-10 text-white lg:flex lg:w-[42%] xl:p-14">
+        <BrandLogo size="lg" variant="dark" />
+        <div className="max-w-md">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent-300">Content management</p>
+          <h2 className="mt-3 text-3xl font-semibold leading-tight">Manage the KJT TECHNOLOGIES website</h2>
+          <p className="mt-4 text-[0.9375rem] leading-relaxed text-slate-300">
+            Publish projects and articles, manage images, reply to enquiries and keep in touch with newsletter subscribers.
           </p>
         </div>
-      </div>
+        <p className="text-xs text-slate-400">Authorised staff only. Sign-in attempts are rate-limited.</p>
+      </aside>
 
-      {/* Card */}
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-        <div className="bg-slate-900/90 py-8 px-6 sm:px-10 rounded-2xl border border-slate-800 shadow-2xl space-y-5">
+      {/* Sign-in */}
+      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
+        <div className="w-full max-w-md">
+          <div className="mb-8 flex justify-center lg:hidden">
+            <BrandLogo size="lg" />
+          </div>
+          <div className="rounded-lg border border-line bg-white p-6 shadow-sm sm:p-8">
+            <h1 className="text-2xl font-semibold text-navy-900">Sign in</h1>
+            <p className="mt-1 text-sm text-ink-muted">Use your administrator email and password.</p>
 
-          {/* ── Connection status banner ────────────────────────────── */}
-          {!supabaseReady ? (
-            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs space-y-1.5">
-              <div className="flex items-center gap-2 font-bold">
-                <WifiOff className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                <span>Supabase Not Configured</span>
-              </div>
-              <p className="text-slate-300 text-[11px] leading-relaxed">
-                The environment variables <code className="bg-slate-800 px-1 rounded">VITE_SUPABASE_URL</code> and{' '}
-                <code className="bg-slate-800 px-1 rounded">VITE_SUPABASE_ANON_KEY</code> are not set on this
-                deployment. You can still log in using any email and a password of 8+ characters (demo mode), but
-                articles will only be saved to this browser's localStorage.
-              </p>
-              <Link
-                to="/admin/setup"
-                className="inline-flex items-center gap-1 text-[#00D4FF] hover:underline font-semibold text-[11px]"
-              >
-                <Settings className="w-3 h-3" />
-                Open Setup &amp; Diagnostics →
-              </Link>
-            </div>
-          ) : (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 flex-shrink-0" />
-              <span>Connected to Supabase Cloud Authentication</span>
-            </div>
-          )}
+            <div className="mt-6 space-y-4">
+              {!supabaseReady && (
+                <div className="rounded-md border border-amber-200 bg-amber-50 p-3.5 text-[13px] text-amber-900">
+                  <p className="flex items-center gap-2 font-semibold">
+                    <WifiOff className="h-4 w-4 flex-shrink-0" aria-hidden="true" /> Authentication is not configured
+                  </p>
+                  <p className="mt-1 leading-relaxed">
+                    <code className="rounded bg-amber-100 px-1">VITE_SUPABASE_URL</code> and <code className="rounded bg-amber-100 px-1">VITE_SUPABASE_ANON_KEY</code> are not set
+                    for this deployment. Production sign-in is disabled until they are.
+                  </p>
+                  <Link to="/admin/setup" className="mt-2 inline-flex items-center gap-1 font-semibold text-brand-700 hover:underline">
+                    <Settings className="h-3.5 w-3.5" aria-hidden="true" /> Open setup and diagnostics
+                  </Link>
+                </div>
+              )}
 
-          {/* ── Lockout banner ─────────────────────────────────────── */}
-          {lockoutRemaining > 0 && (
-            <div className="p-3.5 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-300 text-xs flex items-center gap-2">
-              <AlertCircle className="w-5 h-5 flex-shrink-0 text-rose-400" />
-              <span>
-                Login locked for <strong>{lockoutRemaining}s</strong> — too many failed attempts.
-              </span>
-            </div>
-          )}
+              {lockoutRemaining > 0 && (
+                <div role="alert" className="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3.5 text-[13px] text-red-800">
+                  <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                  <span>
+                    Sign-in is locked for <strong>{lockoutRemaining}s</strong> after too many failed attempts.
+                  </span>
+                </div>
+              )}
 
-          {/* ── Error ──────────────────────────────────────────────── */}
-          {errorMsg && lockoutRemaining === 0 && (
-            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs space-y-2">
-              <div className="flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5 text-rose-400" />
-                <span className="leading-relaxed">{errorMsg}</span>
-              </div>
-              {/* Guide to setup page if it looks like a config issue */}
-              {(errorMsg.includes('environment') ||
-                errorMsg.includes('Supabase') ||
-                errorMsg.includes('server')) && (
-                <Link
-                  to="/admin/setup"
-                  className="inline-flex items-center gap-1 text-[#00D4FF] hover:underline font-semibold pl-6"
-                >
-                  <Settings className="w-3 h-3" />
-                  Run diagnostics →
-                </Link>
+              {errorMsg && lockoutRemaining === 0 && (
+                <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3.5 text-[13px] text-red-800">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                    <span className="leading-relaxed">{errorMsg}</span>
+                  </div>
+                  {(errorMsg.includes('environment') || errorMsg.includes('Supabase') || errorMsg.includes('server')) && (
+                    <Link to="/admin/setup" className="mt-2 inline-flex items-center gap-1 pl-6 font-semibold text-brand-700 hover:underline">
+                      <Settings className="h-3.5 w-3.5" aria-hidden="true" /> Run diagnostics
+                    </Link>
+                  )}
+                </div>
+              )}
+
+              {successMsg && (
+                <div role="status" className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-[13px] text-emerald-800">
+                  <CheckCircle2 className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                  <span>{successMsg}</span>
+                </div>
               )}
             </div>
-          )}
 
-          {/* ── Success ────────────────────────────────────────────── */}
-          {successMsg && (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-              <span>{successMsg}</span>
-            </div>
-          )}
-
-          {/* ── Login form ─────────────────────────────────────────── */}
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
-                Administrator Email
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@kjttechnologies.com"
-                  maxLength={150}
-                  required
-                  disabled={lockoutRemaining > 0}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF] disabled:opacity-50 transition-colors"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold uppercase tracking-wider text-slate-300 block">
-                  Password
+            <form onSubmit={handleLogin} className="mt-6 space-y-5" noValidate={false}>
+              <div>
+                <label htmlFor="admin-email" className="mb-1.5 block text-sm font-medium text-navy-900">
+                  Email address
                 </label>
-                <button
-                  type="button"
-                  onClick={() => setShowRecoveryModal(true)}
-                  className="text-[11px] text-[#00D4FF] hover:underline cursor-pointer"
-                >
-                  Forgot password?
-                </button>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  <input
+                    id="admin-email"
+                    type="email"
+                    autoComplete="username"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    maxLength={150}
+                    required
+                    disabled={lockoutRemaining > 0}
+                    className={`${fieldCls} pl-10 pr-3`}
+                  />
+                </div>
               </div>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  maxLength={100}
-                  required
-                  disabled={lockoutRemaining > 0}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF] disabled:opacity-50 transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition cursor-pointer p-1"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label htmlFor="admin-password" className="block text-sm font-medium text-navy-900">
+                    Password
+                  </label>
+                  <button type="button" onClick={() => setShowRecoveryModal(true)} className="text-[13px] font-medium text-brand-700 hover:underline">
+                    Forgot password?
+                  </button>
+                </div>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+                  <input
+                    id="admin-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    maxLength={100}
+                    required
+                    disabled={lockoutRemaining > 0}
+                    className={`${fieldCls} pl-10 pr-11`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded text-slate-500 hover:text-navy-900"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={loading || lockoutRemaining > 0}
-              className="w-full py-3 px-4 rounded-xl bg-[#00D4FF] hover:bg-[#00b8dc] text-[#0A192F] font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-[#00D4FF]/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Verifying...</span>
-                </>
-              ) : (
-                <>
-                  <LogIn className="w-4 h-4" />
-                  <span>Sign In to CMS</span>
-                </>
-              )}
-            </button>
-          </form>
+              <button
+                type="submit"
+                disabled={loading || lockoutRemaining > 0}
+                className="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:opacity-60"
+              >
+                {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <LogIn className="h-4 w-4" aria-hidden="true" />}
+                {loading ? 'Signing in…' : 'Sign in'}
+              </button>
+            </form>
+          </div>
 
-          {/* ── Footer row ─────────────────────────────────────────── */}
-          <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
-            <Link
-              to="/"
-              className="text-slate-400 hover:text-[#00D4FF] transition inline-flex items-center gap-1.5"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Website</span>
+          <div className="mt-5 flex items-center justify-between text-[13px]">
+            <Link to="/" className="inline-flex items-center gap-1.5 text-ink-muted hover:text-navy-900">
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to website
             </Link>
-            <Link
-              to="/admin/setup"
-              className="text-slate-500 hover:text-[#00D4FF] transition inline-flex items-center gap-1 text-[11px]"
-            >
-              <Settings className="w-3 h-3" />
-              <span>Diagnostics</span>
+            <Link to="/admin/setup" className="inline-flex items-center gap-1 text-ink-subtle hover:text-navy-900">
+              <Settings className="h-3.5 w-3.5" aria-hidden="true" /> Diagnostics
             </Link>
           </div>
         </div>
-      </div>
+      </main>
 
-      {/* ── Password recovery modal ──────────────────────────────────── */}
       {showRecoveryModal && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-2.5 text-white">
-              <KeyRound className="w-5 h-5 text-[#00D4FF]" />
-              <h3 className="text-base font-bold">Administrator Password Reset</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/60 p-4" role="dialog" aria-modal="true" aria-labelledby="recovery-title">
+          <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+            <div className="flex items-center gap-2.5">
+              <KeyRound className="h-5 w-5 text-brand-600" aria-hidden="true" />
+              <h2 id="recovery-title" className="text-lg font-semibold text-navy-900">Reset your password</h2>
             </div>
-
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Enter your registered administrator email. A secure, time-limited reset link will
-              be sent to your inbox.
-            </p>
+            <p className="mt-2 text-sm text-ink-muted">Enter your administrator email. If an account exists, a time-limited reset link will be sent.</p>
 
             {recoveryMessage && (
-              <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs rounded-xl flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+              <div role="status" className="mt-4 flex items-start gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-3 text-[13px] text-emerald-800">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
                 <span>{recoveryMessage}</span>
               </div>
             )}
             {recoveryError && (
-              <div className="p-3 bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs rounded-xl flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+              <div role="alert" className="mt-4 flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-[13px] text-red-800">
+                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
                 <span>{recoveryError}</span>
               </div>
             )}
 
-            <form onSubmit={handlePasswordRecovery} className="space-y-3">
+            <form onSubmit={handlePasswordRecovery} className="mt-4 space-y-4">
               <div>
-                <label className="text-[11px] font-bold uppercase text-slate-400 block mb-1">
-                  Registered Email
+                <label htmlFor="recovery-email" className="mb-1.5 block text-sm font-medium text-navy-900">
+                  Email address
                 </label>
-                <input
-                  type="email"
-                  value={recoveryEmail}
-                  onChange={(e) => setRecoveryEmail(e.target.value)}
-                  placeholder="admin@kjttechnologies.com"
-                  required
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:outline-none focus:border-[#00D4FF]"
-                />
+                <input id="recovery-email" type="email" autoComplete="email" value={recoveryEmail} onChange={(e) => setRecoveryEmail(e.target.value)} required className={`${fieldCls} px-3`} />
               </div>
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -515,20 +440,13 @@ export const AdminLoginPage: React.FC = () => {
                     setRecoveryMessage('');
                     setRecoveryError('');
                   }}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition cursor-pointer"
+                  className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-navy-900 hover:bg-slate-50"
                 >
                   Close
                 </button>
-                <button
-                  type="submit"
-                  disabled={recoveryLoading}
-                  className="px-4 py-2 rounded-xl bg-[#00D4FF] hover:bg-[#00b8dc] text-[#0A192F] font-bold text-xs transition cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
-                >
-                  {recoveryLoading ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <span>Send Reset Link</span>
-                  )}
+                <button type="submit" disabled={recoveryLoading} className="inline-flex items-center gap-1.5 rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
+                  {recoveryLoading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                  Send reset link
                 </button>
               </div>
             </form>

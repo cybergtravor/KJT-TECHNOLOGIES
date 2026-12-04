@@ -299,7 +299,7 @@ export const AdminProjectsPage: React.FC = () => {
         ) : (
           <>
             {/* Desktop table */}
-            <div className={`hidden overflow-x-auto md:block ${loading ? 'opacity-60' : ''}`}>
+            <div className={`relative hidden overflow-x-auto md:block ${loading ? 'opacity-60' : ''}`}>
               <table className="w-full text-left text-sm">
                 <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-ink-subtle">
                   <tr>
