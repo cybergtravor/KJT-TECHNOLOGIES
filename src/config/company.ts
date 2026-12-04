@@ -14,6 +14,8 @@
  * edit the values below, save the file, and your changes will reflect immediately.
  * =====================================================================
  */
+import { seoConfig } from './seo';
+
 
 export interface CompanyConfig {
   // CUSTOMIZE HERE: Official Company Identity
@@ -165,8 +167,9 @@ export const companyConfig: CompanyConfig = {
   foundedYear: 2018,
 
   // CUSTOMIZE HERE: Set the primary website domain and URL (used for canonical SEO and OpenGraph tags).
-  domain: "kjttechnologies.com",
-  websiteUrl: "https://kjttechnologies.com",
+  // Follows VITE_SITE_URL (see src/config/seo.ts).
+  domain: new URL(seoConfig.siteUrl).host,
+  websiteUrl: seoConfig.siteUrl,
 
   // CUSTOMIZE HERE: Primary company logo file path (stored in public/images/branding/)
   // kjt-logo.png         → transparent version for white / light backgrounds

@@ -48,6 +48,7 @@ import {
 import { ProjectDetailView } from '../../components/projects/ProjectDetailView';
 import { servicesData } from '../../data/servicesData';
 import { VisibilityBadge } from './AdminProjectsPage';
+import { seoConfig } from '../../config/seo';
 
 const TECH_SUGGESTIONS = [
   'React', 'TypeScript', 'Node.js', 'PHP', 'Laravel', 'Python', 'Django', 'Flutter', 'Android', 'iOS',
@@ -410,7 +411,7 @@ export const AdminProjectEditorPage: React.FC = () => {
               <div className="rounded-md border border-line bg-slate-50 p-4" aria-label="Search result preview">
                 <p className="text-xs font-medium uppercase tracking-wide text-ink-subtle">Search result preview</p>
                 <p className="mt-2 truncate text-[17px] text-[#1a0dab]">{seoTitle}</p>
-                <p className="truncate text-[13px] text-emerald-800">kjttechnologies.com/projects/{form.slug || 'project-slug'}</p>
+                <p className="truncate text-[13px] text-emerald-800">{new URL(seoConfig.siteUrl).host}/projects/{form.slug || 'project-slug'}</p>
                 <p className="mt-0.5 line-clamp-2 text-[13px] text-ink-muted">{seoDesc}</p>
               </div>
             </div>

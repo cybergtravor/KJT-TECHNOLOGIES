@@ -1167,7 +1167,7 @@ SEO is not about tricks or spam algorithms; it is about technical engineering ex
     isEditorPick: true,
     isNews: true,
     originalSource: "KJT TECHNOLOGIES Press Office",
-    sourceUrl: "https://kjttechnologies.com/about",
+    sourceUrl: "/about",
     eventDate: "2026-03-08",
     tableOfContents: [
       { id: "accelerating-innovation-securing-data", title: "1. Delivering on 'Accelerating Innovation, Securing Data'", level: 2 },

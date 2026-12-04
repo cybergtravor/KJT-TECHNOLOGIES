@@ -22,6 +22,7 @@ import { CTASection } from '../components/home/CTASection';
 import { SEOHead } from '../components/common/SEOHead';
 import { useCompany } from '../lib/siteContent';
 import { NotFoundPage } from './NotFoundPage';
+import { seoConfig } from '../config/seo';
 
 // Friendly or legacy URLs that should resolve to a canonical service
 const slugAliases: Record<string, string> = {
@@ -93,7 +94,7 @@ export const ServiceDetailPage: React.FC = () => {
             '@type': 'LocalBusiness',
             name: companyConfig.name,
             telephone: companyConfig.contact.primaryPhone,
-            url: 'https://kjttechnologies.com',
+            url: seoConfig.siteUrl,
           },
         }}
       />

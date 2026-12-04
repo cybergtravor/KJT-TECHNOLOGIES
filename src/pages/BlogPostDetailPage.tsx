@@ -24,6 +24,7 @@ import { sanitizeArticleHtml, cleanTitle } from '../lib/contentSanitizer';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import type { BlogPostItem } from '../types';
 import { NotFoundPage } from './NotFoundPage';
+import { seoConfig } from '../config/seo';
 
 const formatDate = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
@@ -127,7 +128,7 @@ export const BlogPostDetailPage: React.FC = () => {
   if (!post) return <NotFoundPage />;
 
   const headline = cleanTitle(post.title);
-  const url = `https://kjttechnologies.com/blog/${post.slug}`;
+  const url = `${seoConfig.siteUrl}/blog/${post.slug}`;
   const share = {
     whatsapp: `https://api.whatsapp.com/send?text=${encodeURIComponent(`${headline} ${url}`)}`,
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,

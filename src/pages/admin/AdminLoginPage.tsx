@@ -8,6 +8,8 @@
  * - Session expiry tracking (4 hours maximum session lifetime)
  * - Real Supabase error messages surfaced for easier diagnosing
  * - Fallback demo mode when Supabase is not configured
+ * - Password reset: the emailed link returns here with a recovery session,
+ *   and the page asks for a new password before anything else
  * - Strict noindex — never indexed by search engines
  * =====================================================================
  */
@@ -79,10 +81,64 @@ export const AdminLoginPage: React.FC = () => {
   const [recoveryMessage, setRecoveryMessage] = useState('');
   const [recoveryError, setRecoveryError] = useState('');
 
+  // Set-new-password step (after following the emailed reset link)
+  const [resetMode, setResetMode] = useState(
+    () => typeof window !== 'undefined' && /type=recovery/.test(window.location.hash)
+  );
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [resetSaving, setResetSaving] = useState(false);
+  const [resetError, setResetError] = useState('');
+
   const supabaseReady = isSupabaseConfigured();
+
+  // Supabase reads the recovery token from the URL and emits PASSWORD_RECOVERY.
+  useEffect(() => {
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') setResetMode(true);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  const handleSetNewPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setResetError('');
+    if (newPassword.length < 10) {
+      setResetError('Use at least 10 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setResetError('The two passwords do not match.');
+      return;
+    }
+    if (!supabase) return;
+    setResetSaving(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) {
+      setResetError(
+        /session|expired|missing/i.test(error.message)
+          ? 'This reset link has expired or was already used. Request a new one from the sign-in page.'
+          : error.message
+      );
+      setResetSaving(false);
+      return;
+    }
+    // Make the user sign in with the new password (also clears the recovery session).
+    await supabase.auth.signOut();
+    localStorage.removeItem('kjt_admin_authenticated');
+    localStorage.removeItem('kjt_admin_session_expiry');
+    window.history.replaceState(null, '', window.location.pathname);
+    setNewPassword('');
+    setConfirmPassword('');
+    setResetSaving(false);
+    setResetMode(false);
+    setSuccessMsg('Your password has been changed. Sign in with your new password.');
+  };
 
   // Redirect if already logged in
   useEffect(() => {
+    if (resetMode) return;
     const isAuth = localStorage.getItem('kjt_admin_authenticated');
     const expiryStr = localStorage.getItem('kjt_admin_session_expiry');
     if (isAuth === 'true') {
@@ -96,7 +152,7 @@ export const AdminLoginPage: React.FC = () => {
         navigate('/admin/dashboard', { replace: true });
       }
     }
-  }, [navigate]);
+  }, [navigate, resetMode]);
 
   // Lockout countdown — also updates sessionStorage
   useEffect(() => {
@@ -276,6 +332,34 @@ export const AdminLoginPage: React.FC = () => {
           <div className="mb-8 flex justify-center lg:hidden">
             <BrandLogo size="lg" />
           </div>
+          {resetMode ? (
+          <div className="rounded-lg border border-line bg-white p-6 shadow-sm sm:p-8">
+            <h1 className="text-2xl font-semibold text-navy-900">Set a new password</h1>
+            <p className="mt-1 text-sm text-ink-muted">Choose a new password for your administrator account.</p>
+            <form onSubmit={handleSetNewPassword} className="mt-6 space-y-4" noValidate>
+              {resetError && (
+                <div role="alert" className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3.5 text-[13px] text-red-800">
+                  <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" /> <span>{resetError}</span>
+                </div>
+              )}
+              <div>
+                <label htmlFor="new-password" className="mb-1.5 block text-sm font-medium text-navy-900">New password</label>
+                <input id="new-password" type="password" autoComplete="new-password" required minLength={10}
+                  value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className={`${fieldCls} px-3`} />
+              </div>
+              <div>
+                <label htmlFor="confirm-password" className="mb-1.5 block text-sm font-medium text-navy-900">Confirm new password</label>
+                <input id="confirm-password" type="password" autoComplete="new-password" required minLength={10}
+                  value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={`${fieldCls} px-3`} />
+              </div>
+              <button type="submit" disabled={resetSaving}
+                className="flex w-full items-center justify-center gap-2 rounded-md bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">
+                {resetSaving ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <KeyRound className="h-4 w-4" aria-hidden="true" />}
+                Save new password
+              </button>
+            </form>
+          </div>
+          ) : (
           <div className="rounded-lg border border-line bg-white p-6 shadow-sm sm:p-8">
             <h1 className="text-2xl font-semibold text-navy-900">Sign in</h1>
             <p className="mt-1 text-sm text-ink-muted">Use your administrator email and password.</p>
@@ -391,6 +475,7 @@ export const AdminLoginPage: React.FC = () => {
               </button>
             </form>
           </div>
+          )}
 
           <div className="mt-5 flex items-center justify-between text-[13px]">
             <Link to="/" className="inline-flex items-center gap-1.5 text-ink-muted hover:text-navy-900">

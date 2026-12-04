@@ -6,7 +6,7 @@ import { writeFileSync } from 'node:fs';
 import { servicesData } from '../src/data/servicesData.ts';
 import { blogData } from '../src/data/blogData.ts';
 
-const SITE = 'https://kjttechnologies.com';
+const SITE = (process.env.SITE_URL || 'https://kjt-technologies.vercel.app').replace(/\/+$/, '');
 const today = new Date().toISOString().slice(0, 10);
 
 const pages: [string, string, string][] = [

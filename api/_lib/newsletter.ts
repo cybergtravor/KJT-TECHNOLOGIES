@@ -37,7 +37,8 @@ export interface ApiResponse {
 export const EMAIL_REGEX = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const DEFAULT_SITE_URL = 'https://kjttechnologies.com';
+// Live Vercel address; override with SITE_URL when a custom domain is connected.
+const DEFAULT_SITE_URL = 'https://kjt-technologies.vercel.app';
 
 export function siteUrl(): string {
   const raw = process.env.SITE_URL || process.env.VITE_SITE_URL || DEFAULT_SITE_URL;

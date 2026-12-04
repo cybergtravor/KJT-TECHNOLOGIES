@@ -4,8 +4,10 @@
  * =====================================================================
  * 
  * CUSTOMIZATION GUIDE FOR DEPLOYMENT:
- * 1. DOMAIN: Update `siteUrl` once you connect your custom production domain
- *    (e.g., 'https://kjttechnologies.com' or 'https://www.kjttechnologies.com').
+ * 1. DOMAIN: `siteUrl` comes from the VITE_SITE_URL environment variable
+ *    (Vercel → Settings → Environment Variables) and falls back to the
+ *    live Vercel address. When a custom domain is connected later, change
+ *    VITE_SITE_URL and SITE_URL in Vercel and redeploy — no code change.
  * 2. LOCATION: Uganda is set as the default country. Clearly indicated below
  *    are the placeholders to input your exact registered City, District/Region,
  *    Street Address, and GPS coordinates for Google Maps & Local SEO.
@@ -89,12 +91,24 @@ export interface SEOConfig {
   };
 }
 
+/** Live production address used until a custom domain is connected. */
+export const DEFAULT_SITE_URL = "https://kjt-technologies.vercel.app";
+
+function resolveSiteUrl(): string {
+  // import.meta.env is undefined when this file runs under Node (scripts).
+  const fromEnv = (import.meta as { env?: Record<string, string | undefined> }).env?.VITE_SITE_URL;
+  const url = fromEnv && /^https:\/\//.test(fromEnv) ? fromEnv : DEFAULT_SITE_URL;
+  return url.replace(/\/+$/, "");
+}
+
+const SITE_URL = resolveSiteUrl();
+
 export const seoConfig: SEOConfig = {
   // ===================================================================
   // 1. OFFICIAL DOMAIN (EDIT BEFORE PRODUCTION DEPLOYMENT)
   // ===================================================================
-  // SEO: Replace this placeholder with the production domain.
-  siteUrl: "https://kjttechnologies.com",
+  // Set by VITE_SITE_URL; see the note at the top of this file.
+  siteUrl: SITE_URL,
 
   // ===================================================================
   // 2. COMPANY IDENTITY & MOTTO
@@ -128,7 +142,7 @@ export const seoConfig: SEOConfig = {
     "CCTV installation Kampala"
   ],
   // Branded share image generated from the official logo (public/images/branding/og-image.jpg)
-  defaultOgImage: "https://kjttechnologies.com/images/branding/og-image.jpg",
+  defaultOgImage: `${SITE_URL}/images/branding/og-image.jpg`,
   defaultTwitterImage: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&h=600&q=80",
   themeColor: "#0A192F",
   locale: "en_UG",

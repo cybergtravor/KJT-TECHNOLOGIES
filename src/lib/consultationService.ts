@@ -699,7 +699,7 @@ PRODID:-//KJT TECHNOLOGIES//Consultation System//EN
 CALSCALE:GREGORIAN
 METHOD:REQUEST
 BEGIN:VEVENT
-UID:${booking.bookingReference}@kjttechnologies.com
+UID:${booking.bookingReference}@kjt-technologies.vercel.app
 DTSTAMP:${createdIso}
 DTSTART;TZID=${booking.timeZone}:${startIso}
 DTEND;TZID=${booking.timeZone}:${endIso}

@@ -2,7 +2,7 @@
 # KJT TECHNOLOGIES - ROBOTS.TXT
 # =====================================================================
 # NOTICE: Before deploying to production, verify that the Sitemap URL below
-# points to your official live custom domain (e.g., https://kjttechnologies.com/sitemap.xml).
+# points to the live site address (update it if a custom domain is connected later).
 # =====================================================================
 
 User-agent: *
@@ -26,5 +26,5 @@ Disallow: /*?*preview=*
 Disallow: /*?*draft=*
 
 # Canonical Sitemap Directive (Only contains published articles and public pages)
-Sitemap: https://kjttechnologies.com/sitemap.xml
+Sitemap: https://kjt-technologies.vercel.app/sitemap.xml
 
