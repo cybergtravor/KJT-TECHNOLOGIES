@@ -31,6 +31,7 @@ const AboutPage = page(() => import('./pages/AboutPage'), 'AboutPage');
 const ServicesPage = page(() => import('./pages/ServicesPage'), 'ServicesPage');
 const ServiceDetailPage = page(() => import('./pages/ServiceDetailPage'), 'ServiceDetailPage');
 const ProjectsPage = page(() => import('./pages/ProjectsPage'), 'ProjectsPage');
+const ProjectDetailPage = page(() => import('./pages/ProjectDetailPage'), 'ProjectDetailPage');
 const BlogPage = page(() => import('./pages/BlogPage'), 'BlogPage');
 const BlogPostDetailPage = page(() => import('./pages/BlogPostDetailPage'), 'BlogPostDetailPage');
 const FAQPage = page(() => import('./pages/FAQPage'), 'FAQPage');
@@ -52,6 +53,13 @@ const MediaLibraryPage = page(() => import('./pages/admin/MediaLibraryPage'), 'M
 const AdminQuotationsPage = page(() => import('./pages/admin/AdminQuotationsPage'), 'AdminQuotationsPage');
 const AdminConsultationsPage = page(() => import('./pages/admin/AdminConsultationsPage'), 'AdminConsultationsPage');
 const AdminNewsletterPage = page(() => import('./pages/admin/AdminNewsletterPage'), 'AdminNewsletterPage');
+const AdminProjectsPage = page(() => import('./pages/admin/AdminProjectsPage'), 'AdminProjectsPage');
+const AdminProjectEditorPage = page(() => import('./pages/admin/AdminProjectEditorPage'), 'AdminProjectEditorPage');
+const AdminProjectPreviewPage = page(() => import('./pages/admin/AdminProjectPreviewPage'), 'AdminProjectPreviewPage');
+const AdminEnquiriesPage = page(() => import('./pages/admin/AdminEnquiriesPage'), 'AdminEnquiriesPage');
+const AdminCampaignEditorPage = page(() => import('./pages/admin/AdminCampaignEditorPage'), 'AdminCampaignEditorPage');
+const AdminContentPage = page(() => import('./pages/admin/AdminContentPage'), 'AdminContentPage');
+const AdminArticlesPage = page(() => import('./pages/admin/AdminArticlesPage'), 'AdminArticlesPage');
 
 const PageFallback: React.FC = () => (
   <div className="min-h-[50vh] flex items-center justify-center" role="status" aria-live="polite">
@@ -82,6 +90,7 @@ export default function App() {
 
           {/* Portfolio & Case Studies: Enterprise projects, metrics, and architecture */}
           <Route path="projects" element={<ProjectsPage />} />
+          <Route path="projects/:slug" element={<ProjectDetailPage />} />
 
           {/* Technology News & Insights Hub */}
           <Route path="blog" element={<BlogPage />} />
@@ -126,13 +135,21 @@ export default function App() {
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboardPage />} />
-          <Route path="articles" element={<AdminDashboardPage />} />
+          <Route path="projects" element={<AdminProjectsPage />} />
+          <Route path="projects/new" element={<AdminProjectEditorPage />} />
+          <Route path="projects/:id/edit" element={<AdminProjectEditorPage />} />
+          <Route path="projects/:id/preview" element={<AdminProjectPreviewPage />} />
+          <Route path="articles" element={<AdminArticlesPage />} />
           <Route path="quotations" element={<AdminQuotationsPage />} />
           <Route path="consultations" element={<AdminConsultationsPage />} />
           <Route path="articles/new" element={<ArticleEditorPage />} />
           <Route path="articles/edit/:id" element={<ArticleEditorPage />} />
           <Route path="media" element={<MediaLibraryPage />} />
           <Route path="newsletter" element={<AdminNewsletterPage />} />
+          <Route path="newsletter/campaigns/new" element={<AdminCampaignEditorPage />} />
+          <Route path="newsletter/campaigns/:id" element={<AdminCampaignEditorPage />} />
+          <Route path="enquiries" element={<AdminEnquiriesPage />} />
+          <Route path="content" element={<AdminContentPage />} />
         </Route>
       </Routes>
       </Suspense>

@@ -16,7 +16,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Mail, Menu, Phone, X, ArrowRight } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
-import { companyConfig } from '../../config/company';
+import { useCompany } from '../../lib/siteContent';
 import { BrandLogo } from '../common/BrandLogo';
 import { serviceCategories } from '../../data/serviceCategories';
 
@@ -29,9 +29,10 @@ const navItems = [
   { name: 'Contact', path: '/contact' },
 ];
 
-const telHref = `tel:${companyConfig.contact.primaryPhone.replace(/[^+\d]/g, '')}`;
 
 export const Navbar: React.FC = () => {
+  const companyConfig = useCompany();
+  const telHref = `tel:${companyConfig.contact.primaryPhone.replace(/[^+\d]/g, '')}`;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);

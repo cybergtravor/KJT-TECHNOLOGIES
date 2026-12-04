@@ -1,557 +1,368 @@
 /**
  * =====================================================================
- * MEDIA LIBRARY PAGE - KJT TECHNOLOGIES CMS (/admin/media)
+ * ADMIN — MEDIA LIBRARY
  * =====================================================================
- * 
- * Standalone media assets management for administrators:
- * - Direct drag-and-drop and file-picker image uploads
- * - Full asset gallery grid with live previews
- * - One-click image URL copying
- * - Alt text & caption editing
- * - Deletion with confirmation
- * - Supabase Storage backed with local fallback
+ * Every image uploaded through the CMS (projects, articles, website
+ * content) lives in Supabase Storage with a record in public.media_files.
+ * From here administrators can upload, search, inspect, edit alt text and
+ * captions, see where an image is used, and delete unused images.
+ * Deleting an image that is still in use is refused by the database, so
+ * published content can never lose its images.
  * =====================================================================
  */
-
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check, Copy, ExternalLink, ImageIcon, Trash2, Upload, X } from 'lucide-react';
 import {
-  Upload,
-  Search,
-  Copy,
-  Check,
-  Trash2,
-  Image as ImageIcon,
-  PlusCircle,
-  FolderOpen,
-  ArrowLeft,
-  FileText,
-  AlertCircle,
-  ExternalLink,
-  RefreshCw,
-  HardDrive,
-} from 'lucide-react';
-import { SEOHead } from '../../components/common/SEOHead';
-import { getMediaFiles, saveMediaFile, deleteMediaFile } from '../../lib/articlesService';
-import { uploadArticleImage, isSupabaseConfigured } from '../../lib/supabase';
+  Alert,
+  Badge,
+  Btn,
+  Card,
+  EmptyState,
+  Field,
+  IconBtn,
+  PageHeader,
+  Pagination,
+  SearchInput,
+  SelectInput,
+  Spinner,
+  cx,
+  fmtBytes,
+  fmtDate,
+  inputClass,
+} from '../../admin/ui';
+import { useConfirm, useToast } from '../../admin/ui/feedback';
+import { DropZone, UploadQueue, useUploader, type Folder } from '../../admin/components/media';
+import { type MediaItem, type MediaUsage, deleteMedia, getMediaUsage, listMedia, updateMediaDetails } from '../../admin/lib/media';
 
-interface MediaItem {
-  id: string;
-  name: string;
-  url: string;
-  altText: string;
-  caption?: string;
-  sizeBytes?: number;
-  mimeType?: string;
-  createdAt: string;
-}
+const PAGE_SIZE = 24;
+const FOLDERS = [
+  { value: 'all', label: 'All folders' },
+  { value: 'projects', label: 'Projects' },
+  { value: 'articles', label: 'Articles' },
+  { value: 'website', label: 'Website content' },
+  { value: 'general', label: 'General' },
+];
 
+const usageLink = (u: MediaUsage) =>
+  u.entity_type === 'project' || u.entity_type === 'project_gallery'
+    ? `/admin/projects/${u.entity_id}/edit`
+    : u.entity_type === 'article'
+    ? `/admin/articles/edit/${u.entity_id}`
+    : '/admin/content';
+
+const usageKind: Record<MediaUsage['entity_type'], string> = {
+  project: 'Project cover',
+  project_gallery: 'Project gallery',
+  article: 'Article',
+  website_content: 'Website content',
+};
+
+// ---------------------------------------------------------------------
+// Details panel
+// ---------------------------------------------------------------------
+const DetailsPanel: React.FC<{ item: MediaItem; onClose: () => void; onChanged: (m: MediaItem) => void; onDeleted: (id: string) => void }> = ({
+  item,
+  onClose,
+  onChanged,
+  onDeleted,
+}) => {
+  const toast = useToast();
+  const confirm = useConfirm();
+  const [alt, setAlt] = useState(item.altText);
+  const [caption, setCaption] = useState(item.caption);
+  const [saving, setSaving] = useState(false);
+  const [usage, setUsage] = useState<MediaUsage[] | null>(null);
+  const [usageError, setUsageError] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setAlt(item.altText);
+    setCaption(item.caption);
+    setUsage(null);
+    setUsageError('');
+    getMediaUsage(item)
+      .then(setUsage)
+      .catch((e) => setUsageError(e.message));
+  }, [item]);
+
+  const dirty = alt !== item.altText || caption !== item.caption;
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      onChanged(await updateMediaDetails(item.id, { altText: alt.trim(), caption: caption.trim() }));
+      toast.success('Image details saved');
+    } catch (e: any) {
+      toast.error('Could not save', e.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    const ok = await confirm({
+      title: 'Delete this image?',
+      message: `“${item.name}” will be removed from the library and from storage. This cannot be undone.`,
+      confirmLabel: 'Delete image',
+      tone: 'danger',
+    });
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      await deleteMedia(item);
+      toast.success('Image deleted');
+      onDeleted(item.id);
+    } catch (e: any) {
+      toast.error('Image not deleted', e.message);
+      getMediaUsage(item).then(setUsage).catch(() => undefined);
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const inUse = (usage?.length || 0) > 0;
+
+  return (
+    <Card
+      title="Image details"
+      actions={
+        <IconBtn label="Close details" onClick={onClose}>
+          <X className="h-4 w-4" />
+        </IconBtn>
+      }
+    >
+      <div className="space-y-5">
+        <a href={item.url} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-md border border-line bg-[repeating-conic-gradient(#f1f5f9_0_25%,#fff_0_50%)] bg-[length:16px_16px]">
+          <img src={item.url} alt={item.altText} className="mx-auto max-h-64 w-auto object-contain" />
+        </a>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[13px]">
+          <dt className="text-ink-subtle">File name</dt>
+          <dd className="min-w-0 break-all text-navy-900">{item.name}</dd>
+          <dt className="text-ink-subtle">Dimensions</dt>
+          <dd className="text-navy-900">{item.width && item.height ? `${item.width} × ${item.height} px` : 'Unknown'}</dd>
+          <dt className="text-ink-subtle">File size</dt>
+          <dd className="text-navy-900">{item.sizeBytes ? fmtBytes(item.sizeBytes) : 'Unknown'}</dd>
+          <dt className="text-ink-subtle">Type</dt>
+          <dd className="text-navy-900">{item.mimeType || 'Unknown'}</dd>
+          <dt className="text-ink-subtle">Folder</dt>
+          <dd className="capitalize text-navy-900">{item.folder}</dd>
+          <dt className="text-ink-subtle">Uploaded</dt>
+          <dd className="text-navy-900">{fmtDate(item.createdAt, true)}</dd>
+        </dl>
+        <div className="flex flex-wrap gap-2">
+          <Btn
+            size="sm"
+            icon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+            onClick={() => {
+              navigator.clipboard?.writeText(item.url).then(() => {
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              });
+            }}
+          >
+            {copied ? 'Copied' : 'Copy link'}
+          </Btn>
+          <Btn size="sm" icon={<ExternalLink className="h-4 w-4" />} onClick={() => window.open(item.url, '_blank', 'noopener')}>Open</Btn>
+        </div>
+
+        <Field label="Alternative text" htmlFor="m-alt" help="Describe the image for people using screen readers and for search engines. Used as the default when this image is chosen.">
+          <textarea id="m-alt" rows={2} className={inputClass} value={alt} maxLength={300} onChange={(e) => setAlt(e.target.value)} />
+        </Field>
+        <Field label="Caption" htmlFor="m-caption" optional>
+          <input id="m-caption" className={inputClass} value={caption} onChange={(e) => setCaption(e.target.value)} />
+        </Field>
+        <Btn variant="primary" size="sm" disabled={!dirty} loading={saving} onClick={save}>Save details</Btn>
+
+        <div className="border-t border-line pt-4">
+          <h3 className="text-sm font-semibold text-navy-900">Where this image is used</h3>
+          {usageError ? (
+            <p className="mt-2 text-[13px] text-red-700">{usageError}</p>
+          ) : usage === null ? (
+            <p className="mt-2 text-[13px] text-ink-subtle">Checking…</p>
+          ) : usage.length === 0 ? (
+            <p className="mt-2 text-[13px] text-ink-subtle">Not used in any project, article or website section.</p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {usage.map((u, i) => (
+                <li key={`${u.entity_type}-${u.entity_id}-${i}`} className="flex flex-wrap items-center gap-2 text-[13px]">
+                  <Badge tone={u.is_public ? 'green' : 'neutral'}>{u.is_public ? 'Live' : 'Not public'}</Badge>
+                  <span className="text-ink-subtle">{usageKind[u.entity_type]}:</span>
+                  <Link to={usageLink(u)} className="font-medium text-brand-700 hover:underline">{u.label}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        <div className="border-t border-line pt-4">
+          {inUse && (
+            <p className="mb-2 text-[13px] text-ink-muted">This image cannot be deleted while it is in use. Remove it from the content listed above first.</p>
+          )}
+          <Btn variant="danger" size="sm" icon={<Trash2 className="h-4 w-4" />} disabled={usage === null || inUse} loading={deleting} onClick={remove}>
+            Delete image
+          </Btn>
+        </div>
+      </div>
+    </Card>
+  );
+};
+
+// ---------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------
 export const MediaLibraryPage: React.FC = () => {
   const [items, setItems] = useState<MediaItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [selectedItem, setSelectedItem] = useState<MediaItem | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [uploading, setUploading] = useState<boolean>(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-  const [isDragOver, setIsDragOver] = useState<boolean>(false);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [folder, setFolder] = useState('all');
+  const [page, setPage] = useState(1);
+  const [selected, setSelected] = useState<MediaItem | null>(null);
+  const [showUpload, setShowUpload] = useState(false);
+  const [uploadFolder, setUploadFolder] = useState<Folder>('general');
+  const { queue, upload, dismiss } = useUploader(uploadFolder);
 
-  // Manual image URL input
-  const [showUrlInput, setShowUrlInput] = useState<boolean>(false);
-  const [manualUrl, setManualUrl] = useState<string>('');
-  const [manualAlt, setManualAlt] = useState<string>('');
-  const [manualCaption, setManualCaption] = useState<string>('');
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const loadMedia = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
-      const data = await getMediaFiles();
-      setItems(data);
-      if (data.length > 0 && !selectedItem) {
-        setSelectedItem(data[0]);
-      }
-    } catch (err) {
-      console.error('Failed to load media files:', err);
+      const r = await listMedia({ search, folder, page, pageSize: PAGE_SIZE });
+      setItems(r.items);
+      setTotal(r.total);
+    } catch (e: any) {
+      setError(e.message);
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, folder, page]);
 
   useEffect(() => {
-    loadMedia();
-  }, []);
-
-  const handleFileUpload = async (files: FileList | null) => {
-    if (!files || files.length === 0) return;
-
-    setUploading(true);
-    setUploadError(null);
-
-    const file = files[0];
-
-    // Validation
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
-    if (!allowedTypes.includes(file.type)) {
-      setUploadError('Please select a valid image format (JPEG, PNG, WebP, SVG, or GIF).');
-      setUploading(false);
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError('Image size exceeds 5MB limit. Please compress or resize the file.');
-      setUploading(false);
-      return;
-    }
-
-    try {
-      const res = await uploadArticleImage(file);
-      if (res.error) {
-        setUploadError(res.error);
-        setUploading(false);
-        return;
-      }
-
-      const newItem: MediaItem = {
-        id: 'media_' + Date.now(),
-        name: file.name,
-        url: res.url,
-        altText: file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' '),
-        sizeBytes: file.size,
-        mimeType: file.type,
-        createdAt: new Date().toISOString(),
-      };
-
-      await saveMediaFile(newItem);
-      await loadMedia();
-      setSelectedItem(newItem);
-    } catch (err: any) {
-      setUploadError(err?.message || 'Upload failed. Please try again.');
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleAddManualUrl = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!manualUrl.trim()) return;
-
-    const newItem: MediaItem = {
-      id: 'media_' + Date.now(),
-      name: manualUrl.split('/').pop() || 'Remote Image',
-      url: manualUrl.trim(),
-      altText: manualAlt.trim() || 'KJT Technologies media asset',
-      caption: manualCaption.trim() || undefined,
-      createdAt: new Date().toISOString(),
-    };
-
-    await saveMediaFile(newItem);
-    setManualUrl('');
-    setManualAlt('');
-    setManualCaption('');
-    setShowUrlInput(false);
-    await loadMedia();
-    setSelectedItem(newItem);
-  };
-
-  const handleCopyUrl = (item: MediaItem) => {
-    navigator.clipboard.writeText(item.url);
-    setCopiedId(item.id);
-    setTimeout(() => setCopiedId(null), 2000);
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!window.confirm('Are you sure you want to delete this media asset?')) {
-      return;
-    }
-    await deleteMediaFile(id);
-    if (selectedItem?.id === id) {
-      setSelectedItem(null);
-    }
-    loadMedia();
-  };
-
-  const filteredItems = items.filter((item) => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      item.name.toLowerCase().includes(q) ||
-      item.altText.toLowerCase().includes(q) ||
-      (item.caption && item.caption.toLowerCase().includes(q))
-    );
-  });
-
-  const totalBytes = items.reduce((acc, curr) => acc + (curr.sizeBytes || 150000), 0);
-  const formattedStorage = (totalBytes / (1024 * 1024)).toFixed(2) + ' MB';
+    const t = setTimeout(load, search ? 250 : 0);
+    return () => clearTimeout(t);
+  }, [load, search]);
 
   return (
-    <div className="space-y-8">
-      <SEOHead
-        title="Media Library | KJT TECHNOLOGIES CMS"
-        description="Media and image asset library for KJT TECHNOLOGIES administrator portal."
-        noIndex={true}
+    <div>
+      <PageHeader
+        title="Media library"
+        description="Images used in projects, articles and website content. Images are optimised for the web when uploaded."
+        breadcrumbs={[{ label: 'Dashboard', to: '/admin/dashboard' }, { label: 'Media library' }]}
+        actions={
+          <Btn variant="primary" icon={<Upload className="h-4 w-4" />} onClick={() => setShowUpload((s) => !s)}>
+            Upload images
+          </Btn>
+        }
       />
 
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-slate-400 mb-1">
-            <Link to="/admin/dashboard" className="hover:text-[#00D4FF] transition">
-              Dashboard
-            </Link>
-            <span>/</span>
-            <span className="text-[#00D4FF]">Media Library</span>
+      {showUpload && (
+        <Card className="mb-6" title="Upload images">
+          <div className="mb-4 max-w-xs">
+            <Field label="Save to folder" htmlFor="m-upload-folder">
+              <SelectInput id="m-upload-folder" value={uploadFolder} onChange={(e) => setUploadFolder(e.target.value as Folder)} options={FOLDERS.filter((f) => f.value !== 'all')} />
+            </Field>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-            <FolderOpen className="w-7 h-7 text-[#00D4FF]" />
-            <span>Media &amp; Image Assets Library</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Upload, browse, optimize, and manage high-resolution photos, graphics, and figures.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Link
-            to="/admin/articles/new"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00D4FF] hover:bg-[#00b8dc] text-[#0A192F] text-xs font-bold uppercase tracking-wider transition shadow-lg shadow-[#00D4FF]/20"
-          >
-            <PlusCircle className="w-4 h-4" />
-            <span>Create Article</span>
-          </Link>
-          <Link
-            to="/admin/dashboard"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold uppercase tracking-wider border border-slate-700 transition"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Dashboard</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* Stats Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-            Total Media Assets
-          </span>
-          <span className="text-2xl font-bold text-white mt-1 block">{items.length}</span>
-        </div>
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#00D4FF] block">
-            Storage Engine
-          </span>
-          <span className="text-sm font-semibold text-white mt-2 block">
-            {isSupabaseConfigured() ? 'Supabase Storage' : 'Cloud CDN + Cache'}
-          </span>
-        </div>
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">
-            Approx. Storage Used
-          </span>
-          <span className="text-2xl font-bold text-white mt-1 block">{formattedStorage}</span>
-        </div>
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400 block">
-            Allowed Formats
-          </span>
-          <span className="text-xs font-semibold text-slate-300 mt-2 block">
-            JPEG, PNG, WebP, SVG, GIF (Max 5MB)
-          </span>
-        </div>
-      </div>
-
-      {/* Upload Zone */}
-      <div
-        onDragOver={(e) => {
-          e.preventDefault();
-          setIsDragOver(true);
-        }}
-        onDragLeave={() => setIsDragOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setIsDragOver(false);
-          handleFileUpload(e.dataTransfer.files);
-        }}
-        className={`p-6 sm:p-8 rounded-2xl border-2 border-dashed transition text-center cursor-pointer ${
-          isDragOver
-            ? 'border-[#00D4FF] bg-[#00D4FF]/10'
-            : 'border-slate-700 hover:border-[#00D4FF]/60 bg-slate-900/50 hover:bg-slate-900/80'
-        }`}
-        onClick={() => fileInputRef.current?.click()}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif,image/svg+xml"
-          className="hidden"
-          onChange={(e) => handleFileUpload(e.target.files)}
-        />
-
-        <div className="max-w-md mx-auto space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#00D4FF]/10 text-[#00D4FF] flex items-center justify-center mx-auto border border-[#00D4FF]/20">
-            {uploading ? (
-              <RefreshCw className="w-6 h-6 animate-spin" />
-            ) : (
-              <Upload className="w-6 h-6" />
-            )}
-          </div>
-          <div>
-            <p className="text-sm font-bold text-white">
-              {uploading
-                ? 'Uploading & Optimizing Media...'
-                : 'Click to select image or drag and drop here'}
-            </p>
-            <p className="text-xs text-slate-400 mt-1">
-              Supports JPEG, PNG, WebP, SVG, or GIF up to 5MB. Directly synced with Supabase Storage.
-            </p>
-          </div>
-
-          <div className="pt-2 flex items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowUrlInput(!showUrlInput);
-              }}
-              className="text-xs text-[#00D4FF] hover:underline font-semibold"
-            >
-              {showUrlInput ? 'Hide URL link input' : '+ Or import from external URL'}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {uploadError && (
-        <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 flex-shrink-0" />
-          <span>{uploadError}</span>
-        </div>
-      )}
-
-      {/* Manual URL Form */}
-      {showUrlInput && (
-        <form onSubmit={handleAddManualUrl} className="p-5 bg-slate-900 rounded-2xl border border-slate-800 space-y-4">
-          <h3 className="text-sm font-bold text-white">Import Image from Direct URL</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input
-              type="url"
-              placeholder="https://example.com/photo.jpg"
-              value={manualUrl}
-              onChange={(e) => setManualUrl(e.target.value)}
-              required
-              className="sm:col-span-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF]"
-            />
-            <input
-              type="text"
-              placeholder="Descriptive Alt Text"
-              value={manualAlt}
-              onChange={(e) => setManualAlt(e.target.value)}
-              className="sm:col-span-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF]"
-            />
-            <input
-              type="text"
-              placeholder="Optional Caption"
-              value={manualCaption}
-              onChange={(e) => setManualCaption(e.target.value)}
-              className="sm:col-span-1 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF]"
-            />
-          </div>
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setShowUrlInput(false)}
-              className="px-3 py-1.5 rounded-lg text-xs text-slate-400 hover:text-white"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-1.5 rounded-lg bg-[#00D4FF] text-[#0A192F] font-bold text-xs hover:bg-[#00b8dc] transition"
-            >
-              Add to Library
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:w-96">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search images by name or alt text..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-800/80 border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#00D4FF]"
+          <DropZone
+            multiple
+            onFiles={(files) =>
+              upload(files, (m) => {
+                setItems((list) => (page === 1 && (folder === 'all' || folder === m.folder) ? [m, ...list] : list));
+                setTotal((t) => t + 1);
+              })
+            }
           />
-        </div>
+          <UploadQueue queue={queue} onDismiss={dismiss} />
+        </Card>
+      )}
 
-        <button
-          onClick={loadMedia}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition cursor-pointer"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          <span>Refresh Gallery</span>
-        </button>
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+        <SearchInput
+          className="sm:max-w-sm"
+          value={search}
+          onChange={(v) => {
+            setSearch(v);
+            setPage(1);
+          }}
+          placeholder="Search by file name or alt text"
+        />
+        <SelectInput
+          label="Filter by folder"
+          className="sm:w-48"
+          value={folder}
+          onChange={(e) => {
+            setFolder(e.target.value);
+            setPage(1);
+          }}
+          options={FOLDERS}
+        />
       </div>
 
-      {/* Media Grid & Details Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Gallery Grid (8 cols) */}
-        <div className="lg:col-span-8 bg-slate-900/60 rounded-2xl border border-slate-800 p-4">
-          {loading ? (
-            <div className="py-20 text-center text-slate-400 text-sm">
-              <RefreshCw className="w-8 h-8 animate-spin mx-auto text-[#00D4FF] mb-2" />
-              <span>Loading media library...</span>
-            </div>
-          ) : filteredItems.length === 0 ? (
-            <div className="py-20 text-center text-slate-400 space-y-3">
-              <ImageIcon className="w-12 h-12 text-slate-600 mx-auto" />
-              <p className="text-sm font-semibold text-white">No media files found</p>
-              <p className="text-xs text-slate-500">
-                {searchQuery ? 'Try adjusting your search keywords.' : 'Drag & drop your first image above to populate the library.'}
-              </p>
-            </div>
+      {error && <Alert className="mb-4" title="The media library could not be loaded">{error}</Alert>}
+
+      <div className={cx('grid gap-6', selected && 'lg:grid-cols-[minmax(0,1fr)_360px]')}>
+        <div className="min-w-0">
+          {loading && items.length === 0 ? (
+            <Spinner label="Loading images…" />
+          ) : items.length === 0 ? (
+            <EmptyState
+              icon={<ImageIcon className="h-6 w-6" />}
+              title={search || folder !== 'all' ? 'No images match your filters' : 'No images yet'}
+              action={!search && folder === 'all' ? <Btn variant="primary" onClick={() => setShowUpload(true)}>Upload images</Btn> : undefined}
+            >
+              {search || folder !== 'all' ? 'Try a different search or folder.' : 'Upload images here, or add them while editing a project or article.'}
+            </EmptyState>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 max-h-[600px] overflow-y-auto pr-1">
-              {filteredItems.map((item) => {
-                const isSelected = selectedItem?.id === item.id;
-                return (
-                  <div
-                    key={item.id}
-                    onClick={() => setSelectedItem(item)}
-                    className={`group relative rounded-xl overflow-hidden bg-slate-800 border cursor-pointer transition ${
-                      isSelected
-                        ? 'border-[#00D4FF] ring-2 ring-[#00D4FF]/40 shadow-lg'
-                        : 'border-slate-700/80 hover:border-slate-500'
-                    }`}
-                  >
-                    <div className="h-32 w-full overflow-hidden bg-slate-950 flex items-center justify-center">
-                      <img
-                        src={item.url}
-                        alt={item.altText}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        loading="lazy"
-                      />
-                    </div>
-
-                    <div className="p-2 bg-slate-900/90 text-left">
-                      <p className="text-[11px] font-bold text-white truncate">{item.name}</p>
-                      <p className="text-[10px] text-slate-400 truncate">{item.altText}</p>
-                    </div>
-
-                    {/* Quick copy overlay button */}
+            <>
+              <ul className={cx('grid grid-cols-2 gap-3 sm:grid-cols-3', selected ? 'xl:grid-cols-4' : 'md:grid-cols-4 xl:grid-cols-6')} aria-label="Images">
+                {items.map((m) => (
+                  <li key={m.id}>
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleCopyUrl(item);
-                      }}
-                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-slate-900/80 backdrop-blur-md text-white hover:text-[#00D4FF] opacity-0 group-hover:opacity-100 transition-opacity"
-                      title="Copy Image URL"
-                    >
-                      {copiedId === item.id ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
+                      onClick={() => setSelected(m)}
+                      aria-pressed={selected?.id === m.id}
+                      aria-label={`Image details: ${m.name}`}
+                      className={cx(
+                        'group block w-full overflow-hidden rounded-md border bg-white text-left focus-visible:outline-2 focus-visible:outline-brand-600',
+                        selected?.id === m.id ? 'border-brand-600 ring-2 ring-brand-600/30' : 'border-line hover:border-slate-400'
                       )}
+                    >
+                      <div className="aspect-square bg-slate-100">
+                        <img src={m.url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      </div>
+                      <div className="px-2 py-1.5">
+                        <p className="truncate text-[12px] font-medium text-navy-900">{m.name}</p>
+                        <p className="text-[11px] text-ink-subtle">
+                          {m.width && m.height ? `${m.width}×${m.height}` : '—'} · {m.sizeBytes ? fmtBytes(m.sizeBytes) : '—'}
+                          {!m.altText && <span className="ml-1 text-amber-700">· no alt text</span>}
+                        </p>
+                      </div>
                     </button>
-                  </div>
-                );
-              })}
-            </div>
+                  </li>
+                ))}
+              </ul>
+              <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPage={setPage} />
+            </>
           )}
         </div>
-
-        {/* Selected Item Details Panel (4 cols) */}
-        <div className="lg:col-span-4 bg-slate-900/80 rounded-2xl border border-slate-800 p-5 space-y-5">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-white border-b border-slate-800 pb-3">
-            Asset Details &amp; Inspector
-          </h3>
-
-          {selectedItem ? (
-            <div className="space-y-4">
-              <div className="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 max-h-56 flex items-center justify-center">
-                <img
-                  src={selectedItem.url}
-                  alt={selectedItem.altText}
-                  className="w-full h-full object-contain max-h-56"
-                />
-              </div>
-
-              <div className="space-y-3 text-xs">
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 block">File Name</span>
-                  <p className="text-white font-medium break-all mt-0.5">{selectedItem.name}</p>
-                </div>
-
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 block">Alternative Text</span>
-                  <p className="text-slate-300 mt-0.5">{selectedItem.altText || 'None'}</p>
-                </div>
-
-                {selectedItem.caption && (
-                  <div>
-                    <span className="text-[10px] font-bold uppercase text-slate-400 block">Caption</span>
-                    <p className="text-slate-300 mt-0.5 italic">{selectedItem.caption}</p>
-                  </div>
-                )}
-
-                <div>
-                  <span className="text-[10px] font-bold uppercase text-slate-400 block">Asset URL</span>
-                  <div className="mt-1 flex items-center gap-1.5">
-                    <input
-                      type="text"
-                      readOnly
-                      value={selectedItem.url}
-                      className="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-slate-300 select-all"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleCopyUrl(selectedItem)}
-                      className="p-2 rounded-lg bg-[#00D4FF] text-[#0A192F] hover:bg-[#00b8dc] transition font-bold"
-                      title="Copy URL"
-                    >
-                      {copiedId === selectedItem.id ? (
-                        <Check className="w-3.5 h-3.5 text-slate-950" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-                  <a
-                    href={selectedItem.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs text-[#00D4FF] hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>Open in new tab</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(selectedItem.id)}
-                    className="text-xs text-rose-400 hover:text-rose-300 inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Delete Asset</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="py-12 text-center text-slate-500 text-xs">
-              Select an image from the gallery to inspect its properties or copy its URL.
-            </div>
-          )}
-        </div>
+        {selected && (
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <DetailsPanel
+              item={selected}
+              onClose={() => setSelected(null)}
+              onChanged={(m) => {
+                setSelected(m);
+                setItems((list) => list.map((x) => (x.id === m.id ? m : x)));
+              }}
+              onDeleted={(id) => {
+                setSelected(null);
+                setItems((list) => list.filter((x) => x.id !== id));
+                setTotal((t) => Math.max(0, t - 1));
+              }}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

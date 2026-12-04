@@ -34,7 +34,7 @@ import { SmartImage } from '../components/common/SmartImage';
 import { Button } from '../components/common/Button';
 import { CTASection } from '../components/home/CTASection';
 import { SEOHead } from '../components/common/SEOHead';
-import { companyConfig } from '../config/company';
+import { useSiteContent } from '../lib/siteContent';
 
 const values = [
   {
@@ -108,7 +108,10 @@ const reasons = [
   },
 ];
 
-export const AboutPage: React.FC = () => (
+export const AboutPage: React.FC = () => {
+  const { content, company: companyConfig } = useSiteContent();
+  const about = content.about;
+  return (
   <>
     <SEOHead
       title="About KJT TECHNOLOGIES"
@@ -132,16 +135,11 @@ export const AboutPage: React.FC = () => (
     <section className="section-y">
       <div className="container-page grid gap-12 lg:grid-cols-2 lg:items-center">
         <div>
-          <SectionHeading badge="Who we are" title="Practical technology, delivered properly" />
+          <SectionHeading badge="Who we are" title={about.storyHeading} />
           <div className="mt-6 space-y-4 text-[1.0625rem] leading-relaxed text-ink-muted">
-            <p>
-              {companyConfig.name} helps organisations use technology with confidence. We design and build software,
-              set up networks and security systems, and support the people who rely on them every day.
-            </p>
-            <p>
-              Whether it is a school management system, a company website, a structured network, CCTV or a firewall,
-              we focus on sound design rather than short-term fixes, so the systems we deliver stay reliable and secure.
-            </p>
+            {about.storyParagraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button to="/contact" variant="primary">
@@ -168,18 +166,12 @@ export const AboutPage: React.FC = () => (
         <div className="rounded-lg border border-line bg-white p-8">
           <Target className="h-6 w-6 text-brand-600" aria-hidden="true" />
           <h2 className="mt-4 text-xl font-semibold text-navy-900">Our mission</h2>
-          <p className="mt-3 leading-relaxed text-ink-muted">
-            To empower businesses, schools and organisations with reliable, user-friendly digital systems and sound data
-            protection that support sustainable growth.
-          </p>
+          <p className="mt-3 leading-relaxed text-ink-muted">{about.mission}</p>
         </div>
         <div className="rounded-lg border border-line bg-white p-8">
           <Eye className="h-6 w-6 text-brand-600" aria-hidden="true" />
           <h2 className="mt-4 text-xl font-semibold text-navy-900">Our vision</h2>
-          <p className="mt-3 leading-relaxed text-ink-muted">
-            To be a trusted technology partner, known for integrity, strong security practice and dependable support at
-            every stage of our clients' growth.
-          </p>
+          <p className="mt-3 leading-relaxed text-ink-muted">{about.vision}</p>
         </div>
       </div>
     </section>
@@ -269,3 +261,4 @@ export const AboutPage: React.FC = () => (
     <CTASection />
   </>
 );
+};

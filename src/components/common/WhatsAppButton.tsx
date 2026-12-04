@@ -26,7 +26,7 @@
 import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { FaWhatsapp } from 'react-icons/fa';
-import { companyConfig } from '../../config/company';
+import { useCompany } from '../../lib/siteContent';
 import { servicesData } from '../../data/servicesData';
 
 export type WhatsAppButtonVariant =
@@ -96,6 +96,7 @@ export const WhatsAppButton: React.FC<WhatsAppButtonProps> = ({
   rel = 'noopener noreferrer',
   onClick,
 }) => {
+  const companyConfig = useCompany();
   const { pathname } = useLocation();
   const [isHovered, setIsHovered] = useState(false);
   const [showConfigWarning, setShowConfigWarning] = useState(false);

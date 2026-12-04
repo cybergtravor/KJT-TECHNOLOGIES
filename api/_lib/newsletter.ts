@@ -96,7 +96,7 @@ export function isRateLimited(key: string, limit = 5, windowMs = 10 * 60 * 1000)
 // ---------------------------------------------------------------------
 // Supabase (PostgREST) access with the service-role key
 // ---------------------------------------------------------------------
-interface SupabaseConfig {
+export interface SupabaseConfig {
   url: string;
   key: string;
 }
@@ -114,6 +114,38 @@ export class SupabaseError extends Error {
   constructor(public status: number, public code: string, message: string) {
     super(message);
   }
+}
+
+/** Generic PostgREST call with the service-role key (server-side only). */
+export async function supabaseRest<T>(
+  cfg: SupabaseConfig,
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  path: string,
+  body?: unknown,
+  prefer = 'return=representation'
+): Promise<T> {
+  const response = await fetch(`${cfg.url}/rest/v1/${path}`, {
+    method,
+    headers: {
+      apikey: cfg.key,
+      Authorization: `Bearer ${cfg.key}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Prefer: prefer,
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  let data: any = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = { message: text };
+  }
+  if (!response.ok) {
+    throw new SupabaseError(response.status, data?.code || '', data?.message || `Supabase HTTP ${response.status}`);
+  }
+  return data as T;
 }
 
 export async function supabaseRpc<T>(cfg: SupabaseConfig, fn: string, args: Record<string, unknown>): Promise<T> {

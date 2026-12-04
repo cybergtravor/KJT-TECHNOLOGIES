@@ -29,6 +29,10 @@ const metaEnv = (import.meta as any).env || {};
 const supabaseUrl: string = metaEnv.VITE_SUPABASE_URL || '';
 const supabaseAnonKey: string = metaEnv.VITE_SUPABASE_ANON_KEY || '';
 
+/** Public project URL and anon key (both safe in the browser; RLS protects data). */
+export const SUPABASE_URL = supabaseUrl.replace(/\/+$/, '');
+export const SUPABASE_ANON_KEY = supabaseAnonKey;
+
 // SECURITY: Verify the Supabase credentials are valid production/staging URLs and not placeholders
 export function isSupabaseConfigured(): boolean {
   if (!supabaseUrl || !supabaseAnonKey) return false;
@@ -39,7 +43,8 @@ export function isSupabaseConfigured(): boolean {
   ) {
     return false;
   }
-  return supabaseUrl.startsWith('https://') && supabaseAnonKey.length > 20;
+  const localDev = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(supabaseUrl);
+  return (supabaseUrl.startsWith('https://') || localDev) && supabaseAnonKey.length > 20;
 }
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured()

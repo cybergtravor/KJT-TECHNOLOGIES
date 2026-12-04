@@ -1,274 +1,392 @@
 /**
  * =====================================================================
- * ADMIN LAYOUT - KJT TECHNOLOGIES CMS
+ * ADMIN LAYOUT — KJT TECHNOLOGIES CMS
  * =====================================================================
- *
- * Secure administrator shell with:
- * - Session expiry enforcement (4-hour rolling timeout)
- * - Live Supabase auth listener (auto logout on revoked tokens)
- * - Search engine indexing blocked (<SEOHead noIndex={true} />)
- * - Mobile responsive drawer navigation for all admin tabs
- *
- * FIXES APPLIED:
- * - handleLogout hoisted with useCallback so useEffect can safely depend on it
- * - Auth check runs only once on mount via authChecked ref (no navigate loops)
- * - Supabase listener cleanup properly scoped inside conditional block
+ * - Verifies the Supabase session with the Auth server (getUser), then
+ *   requires a row in public.admin_profiles. Signed-in users without one
+ *   are shown "access denied" and signed out — the database enforces the
+ *   same rule through Row Level Security.
+ * - 4-hour rolling session window (kept from the previous CMS).
+ * - Sidebar navigation (drawer on mobile), top bar, toasts, dialogs and
+ *   unsaved-change protection for every CMS page.
+ * - noindex: the CMS is never indexed by search engines.
  * =====================================================================
  */
-
-import React, { useEffect, useState, useCallback, useRef, Suspense } from 'react';
-import { useNavigate, Link, useLocation, Outlet } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useRef, useState, Suspense } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
+  LayoutDashboard,
+  Briefcase,
   FileText,
-  PlusCircle,
-  ExternalLink,
-  LogOut,
-  FolderOpen,
+  Image as ImageIcon,
+  PanelsTopLeft,
+  Inbox,
   Calculator,
   Calendar,
+  Mail,
+  ExternalLink,
+  LogOut,
   Menu,
   X,
-  Mail,
+  ShieldAlert,
+  Loader2,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { SEOHead } from '../common/SEOHead';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { AdminFeedbackProvider, useNavigationGuard } from '../../admin/ui/feedback';
+import { AdminSessionContext, type AdminSession, type AdminRole, roleLabel } from '../../admin/session';
+import { Btn, cx } from '../../admin/ui';
+
+const SESSION_KEYS = ['kjt_admin_authenticated', 'kjt_admin_user_email', 'kjt_admin_session_expiry'];
+const SESSION_WINDOW_MS = 4 * 60 * 60 * 1000;
+
+interface NavItem {
+  label: string;
+  path: string;
+  icon: React.ComponentType<{ className?: string }>;
+  managerOnly?: boolean;
+  match?: string[];
+}
+
+const NAV: Array<{ heading: string; items: NavItem[] }> = [
+  { heading: 'Overview', items: [{ label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard }] },
+  {
+    heading: 'Content',
+    items: [
+      { label: 'Projects', path: '/admin/projects', icon: Briefcase },
+      { label: 'Articles & news', path: '/admin/articles', icon: FileText },
+      { label: 'Media library', path: '/admin/media', icon: ImageIcon },
+      { label: 'Website content', path: '/admin/content', icon: PanelsTopLeft, managerOnly: true },
+    ],
+  },
+  {
+    heading: 'Customers',
+    items: [
+      { label: 'Enquiries', path: '/admin/enquiries', icon: Inbox, managerOnly: true },
+      { label: 'Quotations', path: '/admin/quotations', icon: Calculator },
+      { label: 'Consultations', path: '/admin/consultations', icon: Calendar },
+      { label: 'Newsletter', path: '/admin/newsletter', icon: Mail, managerOnly: true },
+    ],
+  },
+];
+
+type GateState =
+  | { kind: 'checking' }
+  | { kind: 'ok'; session: AdminSession }
+  | { kind: 'denied'; email: string }
+  | { kind: 'not-configured' }
+  | { kind: 'error'; message: string };
 
 export const AdminLayout: React.FC = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const authChecked = useRef(false);
-  // Content is only rendered after the session has been verified.
-  const [verified, setVerified] = useState(false);
+  const [gate, setGate] = useState<GateState>({ kind: 'checking' });
+  const checked = useRef(false);
 
-  // ── Logout handler (useCallback so useEffect dependency is stable) ──
-  const handleLogout = useCallback(async () => {
-    // Sign out from Supabase if configured
-    if (isSupabaseConfigured() && supabase) {
-      try {
-        await supabase.auth.signOut();
-      } catch {
-        // Non-blocking — clear local state regardless
-      }
+  const clearLocal = () => SESSION_KEYS.forEach((k) => localStorage.removeItem(k));
+
+  const signOut = useCallback(async () => {
+    try {
+      await supabase?.auth.signOut();
+    } catch {
+      /* clear local state regardless */
     }
-    localStorage.removeItem('kjt_admin_authenticated');
-    localStorage.removeItem('kjt_admin_user_email');
-    localStorage.removeItem('kjt_admin_session_expiry');
+    clearLocal();
     navigate('/admin/login', { replace: true });
   }, [navigate]);
 
-  // ── Auth guard — runs once on mount ──────────────────────────────────
   useEffect(() => {
-    if (authChecked.current) return;
-    authChecked.current = true;
+    if (checked.current) return;
+    checked.current = true;
 
-    const isAuth = localStorage.getItem('kjt_admin_authenticated');
-    if (isAuth !== 'true') {
-      navigate('/admin/login', { replace: true });
+    if (!isSupabaseConfigured() || !supabase) {
+      setGate({ kind: 'not-configured' });
+      return;
+    }
+    const expiry = parseInt(localStorage.getItem('kjt_admin_session_expiry') || '', 10);
+    if (!Number.isNaN(expiry) && Date.now() > expiry) {
+      signOut();
       return;
     }
 
-    // Session expiry check
-    const expiryStr = localStorage.getItem('kjt_admin_session_expiry');
-    if (expiryStr) {
-      const expiry = parseInt(expiryStr, 10);
-      if (!isNaN(expiry) && Date.now() > expiry) {
-        handleLogout();
+    (async () => {
+      // getUser() asks the Auth server to validate the token (getSession only reads storage).
+      const { data, error } = await supabase!.auth.getUser();
+      if (error || !data.user) {
+        clearLocal();
+        navigate('/admin/login', { replace: true });
         return;
       }
-    }
-
-    // Without Supabase, the admin area is only available in local development.
-    if (!isSupabaseConfigured() || !supabase) {
-      if ((import.meta as any).env?.DEV === true) setVerified(true);
-      else handleLogout();
-      return;
-    }
-
-    // A localStorage flag alone is not proof of login: confirm that Supabase
-    // actually holds a valid session before showing any admin screen.
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) setVerified(true);
-      else handleLogout();
-    });
-
-    // Supabase real-time auth state listener
-    if (isSupabaseConfigured() && supabase) {
-      const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
-        if (
-          event === 'SIGNED_OUT' ||
-          (!session && localStorage.getItem('kjt_admin_authenticated') === 'true')
-        ) {
-          handleLogout();
-        }
-      });
-      return () => {
-        authListener.subscription.unsubscribe();
-      };
-    }
-  }, [navigate, handleLogout]);
-
-  // ── Periodic expiry check every 5 minutes ────────────────────────────
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const expiryStr = localStorage.getItem('kjt_admin_session_expiry');
-      if (expiryStr) {
-        const expiry = parseInt(expiryStr, 10);
-        if (!isNaN(expiry) && Date.now() > expiry) {
-          handleLogout();
-        }
+      const { data: profile, error: pErr } = await supabase!
+        .from('admin_profiles')
+        .select('full_name, role, email')
+        .eq('id', data.user.id)
+        .maybeSingle();
+      if (pErr && !/does not exist/i.test(pErr.message)) {
+        setGate({ kind: 'error', message: pErr.message });
+        return;
       }
-    }, 5 * 60 * 1000); // every 5 minutes
-    return () => clearInterval(interval);
-  }, [handleLogout]);
+      if (!profile) {
+        setGate({ kind: 'denied', email: data.user.email || '' });
+        return;
+      }
+      localStorage.setItem('kjt_admin_authenticated', 'true');
+      localStorage.setItem('kjt_admin_user_email', data.user.email || '');
+      localStorage.setItem('kjt_admin_session_expiry', String(Date.now() + SESSION_WINDOW_MS));
+      const role = (profile.role || 'admin') as AdminRole;
+      setGate({
+        kind: 'ok',
+        session: {
+          userId: data.user.id,
+          email: data.user.email || profile.email,
+          fullName: profile.full_name || data.user.email || 'Administrator',
+          role,
+          isManager: role === 'superadmin' || role === 'admin',
+        },
+      });
+    })();
 
-  const navItems = [
-    { label: 'Articles', path: '/admin/dashboard', icon: FileText },
-    { label: 'Quotations', path: '/admin/quotations', icon: Calculator },
-    { label: 'Consultations', path: '/admin/consultations', icon: Calendar },
-    { label: 'New Article', path: '/admin/articles/new', icon: PlusCircle },
-    { label: 'Media', path: '/admin/media', icon: FolderOpen },
-    { label: 'Newsletter', path: '/admin/newsletter', icon: Mail },
-  ];
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || (!session && event !== 'INITIAL_SESSION')) {
+        clearLocal();
+        navigate('/admin/login', { replace: true });
+      }
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [navigate, signOut]);
+
+  // Rolling expiry: checked every minute; activity extends the window.
+  useEffect(() => {
+    if (gate.kind !== 'ok') return;
+    const bump = () => localStorage.setItem('kjt_admin_session_expiry', String(Date.now() + SESSION_WINDOW_MS));
+    window.addEventListener('pointerdown', bump);
+    const t = window.setInterval(() => {
+      const exp = parseInt(localStorage.getItem('kjt_admin_session_expiry') || '', 10);
+      if (!Number.isNaN(exp) && Date.now() > exp) signOut();
+    }, 60_000);
+    return () => {
+      window.removeEventListener('pointerdown', bump);
+      window.clearInterval(t);
+    };
+  }, [gate.kind, signOut]);
+
+  const seo = <SEOHead title="CMS | KJT TECHNOLOGIES" description="KJT TECHNOLOGIES content management." noIndex />;
+
+  if (gate.kind !== 'ok') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-surface-muted p-4">
+        {seo}
+        <div className="w-full max-w-md rounded-lg border border-line bg-white p-8 text-center">
+          <div className="mb-6 flex justify-center">
+            <BrandLogo size="sm" disableLink />
+          </div>
+          {gate.kind === 'checking' && (
+            <p role="status" className="flex items-center justify-center gap-2 text-sm text-ink-muted">
+              <Loader2 className="h-4 w-4 animate-spin text-brand-600" /> Verifying your session…
+            </p>
+          )}
+          {gate.kind === 'denied' && (
+            <>
+              <ShieldAlert className="mx-auto h-10 w-10 text-red-600" aria-hidden="true" />
+              <h1 className="mt-3 text-lg font-semibold text-navy-900">Access not permitted</h1>
+              <p className="mt-2 text-sm text-ink-muted">
+                The account <strong>{gate.email}</strong> is signed in but is not registered as a KJT CMS administrator.
+                Ask a super administrator to add it to the administrator list.
+              </p>
+              <Btn className="mt-6" variant="primary" onClick={signOut}>
+                Sign out
+              </Btn>
+            </>
+          )}
+          {gate.kind === 'not-configured' && (
+            <>
+              <h1 className="text-lg font-semibold text-navy-900">CMS database not connected</h1>
+              <p className="mt-2 text-sm text-ink-muted">
+                Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY for this deployment, then reload.
+              </p>
+              <Btn className="mt-6" to="/admin/setup" variant="primary">
+                Open setup diagnostics
+              </Btn>
+            </>
+          )}
+          {gate.kind === 'error' && (
+            <>
+              <h1 className="text-lg font-semibold text-navy-900">Could not verify your access</h1>
+              <p className="mt-2 break-words text-sm text-ink-muted">{gate.message}</p>
+              <Btn className="mt-6" variant="secondary" onClick={() => window.location.reload()}>
+                Try again
+              </Btn>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-[#071324] text-slate-200 flex flex-col">
-      <SEOHead
-        title="Admin Management Portal | KJT TECHNOLOGIES"
-        description="Internal Content Management System for KJT TECHNOLOGIES."
-        noIndex={true}
-      />
+    <AdminSessionContext.Provider value={gate.session}>
+      <AdminFeedbackProvider>
+        {seo}
+        <Shell session={gate.session} onSignOut={signOut} />
+      </AdminFeedbackProvider>
+    </AdminSessionContext.Provider>
+  );
+};
 
-      {/* ── Top Navbar ───────────────────────────────────────────────── */}
-      <header className="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto h-16 flex items-center justify-between">
-          {/* Brand + Desktop nav */}
-          <div className="flex items-center gap-6">
-            <Link to="/admin/dashboard" className="flex items-center gap-3 group">
-              <BrandLogo size="sm" disableLink />
-              <div className="hidden sm:block">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#00D4FF] block group-hover:text-white transition-colors">
-                  CMS Engine
-                </span>
-                <span className="text-[10px] text-slate-400">Content Administration</span>
-              </div>
-            </Link>
+const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ session, onSignOut }) => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const guard = useNavigationGuard();
+  const [drawer, setDrawer] = useState(false);
 
-            <nav className="hidden md:flex items-center gap-1.5 ml-4">
-              {navItems.map((item) => {
+  useEffect(() => setDrawer(false), [location.pathname]);
+  useEffect(() => {
+    document.body.style.overflow = drawer ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [drawer]);
+
+  const groups = useMemo(
+    () =>
+      NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.managerOnly || session.isManager) })).filter(
+        (g) => g.items.length
+      ),
+    [session.isManager]
+  );
+
+  const isActive = (p: string) => location.pathname === p || location.pathname.startsWith(`${p}/`);
+  const go = (e: React.MouseEvent, path: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    guard(() => navigate(path));
+  };
+
+  const initials = session.fullName
+    .split(/\s+/)
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const sidebar = (
+    <div className="flex h-full flex-col bg-navy-900 text-slate-300">
+      <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
+        <div className="rounded bg-white px-2 py-1">
+          <BrandLogo size="sm" disableLink />
+        </div>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">CMS</span>
+      </div>
+      <nav aria-label="CMS" className="flex-1 overflow-y-auto px-3 py-4">
+        {groups.map((g) => (
+          <div key={g.heading} className="mb-5">
+            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{g.heading}</p>
+            <ul className="space-y-0.5">
+              {g.items.map((item) => {
                 const Icon = item.icon;
-                const isActive =
-                  location.pathname === item.path ||
-                  (item.path === '/admin/dashboard' && location.pathname === '/admin/articles');
+                const active = isActive(item.path);
                 return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${
-                      isActive
-                        ? 'bg-[#00D4FF] text-[#0A192F]'
-                        : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{item.label}</span>
-                  </Link>
+                  <li key={item.path}>
+                    <a
+                      href={item.path}
+                      onClick={(e) => go(e, item.path)}
+                      aria-current={active ? 'page' : undefined}
+                      className={cx(
+                        'relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors lg:py-2',
+                        active ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                      )}
+                    >
+                      {active && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded bg-accent-400" aria-hidden="true" />}
+                      <Icon className={cx('h-[18px] w-[18px]', active ? 'text-accent-300' : 'text-slate-400')} />
+                      {item.label}
+                    </a>
+                  </li>
                 );
               })}
-            </nav>
+            </ul>
           </div>
+        ))}
+      </nav>
+      <div className="border-t border-white/10 p-3">
+        <a
+          href="/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"
+        >
+          <ExternalLink className="h-[18px] w-[18px] text-slate-400" /> View website
+        </a>
+        <button
+          type="button"
+          onClick={() => guard(onSignOut)}
+          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"
+        >
+          <LogOut className="h-[18px] w-[18px] text-slate-400" /> Sign out
+        </button>
+      </div>
+    </div>
+  );
 
-          {/* Right-side actions */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              to="/blog"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-[#00D4FF] bg-slate-800/60 border border-slate-700/60 transition-colors"
-            >
-              <span>Public Blog</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </Link>
+  return (
+    <div className="min-h-screen bg-surface-muted text-ink">
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">{sidebar}</aside>
 
-            {/* Sign-out button — calls stable handleLogout reference */}
+      {/* Mobile drawer */}
+      {drawer && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="CMS navigation">
+          <div className="absolute inset-0 bg-navy-950/60" onClick={() => setDrawer(false)} />
+          <div className="absolute inset-y-0 left-0 w-[17rem] max-w-[85vw] shadow-xl">
+            {sidebar}
             <button
               type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-400 hover:text-white hover:bg-rose-600/20 border border-rose-500/30 transition-colors cursor-pointer"
+              onClick={() => setDrawer(false)}
+              aria-label="Close navigation"
+              className="absolute right-3 top-4 rounded-md p-1.5 text-slate-300 hover:bg-white/10"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
-
-            {/* Mobile hamburger */}
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition"
-              aria-label="Toggle admin menu"
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <X className="h-5 w-5" />
             </button>
           </div>
         </div>
+      )}
 
-        {/* ── Mobile Dropdown ───────────────────────────────────────── */}
-        {mobileMenuOpen && (
-          <div className="md:hidden py-3 border-t border-slate-800 space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.path;
-              return (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors ${
-                    isActive
-                      ? 'bg-[#00D4FF] text-[#0A192F]'
-                      : 'text-slate-300 hover:text-white hover:bg-slate-800'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-
-            <div className="pt-2 border-t border-slate-800 space-y-1">
-              <Link
-                to="/blog"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 px-3 py-2 text-xs text-slate-400 hover:text-[#00D4FF] transition-colors"
-              >
-                <ExternalLink className="w-4 h-4" />
-                <span>View Public Blog</span>
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="w-full flex items-center gap-2 px-3 py-2 text-xs text-rose-400 hover:text-white hover:bg-rose-600/20 rounded-lg transition-colors cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Sign Out</span>
-              </button>
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur sm:px-6">
+          <button
+            type="button"
+            className="-ml-1 rounded-md p-2 text-navy-900 hover:bg-slate-100 lg:hidden"
+            aria-label="Open navigation"
+            onClick={() => setDrawer(true)}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <span className="text-sm font-semibold text-navy-900 lg:hidden">KJT CMS</span>
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-medium leading-tight text-navy-900">{session.fullName}</p>
+              <p className="text-xs text-ink-subtle">{roleLabel[session.role]}</p>
             </div>
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-[13px] font-semibold text-white"
+              title={session.email}
+              aria-hidden="true"
+            >
+              {initials || 'KT'}
+            </span>
           </div>
-        )}
-      </header>
-
-      {/* ── Main Content ─────────────────────────────────────────────── */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {verified ? (
-          <Suspense fallback={<p className="text-sm text-slate-400">Loading…</p>}>
+        </header>
+        <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <Suspense
+            fallback={
+              <p role="status" className="flex items-center gap-2 py-16 text-sm text-ink-subtle">
+                <Loader2 className="h-4 w-4 animate-spin" /> Loading…
+              </p>
+            }
+          >
             <Outlet />
           </Suspense>
-        ) : (
-          <p className="text-sm text-slate-400" role="status">Verifying your session…</p>
-        )}
-      </main>
+        </main>
+      </div>
     </div>
   );
 };

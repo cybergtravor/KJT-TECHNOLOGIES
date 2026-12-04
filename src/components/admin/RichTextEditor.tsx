@@ -42,7 +42,7 @@ import {
   Check,
   X,
 } from 'lucide-react';
-import { MediaLibraryModal } from './MediaLibraryModal';
+import { MediaPickerModal } from '../../admin/components/media';
 import {
   sanitizeArticleHtml,
   cleanPlainText,
@@ -826,12 +826,14 @@ export const RichTextEditor: React.FC<RichTextEditorProps> = ({
       )}
 
       {/* Media Library Picker Modal */}
-      <MediaLibraryModal
-        isOpen={showMediaModal}
+      <MediaPickerModal
+        open={showMediaModal}
         onClose={() => setShowMediaModal(false)}
-        isSelectMode={true}
-        onSelectImage={(url, alt, caption) => {
-          handleInsertImageFromMedia(url, alt, caption);
+        folder="articles"
+        title="Insert image into article"
+        onSelect={(items) => {
+          const m = items[0];
+          if (m) handleInsertImageFromMedia(m.url, m.altText || m.name, m.caption);
         }}
       />
     </div>

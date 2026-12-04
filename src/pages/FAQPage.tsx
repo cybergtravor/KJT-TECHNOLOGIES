@@ -1,20 +1,22 @@
 /**
- * FAQ — questions and answers live in src/data/faqData.ts.
+ * FAQ — questions are managed in the CMS (Admin → Website content → FAQs).
+ * Until any are added there, the built-in list in src/data/faqData.ts is shown.
  */
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
-import { faqData } from '../data/faqData';
+import { useSiteContent } from '../lib/siteContent';
 import { PageHeader } from '../components/common/PageHeader';
 import { Button } from '../components/common/Button';
 import { CTASection } from '../components/home/CTASection';
 import { SEOHead } from '../components/common/SEOHead';
 
 export const FAQPage: React.FC = () => {
-  const [openIds, setOpenIds] = useState<string[]>([faqData[0]?.id || '']);
+  const { faqs: faqData } = useSiteContent();
+  const [openIds, setOpenIds] = useState<string[]>(() => [faqData[0]?.id || '']);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
 
-  const categories = useMemo(() => ['All', ...Array.from(new Set(faqData.map((f) => f.category)))], []);
+  const categories = useMemo(() => ['All', ...Array.from(new Set(faqData.map((f) => f.category)))], [faqData]);
 
   const filtered = faqData.filter((f) => {
     const q = query.trim().toLowerCase();

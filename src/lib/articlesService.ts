@@ -130,51 +130,74 @@ export function saveLocalArticles(articles: BlogPostItem[]): void {
 }
 
 /**
+ * Map a Supabase articles row to BlogPostItem. Scheduled articles whose
+ * publication time has passed are reported as "published".
+ */
+export function mapArticleRow(row: any): BlogPostItem {
+  const due = row.status === 'scheduled' && row.scheduled_for && new Date(row.scheduled_for).getTime() <= Date.now();
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    seoTitle: row.seo_title,
+    metaDescription: row.meta_description,
+    excerpt: row.excerpt,
+    content: row.content,
+    category: row.category,
+    author: {
+      name: row.author_name || 'KJT Engineering Team',
+      role: row.author_role || 'Technology Analyst',
+      avatar: row.author_avatar || undefined,
+      bio: row.author_bio || '',
+    },
+    publishedAt: (due ? String(row.scheduled_for).slice(0, 10) : row.published_at) || new Date().toISOString().split('T')[0],
+    updatedAt: row.updated_at,
+    readTime: row.read_time || '5 min read',
+    coverImage: row.cover_image,
+    imageAlt: row.image_alt,
+    imageCaption: row.image_caption,
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    relatedPostSlugs: row.related_post_slugs,
+    status: due ? 'published' : row.status,
+    scheduledFor: row.scheduled_for || undefined,
+    isFeatured: row.is_featured,
+    isTrending: row.is_trending,
+    isEditorPick: row.is_editor_pick,
+    isNews: row.is_news,
+    originalSource: row.original_source,
+    sourceUrl: row.source_url,
+    eventDate: row.event_date,
+  };
+}
+
+/**
  * Fetch all published articles for public view
  */
 export async function getPublishedArticles(): Promise<BlogPostItem[]> {
   // Try Supabase first if configured
   if (isSupabaseConfigured() && supabase) {
     try {
-      const { data, error } = await supabase
+      const nowIso = new Date().toISOString();
+      // Published articles plus scheduled articles whose time has arrived,
+      // excluding anything in the CMS recycle bin.
+      let { data, error } = await supabase
         .from('articles')
         .select('*')
-        .eq('status', 'published')
+        .is('deleted_at', null)
+        .or(`status.eq.published,and(status.eq.scheduled,scheduled_for.lte.${nowIso})`)
         .order('published_at', { ascending: false });
 
+      // Database not yet migrated (no deleted_at column): use the original query.
+      if (error && (error.code === '42703' || /deleted_at/.test(error.message))) {
+        ({ data, error } = await supabase
+          .from('articles')
+          .select('*')
+          .eq('status', 'published')
+          .order('published_at', { ascending: false }));
+      }
+
       if (!error && data && data.length > 0) {
-        // Map Supabase snake_case rows to BlogPostItem
-        return data.map((row: any) => ({
-          id: row.id,
-          slug: row.slug,
-          title: row.title,
-          seoTitle: row.seo_title,
-          metaDescription: row.meta_description,
-          excerpt: row.excerpt,
-          content: row.content,
-          category: row.category,
-          author: {
-            name: row.author_name || 'KJT Engineering Team',
-            role: row.author_role || 'Technology Analyst',
-            bio: row.author_bio || '',
-          },
-          publishedAt: row.published_at || new Date().toISOString().split('T')[0],
-          updatedAt: row.updated_at,
-          readTime: row.read_time || '5 min read',
-          coverImage: row.cover_image,
-          imageAlt: row.image_alt,
-          imageCaption: row.image_caption,
-          tags: Array.isArray(row.tags) ? row.tags : [],
-          relatedPostSlugs: row.related_post_slugs,
-          status: 'published',
-          isFeatured: row.is_featured,
-          isTrending: row.is_trending,
-          isEditorPick: row.is_editor_pick,
-          isNews: row.is_news,
-          originalSource: row.original_source,
-          sourceUrl: row.source_url,
-          eventDate: row.event_date,
-        }));
+        return data.map(mapArticleRow);
       }
     } catch (err) {
       console.warn('Supabase fetch failed, falling back to local dataset', err);
@@ -226,6 +249,12 @@ export async function getArticleBySlug(slug: string): Promise<BlogPostItem | nul
   const all = await getPublishedArticles();
   const found = all.find((a) => a.slug === slug || a.id === slug);
   if (found) return found;
+
+  // Drafts: Row Level Security only returns them to signed-in administrators.
+  if (isSupabaseConfigured() && supabase && /^[a-z0-9-]{1,200}$/i.test(slug)) {
+    const { data } = await supabase.from('articles').select('*').eq('slug', slug).maybeSingle();
+    if (data && !data.deleted_at) return mapArticleRow(data);
+  }
 
   // Also check admin drafts if accessed directly
   const local = getLocalArticles();

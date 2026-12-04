@@ -8,11 +8,12 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { SEOHead } from '../components/common/SEOHead';
 import { unsubscribeFromNewsletter } from '../services/emailService';
-import { companyConfig } from '../config/company';
+import { useCompany } from '../lib/siteContent';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const NewsletterUnsubscribePage: React.FC = () => {
+  const companyConfig = useCompany();
   const [params] = useSearchParams();
   const token = (params.get('token') || '').trim();
   const validToken = UUID.test(token);

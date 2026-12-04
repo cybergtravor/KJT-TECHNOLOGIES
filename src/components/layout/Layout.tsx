@@ -5,6 +5,7 @@ import { Navbar } from './Navbar';
 import { Footer } from './Footer';
 import { CookieConsent } from '../common/CookieConsent';
 import { WhatsAppButton } from '../common/WhatsAppButton';
+import { SiteContentProvider } from '../../lib/siteContent';
 
 export const Layout: React.FC = () => {
   const { pathname } = useLocation();
@@ -22,6 +23,7 @@ export const Layout: React.FC = () => {
   }, []);
 
   return (
+    <SiteContentProvider>
     <div className="min-h-screen flex flex-col bg-white text-ink">
       <a
         href="#main-content"
@@ -62,5 +64,6 @@ export const Layout: React.FC = () => {
         <WhatsAppButton />
       </div>
     </div>
+    </SiteContentProvider>
   );
 };

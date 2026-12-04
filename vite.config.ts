@@ -35,6 +35,7 @@ function vercelApiDevPlugin(): Plugin {
             headers: req.headers,
             body,
             query: Object.fromEntries(url.searchParams.entries()),
+            url: req.url,
           };
           const apiRes = {
             status(code: number) {
@@ -48,8 +49,11 @@ function vercelApiDevPlugin(): Plugin {
               res.setHeader('Content-Type', 'application/json; charset=utf-8');
               res.end(JSON.stringify(payload));
             },
-            end() {
-              res.end();
+            send(body: string) {
+              res.end(body);
+            },
+            end(body?: string) {
+              res.end(body);
             },
           };
           await mod.default(apiReq, apiRes);

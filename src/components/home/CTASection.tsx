@@ -2,13 +2,15 @@ import React from 'react';
 import { Phone } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { Button } from '../common/Button';
-import { companyConfig } from '../../config/company';
+import { useSiteContent } from '../../lib/siteContent';
 
 /** Closing call-to-action used on the homepage and service pages. */
-export const CTASection: React.FC<{ title?: string; text?: string }> = ({
-  title = 'Tell us what you need. We will recommend the right solution.',
-  text = 'Share a few details about your project or problem. We reply with clear next steps and, where appropriate, a written quotation.',
-}) => (
+export const CTASection: React.FC<{ title?: string; text?: string }> = (props) => {
+  const { content, company: companyConfig } = useSiteContent();
+  // Pages may pass their own wording; otherwise the CMS text is used.
+  const title = props.title ?? content.home_cta.title;
+  const text = props.text ?? content.home_cta.text;
+  return (
   <section className="bg-navy-900 text-white">
     <div className="container-page section-y grid gap-10 lg:grid-cols-12 lg:items-center">
       <div className="lg:col-span-7">
@@ -48,3 +50,4 @@ export const CTASection: React.FC<{ title?: string; text?: string }> = ({
     </div>
   </section>
 );
+};

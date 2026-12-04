@@ -1,0 +1,105 @@
+/**
+ * POST /api/contact-enquiry
+ * Stores a website contact-form enquiry in public.contact_enquiries so it
+ * appears in the CMS (Enquiries). Anonymous visitors cannot read or write
+ * the table directly; this endpoint inserts with the service-role key after
+ * validating the input. Only the generated reference is returned.
+ *
+ * Body: { fullName, email, phone, service?, subject, message, consent: true,
+ *         sourcePath?, botcheck?: "" }
+ *
+ * Responses
+ *   201 { success: true, reference }
+ *   400 invalid input · 405 wrong method · 429 too many attempts
+ *   503 storage not configured · 500 storage failure
+ */
+import { randomBytes } from 'node:crypto';
+import {
+  type ApiRequest,
+  type ApiResponse,
+  clientIp,
+  isRateLimited,
+  normaliseEmail,
+  parseBody,
+  sendJson,
+  supabaseConfig,
+  supabaseRest,
+} from './_lib/newsletter.js';
+
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\u0000/g, '').trim().slice(0, max) : '');
+
+function makeReference(): string {
+  const d = new Date();
+  const ymd = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
+  return `KJT-E-${ymd}-${randomBytes(3).toString('hex').toUpperCase()}`;
+}
+
+export default async function handler(req: ApiRequest, res: ApiResponse): Promise<void> {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return sendJson(res, 405, { success: false, error: 'Method not allowed.' });
+  }
+  const body = parseBody(req);
+  if (!body) return sendJson(res, 400, { success: false, error: 'Invalid request.' });
+
+  // Honeypot — bots get a generic success and nothing is stored.
+  if (typeof body.botcheck === 'string' && body.botcheck.trim() !== '') {
+    return sendJson(res, 201, { success: true, reference: makeReference() });
+  }
+
+  const fullName = str(body.fullName, 200);
+  const email = normaliseEmail(body.email);
+  const phone = str(body.phone, 60);
+  const service = str(body.service, 200);
+  const subject = str(body.subject, 300);
+  const message = str(body.message, 5000);
+  const sourcePath = str(body.sourcePath, 300);
+
+  const errors: string[] = [];
+  if (fullName.length < 2) errors.push('Please enter your full name.');
+  if (!email) errors.push('Please enter a valid email address.');
+  if (phone.replace(/\D/g, '').length < 7) errors.push('Please enter a valid phone number.');
+  if (!subject) errors.push('Please add a subject.');
+  if (message.length < 10) errors.push('Please describe your request (at least 10 characters).');
+  if (body.consent !== true) errors.push('Please confirm you agree to the privacy policy.');
+  if (errors.length) return sendJson(res, 400, { success: false, error: errors[0] });
+
+  if (isRateLimited(`enq:${clientIp(req)}`, 5, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { success: false, error: 'Too many messages from your connection. Please wait a few minutes and try again.' });
+  }
+
+  const cfg = supabaseConfig();
+  if (!cfg) {
+    console.error('[enquiry] SUPABASE_SERVICE_ROLE_KEY or Supabase URL is not configured on the server.');
+    return sendJson(res, 503, { success: false, error: 'Enquiry storage is not configured.' });
+  }
+
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const reference = makeReference();
+    try {
+      await supabaseRest(
+        cfg,
+        'POST',
+        'contact_enquiries',
+        {
+          reference,
+          full_name: fullName,
+          email,
+          phone: phone || null,
+          service: service || null,
+          subject,
+          message,
+          source_path: sourcePath || null,
+          consent: true,
+        },
+        'return=minimal'
+      );
+      return sendJson(res, 201, { success: true, reference });
+    } catch (err: any) {
+      if (err?.code === '23505') continue; // reference collision — retry
+      console.error('[enquiry] insert failed:', err?.status, err?.code, err?.message);
+      return sendJson(res, 500, { success: false, error: 'Your enquiry could not be stored.' });
+    }
+  }
+  return sendJson(res, 500, { success: false, error: 'Your enquiry could not be stored.' });
+}

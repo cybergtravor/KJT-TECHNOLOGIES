@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube, FaXTwitter, FaTiktok } from 'react-icons/fa6';
-import { companyConfig } from '../../config/company';
+import { useCompany } from '../../lib/siteContent';
 
 const platforms = [
   { key: 'facebook', name: 'Facebook', Icon: FaFacebookF },
@@ -16,6 +16,7 @@ const platforms = [
 ] as const;
 
 export const SocialMediaIcons: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const companyConfig = useCompany();
   const links = platforms.filter((p) => Boolean(companyConfig.socialLinks[p.key]));
   if (links.length === 0) return null;
   return (

@@ -15,11 +15,12 @@ import { ContactForm } from '../components/common/ContactForm';
 import { PageHeader } from '../components/common/PageHeader';
 import { SocialMediaIcons } from '../components/common/SocialMediaIcons';
 import { SEOHead } from '../components/common/SEOHead';
-import { companyConfig } from '../config/company';
+import { useCompany } from '../lib/siteContent';
 
 const tel = (n: string) => `tel:${n.replace(/[^+\d]/g, '')}`;
 
 export const ContactPage: React.FC = () => {
+  const companyConfig = useCompany();
   const { contact, address, businessHours, maps } = companyConfig;
   const waHref = `https://wa.me/${contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     'Hello KJT TECHNOLOGIES, I would like to ask about your services.'

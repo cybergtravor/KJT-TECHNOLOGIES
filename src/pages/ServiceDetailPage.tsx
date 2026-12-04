@@ -20,7 +20,7 @@ import { SmartImage } from '../components/common/SmartImage';
 import { PageHeader } from '../components/common/PageHeader';
 import { CTASection } from '../components/home/CTASection';
 import { SEOHead } from '../components/common/SEOHead';
-import { companyConfig } from '../config/company';
+import { useCompany } from '../lib/siteContent';
 import { NotFoundPage } from './NotFoundPage';
 
 // Friendly or legacy URLs that should resolve to a canonical service
@@ -46,6 +46,7 @@ const SectionTitle: React.FC<{ id: string; children: React.ReactNode }> = ({ id,
 );
 
 export const ServiceDetailPage: React.FC = () => {
+  const companyConfig = useCompany();
   const { slug = '' } = useParams<{ slug: string }>();
   const resolved = slugAliases[slug] || slug;
   const service = servicesData.find((s) => s.slug === resolved || s.id === resolved);

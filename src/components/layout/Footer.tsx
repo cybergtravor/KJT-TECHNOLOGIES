@@ -11,7 +11,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone, Clock } from 'lucide-react';
 import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube, FaXTwitter, FaTiktok, FaWhatsapp } from 'react-icons/fa6';
-import { companyConfig } from '../../config/company';
+import { useCompany } from '../../lib/siteContent';
 import { BrandLogo } from '../common/BrandLogo';
 import { NewsletterForm } from '../common/NewsletterForm';
 import { serviceCategories } from '../../data/serviceCategories';
@@ -46,6 +46,7 @@ const headingClass = 'text-sm font-semibold text-white mb-4';
 const linkClass = 'text-[0.9375rem] text-slate-300 hover:text-white transition-colors';
 
 export const Footer: React.FC = () => {
+  const companyConfig = useCompany();
   const year = new Date().getFullYear();
   const telHref = `tel:${companyConfig.contact.primaryPhone.replace(/[^+\d]/g, '')}`;
 

@@ -2,10 +2,11 @@
  * =====================================================================
  * CONTACT FORM — KJT TECHNOLOGIES
  * =====================================================================
- * Sends enquiries through Web3Forms (VITE_WEB3FORMS_ACCESS_KEY).
+ * Stores enquiries in the CMS (POST /api/contact-enquiry → Admin → Enquiries)
+ * and emails them to the team through Web3Forms (VITE_WEB3FORMS_ACCESS_KEY).
  * - Client-side validation with accessible error messages
  * - Hidden honeypot field (botcheck) for basic spam protection
- * - Shows success ONLY when Web3Forms confirms delivery
+ * - Shows success ONLY when storage or Web3Forms confirms receipt
  * - If the key is missing, shows a clear error with direct contact details
  * =====================================================================
  */
@@ -13,7 +14,7 @@
 import React, { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
-import { companyConfig } from '../../config/company';
+import { useCompany } from '../../lib/siteContent';
 import { servicesData } from '../../data/servicesData';
 
 interface ContactFormProps {
@@ -40,6 +41,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
   className = '',
   title = 'Send us a message',
 }) => {
+  const companyConfig = useCompany();
   const uid = useId();
   const fid = (name: string) => `${uid}-${name}`;
 
@@ -48,6 +50,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [sentName, setSentName] = useState('');
+  const [sentReference, setSentReference] = useState('');
 
   const accessKey =
     ((import.meta as any).env?.VITE_WEB3FORMS_ACCESS_KEY as string) || companyConfig.contactFormKey;
@@ -87,40 +90,77 @@ export const ContactForm: React.FC<ContactFormProps> = ({
     setStatus('submitting');
     setErrorMessage('');
 
-    if (!isKeyConfigured) {
-      console.error('[ContactForm] VITE_WEB3FORMS_ACCESS_KEY is not configured.');
-      setStatus('error');
-      setErrorMessage(
-        `Our online form is temporarily unavailable. Please email ${companyConfig.contact.primaryEmail} or call ${companyConfig.contact.displayPhone}.`
-      );
-      return;
-    }
-
+    // 1. Store the enquiry in the CMS (Admin → Enquiries).
+    let reference = '';
+    let stored = false;
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const r = await fetch('/api/contact-enquiry', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          access_key: accessKey,
-          subject: `[KJT Enquiry] ${formData.subject} - from ${formData.fullName}`,
-          from_name: formData.fullName,
-          name: formData.fullName,
+          fullName: formData.fullName,
           email: formData.email,
           phone: formData.phone,
           service: formData.service,
+          subject: formData.subject,
           message: formData.message,
+          consent: formData.consent,
+          sourcePath: typeof window !== 'undefined' ? window.location.pathname : '',
+          botcheck: formData.botcheck,
         }),
       });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || 'The message could not be delivered.');
+      const data = await r.json().catch(() => ({}));
+      if (r.ok && data.success) {
+        stored = true;
+        reference = data.reference || '';
+      } else if (r.status === 400 && data.error) {
+        setStatus('error');
+        setErrorMessage(data.error);
+        return;
+      } else {
+        console.warn('[ContactForm] enquiry not stored:', r.status, data.error || '');
       }
+    } catch (err) {
+      console.warn('[ContactForm] enquiry storage unreachable:', err);
+    }
+
+    // 2. Email notification to the team through Web3Forms.
+    let emailed = false;
+    if (isKeyConfigured) {
+      try {
+        const response = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: accessKey,
+            subject: `[KJT Enquiry${reference ? ` ${reference}` : ''}] ${formData.subject} - from ${formData.fullName}`,
+            from_name: formData.fullName,
+            name: formData.fullName,
+            email: formData.email,
+            phone: formData.phone,
+            service: formData.service,
+            message: formData.message,
+            ...(reference ? { reference } : {}),
+          }),
+        });
+        const data = await response.json().catch(() => ({}));
+        emailed = response.ok && Boolean(data.success);
+        if (!emailed) console.warn('[ContactForm] Web3Forms did not confirm delivery:', data.message || response.status);
+      } catch (err) {
+        console.warn('[ContactForm] Web3Forms unreachable:', err);
+      }
+    } else {
+      console.warn('[ContactForm] VITE_WEB3FORMS_ACCESS_KEY is not configured.');
+    }
+
+    // Success only when at least one channel confirmed receipt.
+    if (stored || emailed) {
       setSentName(formData.fullName.trim());
+      setSentReference(reference);
       setFormData(emptyForm(defaultService));
       setErrors({});
       setStatus('success');
-    } catch (err: any) {
-      console.error('[ContactForm] submission failed:', err);
+    } else {
       setStatus('error');
       setErrorMessage(
         `We could not send your message. Please try again, email ${companyConfig.contact.primaryEmail} or call ${companyConfig.contact.displayPhone}.`
@@ -152,6 +192,11 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             Thank you{sentName ? `, ${sentName}` : ''}. Your message has been delivered to our team and we will reply by
             email or phone. For anything urgent, call {companyConfig.contact.displayPhone}.
           </p>
+          {sentReference && (
+            <p className="mt-3 text-sm text-ink-muted">
+              Your reference: <strong className="font-semibold text-navy-900">{sentReference}</strong>
+            </p>
+          )}
           <button
             type="button"
             onClick={() => setStatus('idle')}

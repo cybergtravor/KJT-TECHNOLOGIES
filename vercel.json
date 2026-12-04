@@ -1,22 +1,110 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/services/custom-software-development", "destination": "/services/web-application-development", "permanent": true },
-    { "source": "/services/cctv-and-surveillance-systems", "destination": "/services/cctv-and-security-camera-installation", "permanent": true },
-    { "source": "/services/cloud-backup-and-disaster-recovery", "destination": "/services/data-protection-and-backup-solutions", "permanent": true },
-    { "source": "/services/it-networking-and-infrastructure", "destination": "/services/computer-networking", "permanent": true },
-    { "source": "/services/cybersecurity-and-data-protection", "destination": "/services/cybersecurity-services", "permanent": true },
-    { "source": "/services/web-development-and-maintenance", "destination": "/services/website-design-and-development", "permanent": true },
-    { "source": "/services/biometric-access-control", "destination": "/services/access-control-and-biometric-systems", "permanent": true },
-    { "source": "/blog/why-every-growing-business-needs-a-professional-website", "destination": "/blog/why-every-modern-business-needs-a-professional-website-in-2026", "permanent": true },
-    { "source": "/blog/why-schools-need-modern-school-management-software", "destination": "/blog/how-schools-benefit-from-digital-management-systems", "permanent": true },
-    { "source": "/blog/common-cybersecurity-threats-facing-businesses-in-east-africa", "destination": "/blog", "permanent": true },
-    { "source": "/blog/how-point-of-sale-pos-systems-improve-retail-operations", "destination": "/blog", "permanent": true },
-    { "source": "/blog/network-setup-checklist-for-new-offices", "destination": "/blog", "permanent": true },
-    { "source": "/blog/how-to-protect-smartphones-and-laptops-from-malware", "destination": "/blog", "permanent": true }
+    {
+      "source": "/services/custom-software-development",
+      "destination": "/services/web-application-development",
+      "permanent": true
+    },
+    {
+      "source": "/services/cctv-and-surveillance-systems",
+      "destination": "/services/cctv-and-security-camera-installation",
+      "permanent": true
+    },
+    {
+      "source": "/services/cloud-backup-and-disaster-recovery",
+      "destination": "/services/data-protection-and-backup-solutions",
+      "permanent": true
+    },
+    {
+      "source": "/services/it-networking-and-infrastructure",
+      "destination": "/services/computer-networking",
+      "permanent": true
+    },
+    {
+      "source": "/services/cybersecurity-and-data-protection",
+      "destination": "/services/cybersecurity-services",
+      "permanent": true
+    },
+    {
+      "source": "/services/web-development-and-maintenance",
+      "destination": "/services/website-design-and-development",
+      "permanent": true
+    },
+    {
+      "source": "/services/biometric-access-control",
+      "destination": "/services/access-control-and-biometric-systems",
+      "permanent": true
+    },
+    {
+      "source": "/blog/why-every-growing-business-needs-a-professional-website",
+      "destination": "/blog/why-every-modern-business-needs-a-professional-website-in-2026",
+      "permanent": true
+    },
+    {
+      "source": "/blog/why-schools-need-modern-school-management-software",
+      "destination": "/blog/how-schools-benefit-from-digital-management-systems",
+      "permanent": true
+    },
+    {
+      "source": "/blog/common-cybersecurity-threats-facing-businesses-in-east-africa",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-point-of-sale-pos-systems-improve-retail-operations",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/network-setup-checklist-for-new-offices",
+      "destination": "/blog",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-to-protect-smartphones-and-laptops-from-malware",
+      "destination": "/blog",
+      "permanent": true
+    }
   ],
   "rewrites": [
-    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
+    {
+      "source": "/projects/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Slackbot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot|Embedly|vkShare).*"
+        }
+      ],
+      "destination": "/api/social-preview?type=project&slug=:slug"
+    },
+    {
+      "source": "/blog/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Slackbot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot|Embedly|vkShare).*"
+        }
+      ],
+      "destination": "/api/social-preview?type=article&slug=:slug"
+    },
+    {
+      "source": "/news/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|LinkedInBot|WhatsApp|TelegramBot|Slackbot|Discordbot|SkypeUriPreview|Pinterestbot|redditbot|Embedly|vkShare).*"
+        }
+      ],
+      "destination": "/api/social-preview?type=article&slug=:slug"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "destination": "/index.html"
+    }
   ],
   "headers": [
     {
@@ -26,22 +114,53 @@
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://images.unsplash.com https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.web3forms.com; frame-src https://www.google.com https://maps.google.com; worker-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com;"
         },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
-        { "key": "X-Permitted-Cross-Domain-Policies", "value": "none" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "X-Permitted-Cross-Domain-Policies",
+          "value": "none"
+        }
       ]
     },
     {
       "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     },
     {
       "source": "/api/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "no-store" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ]
 }

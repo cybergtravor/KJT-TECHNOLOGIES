@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/common/Button';
-import { companyConfig } from '../config/company';
+import { useCompany } from '../lib/siteContent';
 import { SEOHead } from '../components/common/SEOHead';
 
 const popular = [
@@ -12,7 +12,9 @@ const popular = [
   { to: '/contact', label: 'Contact us' },
 ];
 
-export const NotFoundPage: React.FC = () => (
+export const NotFoundPage: React.FC = () => {
+  const companyConfig = useCompany();
+  return (
   <section className="container-page flex min-h-[60vh] flex-col justify-center py-20">
     <SEOHead title="Page not found" description="The page you requested could not be found." noIndex />
     <p className="eyebrow">Error 404</p>
@@ -43,3 +45,4 @@ export const NotFoundPage: React.FC = () => (
     </ul>
   </section>
 );
+};
