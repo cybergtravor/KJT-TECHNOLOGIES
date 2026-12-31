@@ -262,8 +262,8 @@ export const ConsultationBookingPage: React.FC = () => {
   return (
     <div className="bg-white text-ink min-h-screen">
       <SEOHead
-        title="Book an Architecture & Technical Consultation | KJT TECHNOLOGIES"
-        description="Schedule a 45-minute live engineering consultation with KJT TECHNOLOGIES systems architects. Available via Google Meet, Zoom, WhatsApp, or Kampala headquarters."
+        title="Book a Consultation | KJT TECHNOLOGIES"
+        description="Book a consultation with KJT TECHNOLOGIES to discuss software, website, cybersecurity, networking, CCTV or IT support needs, online or by phone."
         canonicalPath="/book-consultation"
         breadcrumbs={[
           { name: 'Home', item: '/' },

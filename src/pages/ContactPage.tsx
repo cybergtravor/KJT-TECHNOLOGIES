@@ -29,13 +29,15 @@ export const ContactPage: React.FC = () => {
   const waHref = `https://wa.me/${contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     'Hello KJT TECHNOLOGIES, I would like to ask about your services.'
   )}`;
+  // Map of the address entered in CMS → Website content → Contact details (no stored coordinates).
+  const mapSrc = maps.embedUrl || (address.fullFormatted ? `https://www.google.com/maps?q=${encodeURIComponent(address.fullFormatted)}&output=embed` : '');
   const emails = Array.from(new Set([contact.primaryEmail, contact.supportEmail].filter(Boolean)));
 
   return (
     <>
       <SEOHead
-        title="Contact KJT TECHNOLOGIES"
-        description="Contact KJT TECHNOLOGIES in Kampala by phone, WhatsApp or email for software, cybersecurity, networking, CCTV and IT support enquiries."
+        title="Contact Us — Phone, WhatsApp and Email"
+        description="Contact KJT TECHNOLOGIES in Uganda by phone, WhatsApp or email for software, cybersecurity, networking, CCTV and IT support enquiries."
         canonicalPath="/contact"
         breadcrumbs={[
           { name: 'Home', item: '/' },
@@ -92,12 +94,12 @@ export const ContactPage: React.FC = () => {
             </Link>
           </div>
 
-          <dl className="divide-y divide-line rounded-lg border border-line bg-white">
+          <div className="divide-y divide-line rounded-lg border border-line bg-white">
             <div className="flex gap-4 p-5">
               <Phone className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand-600" aria-hidden="true" />
               <div>
-                <dt className="text-sm text-ink-subtle">Phone</dt>
-                <dd className="mt-0.5 flex flex-col font-medium text-navy-900">
+                <p className="text-sm text-ink-subtle">Phone</p>
+                <div className="mt-0.5 flex flex-col font-medium text-navy-900">
                   <a href={tel(contact.primaryPhone)} className="hover:text-brand-600">
                     {contact.displayPhone}
                   </a>
@@ -106,7 +108,7 @@ export const ContactPage: React.FC = () => {
                       {contact.secondaryPhone}
                     </a>
                   )}
-                </dd>
+                </div>
               </div>
             </div>
             <div className="flex gap-4 p-5">
@@ -114,8 +116,8 @@ export const ContactPage: React.FC = () => {
                 <FaWhatsapp size={20} />
               </span>
               <div>
-                <dt className="text-sm text-ink-subtle">WhatsApp</dt>
-                <dd className="mt-0.5">
+                <p className="text-sm text-ink-subtle">WhatsApp</p>
+                <div className="mt-0.5">
                   <a
                     href={waHref}
                     target="_blank"
@@ -124,39 +126,39 @@ export const ContactPage: React.FC = () => {
                   >
                     +{contact.whatsappNumber.replace(/[^0-9]/g, '')} — start a chat
                   </a>
-                </dd>
+                </div>
               </div>
             </div>
             <div className="flex gap-4 p-5 min-w-0">
               <Mail className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand-600" aria-hidden="true" />
               <div className="min-w-0">
-                <dt className="text-sm text-ink-subtle">Email</dt>
-                <dd className="mt-0.5 flex flex-col font-medium text-navy-900">
+                <p className="text-sm text-ink-subtle">Email</p>
+                <div className="mt-0.5 flex flex-col font-medium text-navy-900">
                   {emails.map((e) => (
                     <a key={e} href={`mailto:${e}`} className="break-all hover:text-brand-600">
                       {e}
                     </a>
                   ))}
-                </dd>
+                </div>
               </div>
             </div>
             <div className="flex gap-4 p-5">
               <MapPin className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand-600" aria-hidden="true" />
               <div>
-                <dt className="text-sm text-ink-subtle">Office</dt>
-                <dd className="mt-0.5 text-navy-900">{address.fullFormatted}</dd>
-                <dd className="mt-1 text-sm text-ink-muted">Visits by appointment.</dd>
+                <p className="text-sm text-ink-subtle">Office</p>
+                <div className="mt-0.5 text-navy-900">{address.fullFormatted}</div>
+                <div className="mt-1 text-sm text-ink-muted">Visits by appointment.</div>
               </div>
             </div>
             <div className="flex gap-4 p-5">
               <Clock className="mt-0.5 h-5 w-5 flex-shrink-0 text-brand-600" aria-hidden="true" />
               <div>
-                <dt className="text-sm text-ink-subtle">Business hours</dt>
-                <dd className="mt-0.5 text-navy-900">{businessHours.weekdays}</dd>
-                <dd className="text-navy-900">{businessHours.saturday}</dd>
+                <p className="text-sm text-ink-subtle">Business hours</p>
+                <div className="mt-0.5 text-navy-900">{businessHours.weekdays}</div>
+                <div className="text-navy-900">{businessHours.saturday}</div>
               </div>
             </div>
-          </dl>
+          </div>
 
           <div>
             <h2 className="text-sm font-semibold text-navy-900">Follow us</h2>
@@ -172,7 +174,7 @@ export const ContactPage: React.FC = () => {
         </div>
       </div>
 
-      {maps.embedUrl && (
+      {mapSrc && (
         <section className="border-t border-line bg-surface-muted" aria-labelledby="map-heading">
           <div className="container-page py-14">
             <h2 id="map-heading" className="text-2xl font-semibold text-navy-900">
@@ -181,7 +183,7 @@ export const ContactPage: React.FC = () => {
             <div className="mt-6 h-80 overflow-hidden rounded-lg border border-line bg-slate-200 sm:h-96">
               <iframe
                 title={`${companyConfig.name} location map`}
-                src={maps.embedUrl}
+                src={mapSrc}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}

@@ -53,6 +53,8 @@ export interface Project {
   coverImageUrl: string;
   coverImageAlt: string;
   externalUrl: string;
+  /** Public source-code link (e.g. GitHub), if any. */
+  repositoryUrl: string;
   seoTitle: string;
   seoDescription: string;
   publishedAt: string | null;
@@ -95,6 +97,7 @@ export function rowToProject(r: any): Project {
     coverImageUrl: r.cover_image_url || '',
     coverImageAlt: r.cover_image_alt || '',
     externalUrl: r.external_url || '',
+    repositoryUrl: r.repository_url || '',
     seoTitle: r.seo_title || '',
     seoDescription: r.seo_description || '',
     publishedAt: r.published_at ?? null,

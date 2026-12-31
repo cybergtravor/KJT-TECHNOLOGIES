@@ -1,6 +1,14 @@
 import React, { useEffect } from 'react';
 import { seoConfig } from '../../config/seo';
 import { cleanTitle } from '../../lib/contentSanitizer';
+import { useSiteContent } from '../../lib/siteContent';
+import { servicesData } from '../../data/servicesData';
+import { FOUNDER_PATH } from '../../lib/founder';
+
+/** Removes a meta tag if present (used when a CMS value is cleared). */
+function removeMetaTag(attributeName: 'name' | 'property', attributeValue: string) {
+  document.head.querySelector(`meta[${attributeName}="${attributeValue}"]`)?.remove();
+}
 
 export interface BreadcrumbItem {
   name: string;
@@ -81,6 +89,8 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   schemaType = 'WebSite',
   customSchema,
 }) => {
+  const { content, company, pageSeo } = useSiteContent();
+  const seo = content.seo;
   // Resolve type & image aliases
   const resolvedOgType = (type || ogType || 'website') as 'website' | 'article' | 'profile';
   // Social networks need absolute image URLs; site-relative paths are made absolute here.
@@ -89,14 +99,18 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
   const resolvedTwitterImage = absolute(twitterImage) || resolvedImage || seoConfig.defaultTwitterImage;
 
   // Strict hashtag removal on title and description (Ensures hashtags NEVER appear in Page titles, OG titles, or structured data)
-  const fullTitle = cleanTitle(title || seoConfig.defaultTitle);
-  const metaDescription = cleanTitle(description || seoConfig.defaultDescription);
   const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+  // Admin → SEO can override the title, description and indexing of any page.
+  const override = pageSeo[cleanPath === '/' ? '/' : cleanPath.replace(/\/+$/, '')];
+  const baseTitle = override?.title || title || seoConfig.defaultTitle;
+  // Brand suffix for titles that do not already name the company ("%s | KJT TECHNOLOGIES").
+  const fullTitle = cleanTitle(/KJT TECHNOLOGIES/i.test(baseTitle) ? baseTitle : seoConfig.titleTemplate.replace('%s', baseTitle));
+  const metaDescription = cleanTitle(override?.description || description || seo.siteDescription || seoConfig.defaultDescription);
   const canonicalUrl = `${seoConfig.siteUrl}${cleanPath === '/' ? '' : cleanPath}`;
   const keywordsList = keywords && keywords.length > 0 ? keywords.join(', ') : seoConfig.defaultKeywords.join(', ');
 
   // Strict search engine indexing control: prevent indexing of drafts, preview pages, admin pages, etc.
-  const effectiveRobots = noIndex || robots.includes('noindex')
+  const effectiveRobots = noIndex || override?.noindex || robots.includes('noindex')
     ? 'noindex, nofollow, noarchive'
     : robots;
 
@@ -112,15 +126,11 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     updateMetaTag('name', 'author', seoConfig.companyName);
     updateMetaTag('name', 'theme-color', seoConfig.themeColor);
 
-    // 2a. Search Engine Verification tokens (only on root / homepage)
-    if (seoConfig.verification?.googleSiteVerification &&
-      !seoConfig.verification.googleSiteVerification.includes('PLACEHOLDER')) {
-      updateMetaTag('name', 'google-site-verification', seoConfig.verification.googleSiteVerification);
-    }
-    if (seoConfig.verification?.bingVerification &&
-      !seoConfig.verification.bingVerification.includes('PLACEHOLDER')) {
-      updateMetaTag('name', 'msvalidate.01', seoConfig.verification.bingVerification);
-    }
+    // 2a. Search engine verification codes from Admin → SEO (public values).
+    if (seo.googleVerification) updateMetaTag('name', 'google-site-verification', seo.googleVerification);
+    else removeMetaTag('name', 'google-site-verification');
+    if (seo.bingVerification) updateMetaTag('name', 'msvalidate.01', seo.bingVerification);
+    else removeMetaTag('name', 'msvalidate.01');
 
     // 2b. Preconnect / DNS prefetch hints (injected once — skip if already present)
     const addLinkOnce = (rel: string, href: string, crossorigin?: string) => {
@@ -135,7 +145,6 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     };
     addLinkOnce('preconnect', 'https://fonts.googleapis.com');
     addLinkOnce('preconnect', 'https://fonts.gstatic.com', 'anonymous');
-    addLinkOnce('preconnect', 'https://images.unsplash.com');
 
     // 3. Canonical Link (only if page is allowed to be indexed)
     if (!effectiveRobots.includes('noindex')) {
@@ -154,7 +163,10 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 
     // 5. Twitter/X Card Tags
     updateMetaTag('name', 'twitter:card', 'summary_large_image');
-    updateMetaTag('name', 'twitter:site', '@kjt_technologies');
+    // twitter:site is set only when a verified X profile is entered in the CMS.
+    const xHandle = (content.social.twitter.match(/(?:twitter|x)\.com\/([A-Za-z0-9_]{1,15})/) || [])[1];
+    if (xHandle) updateMetaTag('name', 'twitter:site', `@${xHandle}`);
+    else removeMetaTag('name', 'twitter:site');
     updateMetaTag('name', 'twitter:title', fullTitle);
     updateMetaTag('name', 'twitter:description', metaDescription);
     updateMetaTag('name', 'twitter:image', resolvedTwitterImage);
@@ -188,138 +200,69 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     // // CUSTOMIZE HERE: Set the official domain so search engines can find the complete logo URL.
     const absoluteLogoUrl = `${seoConfig.siteUrl.replace(/\/$/, '')}/images/branding/kjt-logo.png`;
 
-    // Base Corporate Organization Schema
+    // Organization: only facts entered on this website (CMS contact, social and SEO settings).
+    const sameAs = (Object.values(content.social) as string[]).filter((u) => /^https:\/\//.test(u));
+    const address = seo.streetAddress || seo.locality
+      ? {
+          '@type': 'PostalAddress',
+          ...(seo.streetAddress ? { streetAddress: seo.streetAddress } : {}),
+          ...(seo.locality ? { addressLocality: seo.locality } : {}),
+          ...(seo.region ? { addressRegion: seo.region } : {}),
+          ...(seo.postalCode ? { postalCode: seo.postalCode } : {}),
+          addressCountry: seo.countryCode || 'UG',
+        }
+      : undefined;
+    const telephone = company.contact.primaryPhone.replace(/[^+\d]/g, '');
     const organizationSchema = {
       '@type': 'Organization',
       '@id': `${seoConfig.siteUrl}/#organization`,
       name: seoConfig.companyName,
-      legalName: seoConfig.legalName,
+      ...(seo.legalName ? { legalName: seo.legalName } : {}),
       url: seoConfig.siteUrl,
       logo: {
         '@type': 'ImageObject',
         url: absoluteLogoUrl,
         caption: `${seoConfig.companyName} Logo`,
       },
-      slogan: seoConfig.motto, // "Accelerating Innovation, Securing Data."
-      description: seoConfig.defaultDescription,
-      telephone: seoConfig.telephone,
-      email: seoConfig.email,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: `${seoConfig.location.streetAddress}, ${seoConfig.location.buildingSuite}`,
-        addressLocality: seoConfig.location.city,
-        addressRegion: seoConfig.location.district,
-        postalCode: seoConfig.location.postalCode,
-        addressCountry: seoConfig.location.country,
-      },
-      sameAs: [
-        seoConfig.socialProfiles.linkedin,
-        seoConfig.socialProfiles.twitter,
-        seoConfig.socialProfiles.github,
-        seoConfig.socialProfiles.facebook,
-        seoConfig.socialProfiles.instagram,
-      ],
+      slogan: seoConfig.motto,
+      description: seo.siteDescription || seoConfig.defaultDescription,
+      foundingDate: String(company.foundedYear),
+      founder: { '@id': `${seoConfig.siteUrl}${FOUNDER_PATH}#person` },
+      ...(telephone ? { telephone } : {}),
+      email: company.contact.primaryEmail,
+      ...(address ? { address } : {}),
+      ...(sameAs.length ? { sameAs } : {}),
       contactPoint: [
         {
           '@type': 'ContactPoint',
-          telephone: seoConfig.telephone,
-          contactType: 'customer support',
-          email: seoConfig.supportEmail,
-          areaServed: seoConfig.location.serviceAreas,
-          availableLanguage: ['English', 'Luganda', 'Swahili'],
-        },
-        {
-          '@type': 'ContactPoint',
-          telephone: seoConfig.telephone,
-          contactType: 'sales and inquiries',
-          email: seoConfig.email,
-          areaServed: seoConfig.location.serviceAreas,
+          ...(telephone ? { telephone } : {}),
+          email: company.contact.primaryEmail,
+          contactType: 'customer service',
+          areaServed: seo.areaServed,
           availableLanguage: ['English'],
         },
       ],
     };
 
-    // ProfessionalService / LocalBusiness Schema
+    // ProfessionalService: the services listed on this website, at the CMS address.
     const localBusinessSchema = {
       '@type': 'ProfessionalService',
       '@id': `${seoConfig.siteUrl}/#localbusiness`,
       name: seoConfig.companyName,
       image: seoConfig.defaultOgImage,
       url: seoConfig.siteUrl,
-      telephone: seoConfig.telephone,
-      priceRange: '$$',
-      slogan: seoConfig.motto,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: `${seoConfig.location.streetAddress}, ${seoConfig.location.buildingSuite}`,
-        addressLocality: seoConfig.location.city,
-        addressRegion: seoConfig.location.district,
-        postalCode: seoConfig.location.postalCode,
-        addressCountry: seoConfig.location.country,
-      },
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: seoConfig.location.latitude,
-        longitude: seoConfig.location.longitude,
-      },
-      openingHoursSpecification: [
-        {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-          opens: '08:00',
-          closes: '18:00',
-        },
-        {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Saturday'],
-          opens: '09:00',
-          closes: '14:00',
-        },
-      ],
-      areaServed: seoConfig.location.serviceAreas.map((area) => ({
-        '@type': 'AdministrativeArea',
-        name: area,
-      })),
+      ...(telephone ? { telephone } : {}),
+      email: company.contact.primaryEmail,
+      parentOrganization: { '@id': `${seoConfig.siteUrl}/#organization` },
+      ...(address ? { address } : {}),
+      areaServed: seo.areaServed.map((area) => ({ '@type': 'Country', name: area })),
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
-        name: 'Technology & Security Services',
-        itemListElement: [
-          {
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: 'Custom Software & Web Application Development',
-            },
-          },
-          {
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: 'Cybersecurity Auditing & Penetration Testing',
-            },
-          },
-          {
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: 'Commercial 4K CCTV Camera Installation',
-            },
-          },
-          {
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: 'Computer Networking & Structured Cabling',
-            },
-          },
-          {
-            '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: 'School Management & Enterprise ERP Systems',
-            },
-          },
-        ],
+        name: 'Technology services',
+        itemListElement: servicesData.map((svc) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: svc.title, url: `${seoConfig.siteUrl}/services/${svc.slug}` },
+        })),
       },
     };
 
@@ -334,11 +277,7 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
         '@id': `${seoConfig.siteUrl}/#organization`,
       },
       image: absoluteLogoUrl,
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: `${seoConfig.siteUrl}/services?q={search_term_string}`,
-        'query-input': 'required name=search_term_string',
-      },
+      inLanguage: 'en',
     };
 
     const graphItems: any[] = [organizationSchema, localBusinessSchema, websiteSchema];
@@ -384,13 +323,13 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
           '@type': 'WebPage',
           '@id': canonicalUrl,
         },
-        datePublished: article?.publishedTime || new Date().toISOString().split('T')[0],
-        dateModified: article?.modifiedTime || article?.publishedTime || new Date().toISOString().split('T')[0],
-        author: {
-          '@type': 'Person',
-          name: article?.author || 'KJT Engineering Team',
-          url: `${seoConfig.siteUrl}/about`,
-        },
+        ...(article?.publishedTime ? { datePublished: article.publishedTime } : {}),
+        ...(article?.modifiedTime || article?.publishedTime ? { dateModified: article?.modifiedTime || article?.publishedTime } : {}),
+        author: article?.author
+          ? /^katumba jonah travor$/i.test(article.author.trim())
+            ? { '@id': `${seoConfig.siteUrl}${FOUNDER_PATH}#person` }
+            : { '@type': 'Person', name: article.author }
+          : { '@id': `${seoConfig.siteUrl}/#organization` },
         publisher: {
           '@id': `${seoConfig.siteUrl}/#organization`,
         },
@@ -444,6 +383,8 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
     breadcrumbs,
     schemaType,
     customSchema,
+    content,
+    company,
   ]);
 
   return null;

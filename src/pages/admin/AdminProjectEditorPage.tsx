@@ -64,6 +64,7 @@ function validate(f: ProjectInput, forPublish: boolean): Errors {
   if (f.title.trim().length < 3) e.title = 'Enter a project title (at least 3 characters).';
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.slug)) e.slug = 'Use lowercase letters, numbers and single hyphens only, e.g. "school-cctv-installation".';
   if (f.shortDescription.length > 320) e.shortDescription = 'Keep the short description under 320 characters.';
+  if (f.repositoryUrl && !/^https:\/\/[^\s]+\.[^\s]+/.test(f.repositoryUrl.trim())) e.repositoryUrl = 'Enter a full https:// address, e.g. https://github.com/…';
   if (f.externalUrl && !/^https?:\/\/[^\s]+\.[^\s]+/.test(f.externalUrl)) e.externalUrl = 'Enter a full web address starting with https://';
   if (f.coverImageUrl && !f.coverImageAlt.trim() && forPublish) e.coverAlt = 'Describe the cover image (alternative text) before publishing.';
   if (forPublish) {
@@ -529,6 +530,9 @@ export const AdminProjectEditorPage: React.FC = () => {
               </Field>
               <Field label="External project URL" htmlFor="p-url" optional error={errors.externalUrl} help="Link to the live website or app, if public.">
                 <input id="p-url" type="url" inputMode="url" className={inputClass} value={form.externalUrl} placeholder="https://" onChange={(e) => set('externalUrl', e.target.value)} />
+              </Field>
+              <Field label="Source code (GitHub) URL" htmlFor="p-repo" optional error={errors.repositoryUrl} help="Only if the repository is public. Shown as “View source code”.">
+                <input id="p-repo" type="url" inputMode="url" className={inputClass} value={form.repositoryUrl} placeholder="https://github.com/…" onChange={(e) => set('repositoryUrl', e.target.value)} />
               </Field>
             </div>
           </Card>

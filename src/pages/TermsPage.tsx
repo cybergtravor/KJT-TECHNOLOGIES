@@ -4,12 +4,12 @@
  * precedence. Recommended: have the final wording reviewed by a legal adviser.
  */
 import React from 'react';
-import { companyConfig } from '../config/company';
+import { useCompany } from '../lib/siteContent';
 import { PageHeader } from '../components/common/PageHeader';
 import { SEOHead } from '../components/common/SEOHead';
 
 export const TermsPage: React.FC = () => {
-  const { name, legalName, contact } = companyConfig;
+  const { name, legalName, contact } = useCompany();
   return (
     <>
       <SEOHead

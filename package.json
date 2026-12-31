@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "sitemap": "tsx scripts/generate-sitemap.mts",
+    "routes": "tsx scripts/generate-static-routes.mts",
+    "prebuild": "tsx scripts/generate-static-routes.mts",
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",

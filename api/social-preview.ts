@@ -1,5 +1,5 @@
 /**
- * GET /api/social-preview?type=project|article&slug=…
+ * GET /api/social-preview?type=project|article|founder&slug=…
  *
  * Social networks and messaging apps (WhatsApp, Facebook, LinkedIn, X,
  * Telegram, Slack…) do not run JavaScript, so they cannot see the tags the
@@ -23,7 +23,7 @@ interface Preview {
   image: string;
   imageAlt: string;
   path: string;
-  type: 'website' | 'article';
+  type: 'website' | 'article' | 'profile';
 }
 
 async function fetchRow(table: string, query: string): Promise<any | null> {
@@ -53,6 +53,22 @@ async function loadPreview(type: string, slug: string): Promise<Preview | null> 
       imageAlt: r.cover_image_alt || r.title,
       path: `/projects/${r.slug}`,
       type: 'website',
+    };
+  }
+  if (type === 'founder') {
+    // Only the published profile; the draft column is not readable with the anon key.
+    const r = await fetchRow('founder_profile', 'id=eq.1&is_published=eq.true&select=published');
+    const c = r?.published;
+    if (!c || typeof c !== 'object') return null;
+    const s = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const name = s(c.fullName, 120) || 'Founder';
+    return {
+      title: s(c.seo?.title, 120) || `${name} — Founder of KJT TECHNOLOGIES`,
+      description: s(c.seo?.description, 300) || s(c.heroDescription, 300),
+      image: s(c.seo?.imageUrl, 500) || s(c.portrait?.url, 500),
+      imageAlt: s(c.seo?.imageAlt, 200) || s(c.portrait?.alt, 200) || name,
+      path: '/founder',
+      type: 'profile' as Preview['type'],
     };
   }
   if (type === 'article') {
@@ -90,7 +106,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse & { send
     description: 'Websites and business software, cybersecurity, networking, CCTV and IT support for organisations in Uganda.',
     image: `${site}/images/branding/og-image.jpg`,
     imageAlt: 'KJT TECHNOLOGIES',
-    path: type === 'project' ? '/projects' : '/blog',
+    path: type === 'project' ? '/projects' : type === 'founder' ? '/' : '/blog',
     type: 'website',
   };
   const image = /^https:\/\//.test(p.image) ? p.image : `${site}/images/branding/og-image.jpg`;

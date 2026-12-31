@@ -51,7 +51,7 @@ export const ServicesPage: React.FC = () => {
     <>
       <SEOHead
         title="IT Services: Software, Cybersecurity, Networking & CCTV"
-        description="Explore KJT TECHNOLOGIES services: website and software development, cybersecurity, CCTV, networking, cloud, school and business systems, and IT support in Uganda."
+        description="KJT TECHNOLOGIES services: website and software development, cybersecurity, CCTV, networking, cloud, school and business systems and IT support in Uganda."
         canonicalPath="/services"
         breadcrumbs={[
           { name: 'Home', item: '/' },
@@ -158,9 +158,8 @@ export const ServicesPage: React.FC = () => {
                       <Link
                         to={`/services/${svc.slug}`}
                         className="inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:text-brand-700"
-                        aria-label={`Learn more about ${svc.title}`}
                       >
-                        Learn more <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        Learn more<span className="sr-only"> about {svc.title}</span> <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                       <Link
                         to={`/request-quote?service=${svc.slug}`}

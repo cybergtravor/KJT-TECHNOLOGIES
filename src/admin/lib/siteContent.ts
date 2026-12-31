@@ -3,7 +3,7 @@
  * The public site reads these through src/lib/siteContent.tsx.
  */
 import { db, check } from './db';
-import { DEFAULT_CONTENT, mergeSection, type SectionKey, type SiteContent } from '../../lib/siteContent';
+import { DEFAULT_CONTENT, mergeSection, normalisePageSeo, type PageSeoMap, type SectionKey, type SiteContent } from '../../lib/siteContent';
 import { faqData } from '../../data/faqData';
 
 export interface SectionState<K extends SectionKey = SectionKey> {
@@ -85,4 +85,25 @@ export async function importBuiltInFaqs(): Promise<number> {
   const rows = faqData.map((f, i) => ({ question: f.question, answer: f.answer, category: f.category, sort_order: (i + 1) * 10, is_published: true }));
   check(await db().from('faqs').insert(rows));
   return rows.length;
+}
+
+// ---------------------------------------------------------------------
+// Per-page SEO overrides (site_settings key "page_seo", Admin → SEO)
+// ---------------------------------------------------------------------
+export async function loadPageSeo(): Promise<{ value: PageSeoMap; updatedAt: string | null }> {
+  const row = check(await db().from('site_settings').select('value,updated_at').eq('key', 'page_seo').maybeSingle());
+  return { value: normalisePageSeo(row?.value), updatedAt: row?.updated_at || null };
+}
+
+export async function savePageSeo(value: PageSeoMap): Promise<string> {
+  const { data: auth } = await db().auth.getUser();
+  const row = check(
+    await db()
+      .from('site_settings')
+      .upsert({ key: 'page_seo', value: normalisePageSeo(value), updated_by: auth.user?.id || null }, { onConflict: 'key' })
+      .select('updated_at')
+      .single(),
+    'The page settings could not be saved.'
+  );
+  return row.updated_at;
 }

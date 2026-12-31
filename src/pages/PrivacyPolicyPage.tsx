@@ -4,17 +4,18 @@
  * Recommended: have the final wording reviewed by a legal adviser.
  */
 import React from 'react';
-import { companyConfig } from '../config/company';
+import { useCompany, useSiteContent } from '../lib/siteContent';
 import { PageHeader } from '../components/common/PageHeader';
 import { SEOHead } from '../components/common/SEOHead';
 
 export const PrivacyPolicyPage: React.FC = () => {
-  const { contact, address, legalName, name } = companyConfig;
+  const { contact, address, legalName, name } = useCompany();
+  const gaEnabled = /^G-[A-Z0-9]{4,20}$/.test(useSiteContent().content.seo.ga4MeasurementId);
   return (
     <>
       <SEOHead
         title="Privacy Policy"
-        description="How KJT TECHNOLOGIES collects, uses, stores and protects information submitted through its website, including enquiries, quotations, consultations and newsletter subscriptions."
+        description="How KJT TECHNOLOGIES collects, uses, stores and protects information submitted through its website: enquiries, quotations, bookings and newsletters."
         canonicalPath="/privacy-policy"
         breadcrumbs={[
           { name: 'Home', item: '/' },
@@ -121,10 +122,20 @@ export const PrivacyPolicyPage: React.FC = () => {
 
         <h2>7. Cookies and browser storage</h2>
         <p>
-          We do not use advertising or tracking cookies. The site uses your browser's local storage only for essential
-          functions: remembering that you have seen the privacy notice, keeping staff signed in to the admin area, and
-          keeping a copy of a successfully submitted quotation or booking so its reference can be shown to you.
+          We do not use advertising cookies. The site uses your browser's local storage for essential functions:
+          remembering your cookie choice, keeping staff signed in to the admin area, and keeping a copy of a successfully
+          submitted quotation or booking so its reference can be shown to you.
         </p>
+        {gaEnabled ? (
+          <p>
+            If you choose “Allow analytics”, we use Google Analytics 4 to count visits and see which pages are useful. It
+            sets Google Analytics cookies and sends Google your page views, approximate location and device type. It is not
+            used for advertising. If you choose “Essential only”, Google Analytics is not loaded. You can change your choice
+            by clearing this site's data in your browser.
+          </p>
+        ) : (
+          <p>We do not currently use any analytics service.</p>
+        )}
 
         <h2>8. Your rights</h2>
         <p>You can ask us at any time to:</p>

@@ -356,8 +356,8 @@ export const QuoteRequestPage: React.FC = () => {
   return (
     <div className="bg-white text-ink min-h-screen">
       <SEOHead
-        title="Request a Detailed Project Quotation | KJT TECHNOLOGIES"
-        description="Submit your enterprise project specifications for custom software, web & mobile applications, CCTV security installation, networking, or cybersecurity audits. Receive a transparent itemized quotation."
+        title="Request a Project Quotation | KJT TECHNOLOGIES"
+        description="Request a written quotation from KJT TECHNOLOGIES for software, websites, mobile apps, CCTV, networking or cybersecurity work in Uganda."
         canonicalPath="/request-quote"
         breadcrumbs={[
           { name: 'Home', item: '/' },

@@ -38,6 +38,7 @@ export interface ProjectInput {
   coverImageUrl: string;
   coverImageAlt: string;
   externalUrl: string;
+  repositoryUrl: string;
   seoTitle: string;
   seoDescription: string;
   gallery: ProjectGalleryImage[];
@@ -129,6 +130,7 @@ const toRow = (p: ProjectInput) => ({
   cover_image_url: p.coverImageUrl || null,
   cover_image_alt: p.coverImageAlt.trim() || null,
   external_url: p.externalUrl.trim() || null,
+  repository_url: p.repositoryUrl.trim() || null,
   seo_title: p.seoTitle.trim() || null,
   seo_description: p.seoDescription.trim() || null,
 });
@@ -206,6 +208,7 @@ export const emptyProject = (): ProjectInput => ({
   coverImageUrl: '',
   coverImageAlt: '',
   externalUrl: '',
+  repositoryUrl: '',
   seoTitle: '',
   seoDescription: '',
   gallery: [],
@@ -233,6 +236,7 @@ export const projectToInput = (p: Project): ProjectInput => ({
   coverImageUrl: p.coverImageUrl,
   coverImageAlt: p.coverImageAlt,
   externalUrl: p.externalUrl,
+  repositoryUrl: p.repositoryUrl,
   seoTitle: p.seoTitle,
   seoDescription: p.seoDescription,
   gallery: p.gallery.map((g) => ({ url: g.url, alt: g.alt, caption: g.caption, mediaId: g.mediaId })),

@@ -53,3 +53,28 @@ All were additive. No table was dropped and no existing row was changed or delet
 
 To add another CMS user: create the user in Supabase → Authentication → Users,
 then add a row in `public.admin_profiles` with role `admin` or `editor`.
+
+## Pending: founder portfolio and SEO release
+
+Deploy in this order:
+
+1. Apply `supabase/migration_founder_v1.sql` to production.
+   - It is additive and safe to re-run.
+   - It creates `founder_profile` and adds `projects.repository_url`.
+   - The project editor sends `repository_url`, so the code must not go live first.
+2. Merge the branch to `main`. Vercel then deploys it.
+3. After deployment, check that:
+   - `/sitemap.xml` lists `/founder` and the projects;
+   - `/robots.txt` shows the live sitemap URL;
+   - an unknown URL returns 404.
+4. In CMS → Founder profile, upload a real portrait and publish.
+5. Optional: in CMS → SEO, add the Google Search Console code, then submit the sitemap in Search Console.
+
+When the company domain is connected:
+
+- set `VITE_SITE_URL` and `SITE_URL` to it;
+- redeploy;
+- add the new property in Search Console.
+
+The temporary hosting address then stops appearing in canonical links, the sitemap and robots.txt.
+

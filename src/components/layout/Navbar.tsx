@@ -25,6 +25,7 @@ import { serviceCategories } from '../../data/serviceCategories';
 const navItems = [
   { name: 'Home', path: '/' },
   { name: 'About Us', path: '/about' },
+  { name: 'Founder', path: '/founder' },
   { name: 'Services', path: '/services', isServices: true },
   { name: 'Solutions', path: '/solutions' },
   { name: 'Our Work', path: '/projects' },

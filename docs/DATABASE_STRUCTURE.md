@@ -15,6 +15,7 @@ recreate). None of them deletes data.
 | `migration_security_fixes.sql` | Policy hardening | Yes |
 | `migration_cms_v2.sql` | CMS v2: roles, portfolio, enquiries, site settings, campaigns | Yes |
 | `migration_business_v1.sql` | Business centre: clients, engagements, tasks, documents, payments, shares, numbering, activity log, products, 6-role model; contact-enquiry `organisation` and `preferred_contact` columns; privilege-escalation fix | **Yes — 31 December 2026**, in four parts (`business_v1_part1`–`part4`). Existing rows were unchanged; function bodies, policies and grants were checked against the tested local copy |
+| `migration_founder_v1.sql` | `founder_profile` (one row: `draft`, `published`, `is_published`, timestamps); `save_founder_draft`, `publish_founder_profile`, `unpublish_founder_profile`, `founder_profile_admin` (administrators only); `projects.repository_url` (https only) | **Not yet** — must be applied before this code is deployed |
 
 ## Tables by area
 
@@ -43,6 +44,24 @@ enforced by a CHECK constraint), `source_path`, `consent`, plus status and times
 | `status` | draft, pending_approval, approved, issued, sent, viewed, partially_paid, paid, overdue, cancelled, archived |
 | `template` | modern, minimalist, financial, agreement, technical |
 | Snapshots | `client_snapshot` and the business profile are copied at issue, so later edits never change an issued document |
+
+### `founder_profile`
+
+- A single row (`id = 1`).
+- Visitors can read only `published`, `is_published`, `published_at` and `updated_at`, and only while it is published.
+- The `draft` column is readable only through `founder_profile_admin()`, which checks `is_manager()`.
+- Saves pass the `draft_updated_at` they started from. A stale save is refused (`PT409`), so two administrators cannot overwrite each other.
+- The seed holds the supplied biography and is inserted only if the row does not exist (`ON CONFLICT DO NOTHING`).
+
+### `site_settings` keys
+
+| Key | Holds |
+|---|---|
+| `home_hero`, `home_cta`, `about`, `contact`, `social`, `footer` | Website content |
+| `seo` | Default description, verification codes, GA4 ID, legal name, structured address, areas served |
+| `page_seo` | Per-path title, description and noindex overrides |
+
+Everyone can read these keys. Only administrators can write them. Codes and IDs stored here are public identifiers and never secrets.
 
 ## Key functions
 

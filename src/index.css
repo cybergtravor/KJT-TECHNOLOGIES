@@ -609,3 +609,39 @@
     transition: none;
   }
 }
+
+/* ---------------------------------------------------------------------
+   Founder portfolio (/founder): subtle technical grid and slow glows.
+   Decorative only; motion is removed under prefers-reduced-motion.
+   --------------------------------------------------------------------- */
+.founder-grid {
+  background-image:
+    linear-gradient(rgba(102, 213, 247, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(102, 213, 247, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, #000 30%, transparent 75%);
+  animation: founder-grid-drift 40s linear infinite;
+}
+.founder-glow {
+  width: 38rem;
+  height: 38rem;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.45;
+  animation: founder-float 18s ease-in-out infinite alternate;
+}
+.founder-glow-a { top: -12rem; right: -10rem; background: radial-gradient(circle, rgba(0, 185, 241, 0.55), transparent 65%); }
+.founder-glow-b { bottom: -16rem; left: -14rem; background: radial-gradient(circle, rgba(7, 86, 168, 0.7), transparent 65%); animation-delay: -9s; }
+.founder-portrait { animation: hero-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both; }
+@keyframes founder-grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 48px 48px, 48px 48px; }
+}
+@keyframes founder-float {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-3rem, 2rem, 0) scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .founder-grid, .founder-glow, .founder-portrait { animation: none; }
+}

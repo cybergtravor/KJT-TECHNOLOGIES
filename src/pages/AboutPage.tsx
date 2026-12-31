@@ -114,8 +114,8 @@ export const AboutPage: React.FC = () => {
   return (
   <>
     <SEOHead
-      title="About KJT TECHNOLOGIES"
-      description="KJT TECHNOLOGIES is a Kampala-based technology company providing software development, cybersecurity, networking, CCTV and IT support to businesses, schools and organisations."
+      title="About Us — Software, Security and IT Services"
+      description="KJT TECHNOLOGIES is a Ugandan technology company founded in 2025, providing software, cybersecurity, networking, CCTV and IT support to organisations."
       canonicalPath="/about"
       breadcrumbs={[
         { name: 'Home', item: '/' },
@@ -172,6 +172,25 @@ export const AboutPage: React.FC = () => {
           <Eye className="h-6 w-6 text-brand-600" aria-hidden="true" />
           <h2 className="mt-4 text-xl font-semibold text-navy-900">Our vision</h2>
           <p className="mt-3 leading-relaxed text-ink-muted">{about.vision}</p>
+        </div>
+      </div>
+    </section>
+
+    {/* Founder */}
+    <section aria-labelledby="about-founder-h" className="section-y">
+      <div className="container-page">
+        <div className="flex flex-col gap-6 rounded-2xl bg-navy-900 p-8 text-white sm:p-10 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-accent-300">Our founder</p>
+            <h2 id="about-founder-h" className="mt-2 text-2xl font-bold sm:text-3xl">Katumba Jonah Travor</h2>
+            <p className="mt-3 leading-relaxed text-slate-300">
+              KJT TECHNOLOGIES was founded in 2025 by Katumba Jonah Travor — a technology enthusiast, ICT and Business educator and
+              self-taught software developer.
+            </p>
+          </div>
+          <Link to="/founder" className="inline-flex min-h-12 flex-shrink-0 items-center justify-center rounded-lg bg-accent-400 px-6 font-semibold text-navy-950 hover:bg-accent-300">
+            Meet the founder
+          </Link>
         </div>
       </div>
     </section>

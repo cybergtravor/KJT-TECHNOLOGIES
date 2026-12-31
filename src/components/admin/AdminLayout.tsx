@@ -42,6 +42,8 @@ import {
   ChevronDown,
   PanelLeftClose,
   PanelLeftOpen,
+  UserRound,
+  SearchCheck,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { SEOHead } from '../common/SEOHead';
@@ -71,6 +73,8 @@ const NAV: Array<{ heading: string; items: NavItem[] }> = [
     heading: 'Website management',
     items: [
       { label: 'Website content', path: '/admin/content', icon: PanelsTopLeft, need: 'manager' },
+      { label: 'Founder profile', path: '/admin/founder', icon: UserRound, need: 'manager' },
+      { label: 'SEO', path: '/admin/seo', icon: SearchCheck, need: 'manager' },
       { label: 'Solutions & products', path: '/admin/products', icon: Boxes, need: 'content' },
       { label: 'Portfolio', path: '/admin/projects', icon: Briefcase, need: 'content' },
       { label: 'Articles & insights', path: '/admin/articles', icon: FileText, need: 'content' },

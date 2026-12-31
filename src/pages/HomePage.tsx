@@ -79,7 +79,7 @@ const reasons = [
   },
   {
     title: 'Local, responsive support',
-    text: 'We are based in Kampala and remain available after handover for maintenance, changes and training.',
+    text: 'We are based in Uganda and remain available after handover for maintenance, changes and training.',
   },
 ];
 
@@ -99,7 +99,7 @@ export const HomePage: React.FC = () => {
   return (
     <>
       <SEOHead
-        title="KJT TECHNOLOGIES | Software, Cybersecurity and IT Solutions in Uganda"
+        title="Software Development & Cybersecurity in Uganda | KJT TECHNOLOGIES"
         description="KJT TECHNOLOGIES builds websites and business software, secures IT systems, and installs networks and CCTV for businesses, schools and organisations in Uganda."
         canonicalPath="/"
       />

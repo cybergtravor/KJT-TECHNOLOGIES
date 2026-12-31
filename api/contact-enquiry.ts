@@ -10,6 +10,8 @@
  *         sourcePath?, botcheck?: "" }
  *       SKULORA demonstration requests add { product: "skulora", details: {...} };
  *       subject, service and message are then built server-side (api/_lib/skulora.ts).
+ *       Founder-portfolio enquiries add { product: "founder" }: phone becomes optional
+ *       and the enquiry is tagged "Founder portfolio" so it is easy to find in the CMS.
  *
  * Responses
  *   201 { success: true, reference }
@@ -72,12 +74,18 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     subject = `SKULORA demonstration request — ${parsed.value.schoolName}`.slice(0, 300);
     message = composeSkuloraMessage(parsed.value).slice(0, 5000);
   }
+  const isFounder = body.product === 'founder';
+  if (isFounder) {
+    service = 'Founder portfolio enquiry';
+    if (subject) subject = `[Founder] ${subject}`.slice(0, 300);
+  }
   const sourcePath = str(body.sourcePath, 300);
 
   const errors: string[] = [];
   if (fullName.length < 2) errors.push('Please enter your full name.');
   if (!email) errors.push('Please enter a valid email address.');
-  if (phone.replace(/\D/g, '').length < 7) errors.push('Please enter a valid phone number.');
+  const phoneDigits = phone.replace(/\D/g, '').length;
+  if (isFounder ? phoneDigits > 0 && phoneDigits < 7 : phoneDigits < 7) errors.push('Please enter a valid phone number.');
   if (!subject) errors.push('Please add a subject.');
   if (message.length < 10) errors.push('Please describe your request (at least 10 characters).');
   if (body.consent !== true) errors.push('Please confirm you agree to the privacy policy.');

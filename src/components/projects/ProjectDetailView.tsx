@@ -189,6 +189,16 @@ export const ProjectDetailView: React.FC<{ project: Project; preview?: boolean }
                     Visit the live project <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   </a>
                 )}
+                {p.repositoryUrl && (
+                  <a
+                    href={p.repositoryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer nofollow"
+                    className="inline-flex items-center gap-1.5 font-semibold text-brand-600 hover:text-brand-700"
+                  >
+                    View source code <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
                 <div className="rounded-lg bg-navy-900 p-6 text-white">
                   <h2 className="text-lg font-semibold">Need something similar?</h2>
                   <p className="mt-2 text-sm leading-relaxed text-slate-300">

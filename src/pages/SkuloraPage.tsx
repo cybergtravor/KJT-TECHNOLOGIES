@@ -85,7 +85,7 @@ export const SkuloraPage: React.FC = () => {
     <>
       <SEOHead
         title="SKULORA School Management System | Developed by KJT TECHNOLOGIES"
-        description="Discover SKULORA, the integrated school management platform developed by KJT TECHNOLOGIES. Manage admissions, academics, school finance, assessment and parent engagement in one connected system."
+        description="SKULORA, the school management platform by KJT TECHNOLOGIES: admissions, academics, school finance, assessment and parent engagement in one system."
         canonicalPath={skulora.path}
         ogImage={skulora.ogImage}
         keywords={[

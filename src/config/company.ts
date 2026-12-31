@@ -156,7 +156,8 @@ export interface CompanyConfig {
 export const companyConfig: CompanyConfig = {
   // CUSTOMIZE HERE: Change the company trade name and registered legal entity name.
   name: "KJT TECHNOLOGIES",
-  legalName: "KJT Technologies Solutions Ltd.",
+  // Trading name. A registered company name will be added here once confirmed by KJT TECHNOLOGIES.
+  legalName: "KJT TECHNOLOGIES",
 
   // CUSTOMIZE HERE: Official corporate motto (Default: “Accelerating Innovation, Securing Data.”)
   motto: "Accelerating Innovation, Securing Data.",
@@ -164,8 +165,8 @@ export const companyConfig: CompanyConfig = {
   shortDescription:
     "KJT TECHNOLOGIES helps businesses, schools and organisations grow through dependable software, secure digital systems, professional IT infrastructure and innovative technology solutions.",
   fullDescription:
-    "Founded on the principles of engineering excellence and proactive cyber defense, KJT TECHNOLOGIES delivers high-performance custom software, bulletproof cybersecurity frameworks, high-throughput network infrastructures, CCTV surveillance, and frictionless cloud migrations. We empower global enterprises to innovate with confidence while safeguarding critical digital assets.",
-  foundedYear: 2018,
+    "KJT TECHNOLOGIES is a technology company founded in 2025 by Katumba Jonah Travor. It develops software and digital products and provides software, web, cybersecurity, networking, CCTV and IT support services to businesses, schools and organisations.",
+  foundedYear: 2025,
 
   // CUSTOMIZE HERE: Set the primary website domain and URL (used for canonical SEO and OpenGraph tags).
   // Follows VITE_SITE_URL (see src/config/seo.ts).
@@ -231,37 +232,40 @@ export const companyConfig: CompanyConfig = {
     careersEmail: "travortechguy@gmail.com",
   },
 
-  // CUSTOMIZE HERE: Physical office location in Kampala, Uganda
+  // Physical address. The live value comes from CMS → Website content → Contact details;
+  // this default matches the address entered there.
   address: {
-    street: "Plot 18 Lumumba Avenue",
-    suite: "Level 4, Innovation Towers",
-    city: "Kampala",
-    state: "Central Region / Kampala District",
-    postalCode: "P.O. Box 24810",
+    street: "Plot 15 Kikubampanga",
+    suite: "",
+    city: "Bukalango, Wakiso",
+    state: "Wakiso District",
+    postalCode: "",
     country: "Uganda",
-    fullFormatted: "Plot 18 Lumumba Avenue, Level 4 Innovation Towers, Kampala, Uganda",
+    fullFormatted: "Plot 15 Kikubampanga, Bukalango, Wakiso, Uganda",
   },
 
   // CUSTOMIZE HERE: Official business hours
   businessHours: {
     weekdays: "Monday - Friday: 8:00 AM - 6:00 PM EAT",
     saturday: "Saturday: 9:00 AM - 2:00 PM EAT",
-    sunday: "Sunday: Closed (Emergency SOC Support Active)",
+    sunday: "Sunday: Closed",
     timezone: "Africa/Kampala (EAT / UTC+3)",
-    emergencySupport: "24/7/365 Incident Response & SOC Monitoring",
+    emergencySupport: "",
   },
 
   // CUSTOMIZE HERE: Social media channel links.
   // Set any unused social media link to an empty string ("") to automatically hide its icon.
+  // Only verified profiles. Add them in CMS → Website content → Social media;
+  // an empty link hides its icon and is left out of structured data.
   socialLinks: {
-    facebook: "https://facebook.com/kjttechnologies",
-    instagram: "https://instagram.com/kjttechnologies",
-    linkedin: "https://linkedin.com/company/kjt-technologies",
-    youtube: "https://youtube.com/@kjttechnologies",
-    twitter: "https://x.com/kjt_technologies",
-    tiktok: "https://tiktok.com/@kjttechnologies",
+    facebook: "",
+    instagram: "",
+    linkedin: "",
+    youtube: "",
+    twitter: "",
+    tiktok: "",
     whatsapp: "https://wa.me/256708947448",
-    github: "https://github.com/kjt-technologies",
+    github: "",
   },
 
   // CUSTOMIZE HERE: Currency settings (Uganda Shilling as primary currency)
@@ -316,45 +320,14 @@ export const companyConfig: CompanyConfig = {
   // You can also define VITE_WEB3FORMS_ACCESS_KEY in your .env.local file.
   contactFormKey: "YOUR_WEB3FORMS_ACCESS_KEY_HERE",
 
-  // CUSTOMIZE HERE: Google Maps embed iframe URL and GPS coordinates
+  // The Contact page map is built from the CMS address (no guessed coordinates).
   maps: {
-    embedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3989.7570417088463!2d32.57655037496464!3d0.3175883996792949!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x177dbb7c02b3c37d%3A0x6b772c9183bebf0f!2sKampala%2C%20Uganda!5e0!3m2!1sen!2sug!4v1700000000000!5m2!1sen!2sug",
-    coordinates: {
-      lat: 0.3176,
-      lng: 32.5825,
-    },
-    locationLabel: "KJT TECHNOLOGIES Operations Office - Kampala, Uganda",
+    embedUrl: "",
+    coordinates: { lat: 0, lng: 0 },
+    locationLabel: "Find us",
   },
 
-  // CUSTOMIZE HERE: Company statistics displayed across the homepage and about page
-  stats: [
-    {
-      label: "Projects Completed",
-      value: "250+",
-      numericValue: 250,
-      suffix: "+",
-      description: "Enterprise software, cloud migrations & security installations delivered on time.",
-    },
-    {
-      label: "Client Retention Rate",
-      value: "99.4%",
-      numericValue: 99.4,
-      suffix: "%",
-      description: "Long-term partnerships built on measurable uptime and cyber defense.",
-    },
-    {
-      label: "Systems & Endpoints Secured",
-      value: "50,000+",
-      numericValue: 50000,
-      suffix: "+",
-      description: "Continuous 24/7 threat monitoring across distributed corporate environments.",
-    },
-    {
-      label: "Average Response Time",
-      value: "< 15 Mins",
-      numericValue: 15,
-      suffix: " min",
-      description: "Dedicated rapid-action technical support and incident management SLA.",
-    },
-  ],
+  // Company statistics: none published until KJT TECHNOLOGIES supplies verified figures.
+  stats: [],
+
 };

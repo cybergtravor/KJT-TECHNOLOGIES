@@ -34,6 +34,7 @@ const ProjectsPage = page(() => import('./pages/ProjectsPage'), 'ProjectsPage');
 const SolutionsPage = page(() => import('./pages/SolutionsPage'), 'SolutionsPage');
 const SolutionDetailPage = page(() => import('./pages/SolutionsPage'), 'SolutionDetailPage');
 const SkuloraPage = page(() => import('./pages/SkuloraPage'), 'SkuloraPage');
+const FounderPage = page(() => import('./pages/FounderPage'), 'FounderPage');
 const ProjectDetailPage = page(() => import('./pages/ProjectDetailPage'), 'ProjectDetailPage');
 const BlogPage = page(() => import('./pages/BlogPage'), 'BlogPage');
 const BlogPostDetailPage = page(() => import('./pages/BlogPostDetailPage'), 'BlogPostDetailPage');
@@ -75,6 +76,9 @@ const AdminPaymentsPage = page(() => import('./pages/admin/AdminPaymentsPage'), 
 const AdminBusinessProfilePage = page(() => import('./pages/admin/AdminBusinessProfilePage'), 'AdminBusinessProfilePage');
 const AdminUsersPage = page(() => import('./pages/admin/AdminUsersPage'), 'AdminUsersPage');
 const AdminProductsPage = page(() => import('./pages/admin/AdminProductsPage'), 'AdminProductsPage');
+const AdminFounderPage = page(() => import('./pages/admin/AdminFounderPage'), 'AdminFounderPage');
+const AdminSeoPage = page(() => import('./pages/admin/AdminSeoPage'), 'AdminSeoPage');
+const AdminFounderPreviewPage = page(() => import('./pages/admin/AdminFounderPreviewPage'), 'AdminFounderPreviewPage');
 const AdminActivityPage = page(() => import('./pages/admin/AdminActivityPage'), 'AdminActivityPage');
 // Secure document links sent to clients (/d/<token>)
 const SharedDocumentPage = page(() => import('./pages/SharedDocumentPage'), 'SharedDocumentPage');
@@ -101,6 +105,8 @@ export default function App() {
 
           {/* About Us: 9 comprehensive corporate identity and team engineering sections */}
           <Route path="about" element={<AboutPage />} />
+          {/* Founder portfolio — content from CMS → Founder profile */}
+          <Route path="founder" element={<FounderPage />} />
 
           {/* Services Catalog & Dynamic Single Service Deep-Dive Pages */}
           <Route path="services" element={<ServicesPage />} />
@@ -133,7 +139,7 @@ export default function App() {
           {/* Frequently Asked Questions */}
           <Route path="faq" element={<FAQPage />} />
 
-          {/* Contact Us: Direct hotline, Kampala office map, and message dispatch */}
+          {/* Contact Us: phone, WhatsApp, email, enquiry form and map of the CMS address */}
           <Route path="contact" element={<ContactPage />} />
 
           {/* Legal Compliance & Terms */}
@@ -177,6 +183,9 @@ export default function App() {
           <Route path="newsletter/campaigns/:id" element={<AdminCampaignEditorPage />} />
           <Route path="enquiries" element={<AdminEnquiriesPage />} />
           <Route path="content" element={<AdminContentPage />} />
+          <Route path="founder" element={<AdminFounderPage />} />
+          <Route path="seo" element={<AdminSeoPage />} />
+          <Route path="founder/preview" element={<AdminFounderPreviewPage />} />
           <Route path="products" element={<AdminProductsPage />} />
           <Route path="documents" element={<AdminDocumentsPage />} />
           <Route path="documents/new" element={<AdminDocumentEditorPage />} />

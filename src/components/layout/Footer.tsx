@@ -18,6 +18,7 @@ import { serviceCategories } from '../../data/serviceCategories';
 
 const companyLinks = [
   { name: 'About us', path: '/about' },
+  { name: 'Our founder', path: '/founder' },
   { name: 'Services', path: '/services' },
   { name: 'SKULORA school platform', path: '/products/skulora' },
   { name: 'Projects', path: '/projects' },
@@ -143,12 +144,12 @@ export const Footer: React.FC = () => {
             <li className="flex gap-3">
               <Phone className="w-4 h-4 mt-1 flex-shrink-0 text-slate-400" aria-hidden="true" />
               <span className="flex flex-col">
-                <a href={telHref} className="hover:text-white">
+                <a href={telHref} className="inline-block py-1 hover:text-white">
                   {companyConfig.contact.primaryPhone}
                 </a>
                 <a
                   href={`tel:${companyConfig.contact.secondaryPhone.replace(/[^+\d]/g, '')}`}
-                  className="hover:text-white"
+                  className="inline-block py-1 hover:text-white"
                 >
                   {companyConfig.contact.secondaryPhone}
                 </a>
@@ -185,7 +186,7 @@ export const Footer: React.FC = () => {
       <div className="border-t border-white/10">
         <div className="container-page py-6 flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between text-sm text-slate-400">
           <p>
-            &copy; {year} {companyConfig.legalName} All rights reserved.
+            &copy; {year} {companyConfig.legalName}. All rights reserved.
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             <li>
