@@ -19,6 +19,7 @@ import { serviceCategories } from '../../data/serviceCategories';
 const companyLinks = [
   { name: 'About us', path: '/about' },
   { name: 'Services', path: '/services' },
+  { name: 'SKULORA school platform', path: '/products/skulora' },
   { name: 'Projects', path: '/projects' },
   { name: 'Insights & news', path: '/blog' },
   { name: 'FAQ', path: '/faq' },

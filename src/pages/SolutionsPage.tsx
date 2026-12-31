@@ -18,7 +18,7 @@ import { PageHeader } from '../components/common/PageHeader';
 import { SEOHead } from '../components/common/SEOHead';
 import { SmartImage } from '../components/common/SmartImage';
 import { CTASection } from '../components/home/CTASection';
-import { fetchPublishedSolution, fetchPublishedSolutions, type Solution } from '../lib/productsPublic';
+import { fetchPublishedSolution, fetchPublishedSolutions, solutionPath, type Solution } from '../lib/productsPublic';
 import { seoConfig } from '../config/seo';
 
 /** Contact link that pre-selects the enquiry subject for a product. */
@@ -58,7 +58,7 @@ const ErrorNotice: React.FC<{ message: string }> = ({ message }) => (
 
 const SolutionCard: React.FC<{ s: Solution }> = ({ s }) => (
   <article className="tilt-card group flex flex-col overflow-hidden rounded-xl border border-line bg-white transition-shadow hover:shadow-lg">
-    <Link to={`/solutions/${s.slug}`} tabIndex={-1} aria-hidden="true" className="relative block">
+    <Link to={solutionPath(s.slug)} tabIndex={-1} aria-hidden="true" className="relative block">
       {s.imageUrl ? (
         <SmartImage src={s.imageUrl} alt="" width={1200} height={750} wrapperClassName="aspect-[16/10]" />
       ) : (
@@ -76,14 +76,14 @@ const SolutionCard: React.FC<{ s: Solution }> = ({ s }) => (
         <p className="text-sm font-semibold text-brand-700">{[s.category, s.isFeatured ? 'Featured' : null].filter(Boolean).join(' · ')}</p>
       )}
       <h2 className="mt-1.5 text-xl font-bold text-navy-900">
-        <Link to={`/solutions/${s.slug}`} className="hover:text-brand-700">
+        <Link to={solutionPath(s.slug)} className="hover:text-brand-700">
           {s.name}
         </Link>
       </h2>
       {s.tagline && <p className="mt-1 text-sm text-ink-subtle">{s.tagline}</p>}
       {s.summary && <p className="mt-3 flex-1 text-[0.9375rem] leading-relaxed text-ink-muted">{s.summary}</p>}
       <Link
-        to={`/solutions/${s.slug}`}
+        to={solutionPath(s.slug)}
         className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
         aria-label={`Learn more about ${s.name}`}
       >

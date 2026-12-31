@@ -9,13 +9,26 @@ import { SiteContentProvider } from '../../lib/siteContent';
 import { initInteractions } from '../../lib/interactions';
 
 export const Layout: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const [showBackToTop, setShowBackToTop] = useState(false);
 
-  // Start every new page at the top
+  // Start every new page at the top, or at #section when the link names one. Pages are
+  // lazy-loaded, so the target is looked for for up to ~3 s after navigation.
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
+    let tries = 0;
+    let timer = 0;
+    const find = () => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) el.scrollIntoView({ block: 'start' });
+      else if (tries++ < 30) timer = window.setTimeout(find, 100);
+    };
+    find();
+    return () => window.clearTimeout(timer);
+  }, [pathname, hash]);
 
   // Scroll reveal, card tilt, magnetic buttons (all off under reduced motion).
   useEffect(() => initInteractions(), []);

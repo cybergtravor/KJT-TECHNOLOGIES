@@ -24,6 +24,8 @@ export function initInteractions(): () => void {
   // The hiding CSS only applies under .js-reveal, so content never stays
   // hidden if this script fails or is blocked.
   root.classList.add('js-reveal');
+  // threshold 0: reveal as soon as any part enters the viewport. A ratio threshold would
+  // never be met by blocks taller than the screen (long card grids on phones).
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
@@ -33,7 +35,7 @@ export function initInteractions(): () => void {
         }
       }
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+    { rootMargin: '0px 0px -6% 0px', threshold: 0 }
   );
   const watch = (scope: ParentNode) => {
     scope.querySelectorAll<HTMLElement>('.reveal:not(.is-visible)').forEach((el) => {

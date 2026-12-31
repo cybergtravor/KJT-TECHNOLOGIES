@@ -94,6 +94,8 @@ export const Navbar: React.FC = () => {
   };
 
   const servicesActive = location.pathname.startsWith('/services');
+  // Product pages (/products/...) belong to the Solutions section of the menu.
+  const inSection = (path: string) => path === '/solutions' && location.pathname.startsWith('/products');
   // Blend into the navy hero on the home page until the visitor scrolls or opens a menu.
   const overHero = location.pathname === '/' && !scrolled && !mobileOpen && !servicesOpen;
   const idle = overHero ? 'text-slate-200 hover:text-white' : 'text-ink-muted hover:text-navy-900';
@@ -221,7 +223,7 @@ export const Navbar: React.FC = () => {
                   to={item.path}
                   end={item.path === '/'}
                   className={({ isActive }) =>
-                    `${linkBase} ${isActive ? `${current} ${activeBar}` : idle}`
+                    `${linkBase} ${isActive || inSection(item.path) ? `${current} ${activeBar}` : idle}`
                   }
                 >
                   {item.name}

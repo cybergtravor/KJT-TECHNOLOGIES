@@ -33,6 +33,7 @@ const ServiceDetailPage = page(() => import('./pages/ServiceDetailPage'), 'Servi
 const ProjectsPage = page(() => import('./pages/ProjectsPage'), 'ProjectsPage');
 const SolutionsPage = page(() => import('./pages/SolutionsPage'), 'SolutionsPage');
 const SolutionDetailPage = page(() => import('./pages/SolutionsPage'), 'SolutionDetailPage');
+const SkuloraPage = page(() => import('./pages/SkuloraPage'), 'SkuloraPage');
 const ProjectDetailPage = page(() => import('./pages/ProjectDetailPage'), 'ProjectDetailPage');
 const BlogPage = page(() => import('./pages/BlogPage'), 'BlogPage');
 const BlogPostDetailPage = page(() => import('./pages/BlogPostDetailPage'), 'BlogPostDetailPage');
@@ -107,6 +108,10 @@ export default function App() {
 
           {/* Portfolio & Case Studies: Enterprise projects, metrics, and architecture */}
           <Route path="solutions" element={<SolutionsPage />} />
+          {/* SKULORA has a dedicated product page; the generic solution URL redirects to it. */}
+          <Route path="products/skulora" element={<SkuloraPage />} />
+          <Route path="products" element={<Navigate to="/solutions" replace />} />
+          <Route path="solutions/skulora" element={<Navigate to="/products/skulora" replace />} />
           <Route path="solutions/:slug" element={<SolutionDetailPage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/:slug" element={<ProjectDetailPage />} />

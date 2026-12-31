@@ -405,7 +405,11 @@ export const AdminDocumentEditorPage: React.FC = () => {
         } else {
           const code = params.get('type') || '';
           const tt = t.find((x) => x.code === code);
-          if (!tt) throw new Error('Choose a document type from the Document centre.');
+          if (!tt) {
+            // No (or unknown) ?type=: open the type picker in the Document centre instead of a dead end.
+            navigate('/admin/documents?new=1', { replace: true });
+            return;
+          }
           let f = emptyInput(tt, bp);
           const from = params.get('from');
           if (from) {

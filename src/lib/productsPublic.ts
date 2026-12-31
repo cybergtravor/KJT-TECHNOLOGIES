@@ -113,3 +113,7 @@ export async function fetchPublishedSolution(slug: string): Promise<LoadResult<S
   }
   return { data: data ? toSolution(data as Row) : null, error: null };
 }
+
+/** Public URL of a solution. SKULORA has its own product page at /products/skulora. */
+export const solutionPath = (slug: string): string =>
+  slug === 'skulora' ? '/products/skulora' : `/solutions/${slug}`;

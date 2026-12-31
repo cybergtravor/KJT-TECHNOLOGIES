@@ -8,6 +8,8 @@
  * Body: { fullName, email, phone, organisation?, preferredContact?, service?,
  *         subject, message, consent: true,
  *         sourcePath?, botcheck?: "" }
+ *       SKULORA demonstration requests add { product: "skulora", details: {...} };
+ *       subject, service and message are then built server-side (api/_lib/skulora.ts).
  *
  * Responses
  *   201 { success: true, reference }
@@ -26,6 +28,7 @@ import {
   supabaseConfig,
   supabaseRest,
 } from './_lib/newsletter.js';
+import { composeSkuloraMessage, parseSkuloraDetails } from './_lib/skulora.js';
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\u0000/g, '').trim().slice(0, max) : '');
 
@@ -51,12 +54,24 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   const fullName = str(body.fullName, 200);
   const email = normaliseEmail(body.email);
   const phone = str(body.phone, 60);
-  const organisation = str(body.organisation, 200);
+  const organisationRaw = str(body.organisation, 200);
   const preferredRaw = str(body.preferredContact, 20).toLowerCase();
   const preferredContact = ['email', 'phone', 'whatsapp'].includes(preferredRaw) ? preferredRaw : 'email';
-  const service = str(body.service, 200);
-  const subject = str(body.subject, 300);
-  const message = str(body.message, 5000);
+  let service = str(body.service, 200);
+  let subject = str(body.subject, 300);
+  let message = str(body.message, 5000);
+  let organisation = organisationRaw;
+
+  // SKULORA demonstration requests carry structured school details, validated here
+  // against fixed option lists and stored as a readable message.
+  if (body.product === 'skulora') {
+    const parsed = parseSkuloraDetails(body.details);
+    if ('error' in parsed) return sendJson(res, 400, { success: false, error: parsed.error });
+    organisation = parsed.value.schoolName;
+    service = 'SKULORA school management platform';
+    subject = `SKULORA demonstration request — ${parsed.value.schoolName}`.slice(0, 300);
+    message = composeSkuloraMessage(parsed.value).slice(0, 5000);
+  }
   const sourcePath = str(body.sourcePath, 300);
 
   const errors: string[] = [];

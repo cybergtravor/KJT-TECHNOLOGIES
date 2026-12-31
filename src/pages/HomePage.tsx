@@ -4,7 +4,7 @@
  * =====================================================================
  * 1. Hero                 — what we do, primary calls to action
  * 2. What we do           — five service areas (links to every service)
- * 3. Solutions            — KJT products from the CMS (hidden when none)
+ * 3. SKULORA showcase     — flagship product, links to /products/skulora
  * 4. Who we help          — audiences and the problems we solve
  * 4. Why KJT              — how we work (no unverifiable claims)
  * 5. Process              — four delivery steps
@@ -13,7 +13,7 @@
  * =====================================================================
  */
 
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -27,13 +27,16 @@ import {
   LayoutDashboard,
 } from 'lucide-react';
 import { HeroSection } from '../components/home/HeroSection';
-import { SolutionsTeaser } from '../components/home/SolutionsTeaser';
 import { CTASection } from '../components/home/CTASection';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { SmartImage } from '../components/common/SmartImage';
 import { SEOHead } from '../components/common/SEOHead';
 import { serviceCategories } from '../data/serviceCategories';
 import { blogData } from '../data/blogData';
+
+const SkuloraShowcase = lazy(() =>
+  import('../components/home/SkuloraShowcase').then((m) => ({ default: m.SkuloraShowcase }))
+);
 
 const categoryIcons = [Code2, ShieldCheck, Network, LayoutDashboard, LifeBuoy];
 
@@ -167,7 +170,10 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 3. Who we help */}
-      <SolutionsTeaser />
+      {/* Below the fold: loaded on demand to keep the first download small. */}
+      <Suspense fallback={<div className="min-h-[640px] bg-skulora-navy" aria-hidden="true" />}>
+        <SkuloraShowcase />
+      </Suspense>
 
       <section className="section-y bg-surface-muted border-y border-line" aria-labelledby="who-we-help">
         <div className="container-page">

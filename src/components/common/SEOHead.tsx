@@ -83,8 +83,10 @@ export const SEOHead: React.FC<SEOHeadProps> = ({
 }) => {
   // Resolve type & image aliases
   const resolvedOgType = (type || ogType || 'website') as 'website' | 'article' | 'profile';
-  const resolvedImage = image || ogImage || seoConfig.defaultOgImage;
-  const resolvedTwitterImage = twitterImage || resolvedImage || seoConfig.defaultTwitterImage;
+  // Social networks need absolute image URLs; site-relative paths are made absolute here.
+  const absolute = (u?: string) => (u && u.startsWith('/') ? `${seoConfig.siteUrl.replace(/\/$/, '')}${u}` : u);
+  const resolvedImage = absolute(image || ogImage) || seoConfig.defaultOgImage;
+  const resolvedTwitterImage = absolute(twitterImage) || resolvedImage || seoConfig.defaultTwitterImage;
 
   // Strict hashtag removal on title and description (Ensures hashtags NEVER appear in Page titles, OG titles, or structured data)
   const fullTitle = cleanTitle(title || seoConfig.defaultTitle);
