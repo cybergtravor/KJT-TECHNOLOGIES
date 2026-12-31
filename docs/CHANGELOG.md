@@ -1,6 +1,8 @@
 # Changelog
 
-## Founder portfolio and advanced SEO (branch `claude/serene-hamilton-1akxp6`, not yet merged)
+## 31 December 2026 — Founder portfolio and advanced SEO (merged to main)
+
+- `migration_founder_v1.sql` applied to production. It is additive: it adds the `founder_profile` table, its four functions and `projects.repository_url`. No existing row was changed.
 
 ### Founder portfolio — `/founder`
 - New page "Katumba Jonah Travor", in the main menu as **Founder**, with links from the About page and the footer.

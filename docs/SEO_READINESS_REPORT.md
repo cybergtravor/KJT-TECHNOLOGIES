@@ -60,7 +60,7 @@ The terms are used where the page is genuinely about them. They are not stuffed 
 
 ## Before go-live (owner actions)
 
-1. Apply `migration_founder_v1.sql`, then deploy (see `DEPLOYMENT_STATUS.md`).
+1. Done: `migration_founder_v1.sql` was applied and the code merged on 31 December 2026. After the Vercel deployment, check `/sitemap.xml`, `/robots.txt` and that an unknown URL returns 404.
 2. Upload a real portrait in Founder profile. Until then, the page uses the company sharing image.
 3. Add the Search Console verification code in Admin → SEO, then submit `https://<domain>/sitemap.xml`.
 4. Add real social profiles in Website content → Social media. They become `sameAs` links in the structured data.

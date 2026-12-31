@@ -15,7 +15,7 @@ recreate). None of them deletes data.
 | `migration_security_fixes.sql` | Policy hardening | Yes |
 | `migration_cms_v2.sql` | CMS v2: roles, portfolio, enquiries, site settings, campaigns | Yes |
 | `migration_business_v1.sql` | Business centre: clients, engagements, tasks, documents, payments, shares, numbering, activity log, products, 6-role model; contact-enquiry `organisation` and `preferred_contact` columns; privilege-escalation fix | **Yes — 31 December 2026**, in four parts (`business_v1_part1`–`part4`). Existing rows were unchanged; function bodies, policies and grants were checked against the tested local copy |
-| `migration_founder_v1.sql` | `founder_profile` (one row: `draft`, `published`, `is_published`, timestamps); `save_founder_draft`, `publish_founder_profile`, `unpublish_founder_profile`, `founder_profile_admin` (administrators only); `projects.repository_url` (https only) | **Not yet** — must be applied before this code is deployed |
+| `migration_founder_v1.sql` | `founder_profile` (one row: `draft`, `published`, `is_published`, timestamps); `save_founder_draft`, `publish_founder_profile`, `unpublish_founder_profile`, `founder_profile_admin` (administrators only); `projects.repository_url` (https only) | **Yes — 31 December 2026**, in two parts (`founder_v1_part1_schema`, `founder_v1_part2_seed`). Seed checksum matched the local file; existing projects were unchanged |
 
 ## Tables by area
 

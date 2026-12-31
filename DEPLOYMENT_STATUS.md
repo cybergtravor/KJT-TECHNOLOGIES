@@ -58,7 +58,7 @@ then add a row in `public.admin_profiles` with role `admin` or `editor`.
 
 Deploy in this order:
 
-1. Apply `supabase/migration_founder_v1.sql` to production.
+1. ✅ Done 31 December 2026: applied `supabase/migration_founder_v1.sql` to production.
    - It is additive and safe to re-run.
    - It creates `founder_profile` and adds `projects.repository_url`.
    - The project editor sends `repository_url`, so the code must not go live first.
