@@ -18,7 +18,7 @@ Values are never written here. "Prod" = Production, "Prev" = Preview.
 | `VITE_SUPABASE_ANON_KEY` | Public (anon) API key; access controlled by Row Level Security | Required | Browser (public) | Prod, Prev | Set | Supabase → Project Settings → API Keys → `anon` / publishable |
 | `VITE_SITE_URL` | Canonical and Open Graph URLs, password-reset link target | Required | Browser (public) | Prod, Prev | Set to `https://kjt-technologies.vercel.app` | Your live site address |
 | `VITE_WEB3FORMS_ACCESS_KEY` | Quotation and consultation confirmation forms | Required for those forms | Browser (public by design) | Prod, Prev | Set | web3forms.com dashboard |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server functions: newsletter subscribe/unsubscribe, contact enquiries, newsletter campaigns | **Required** | Server only (never `VITE_`) | Prod (and Prev if you want those forms on previews) | **MISSING — you must add it** | Supabase → Project Settings → API Keys → `service_role` secret (Reveal) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server functions: newsletter subscribe/unsubscribe, contact enquiries, newsletter campaigns | **Required** | Server only (never `VITE_`) | Prod (and Prev if you want those forms on previews) | Set (Production, sensitive) | Supabase → Project Settings → API Keys → `service_role` secret (Reveal) |
 | `SITE_URL` | Links inside newsletter emails (unsubscribe, logo) | Required | Server only | Prod, Prev | Set to `https://kjt-technologies.vercel.app` | Your live site address |
 | `RESEND_API_KEY` | Sending newsletter welcome emails and campaigns | Optional | Server only | Prod | Set | resend.com → API Keys |
 | `RESEND_SENDER_EMAIL` | "From" address for newsletter email | Optional until you own a domain | Server only | — | Not set (uses `onboarding@resend.dev`) | An address on a domain verified in Resend |
@@ -48,6 +48,8 @@ All were additive. No table was dropped and no existing row was changed or delet
    storage bucket, and the security hardening step.
 4. `supabase/migration_security_fixes.sql`: removes visitor access to CMS
    helper functions.
+
+5. `supabase/migration_business_v1.sql` (31 December 2026): business centre, documents, payments, six-role model, products, and the contact-enquiry `organisation` / `preferred_contact` columns. Applied in four parts. Row counts in existing tables were unchanged.
 
 To add another CMS user: create the user in Supabase → Authentication → Users,
 then add a row in `public.admin_profiles` with role `admin` or `editor`.

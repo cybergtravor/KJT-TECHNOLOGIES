@@ -14,7 +14,7 @@ recreate). None of them deletes data.
 | `migration_media_files.sql` | Media library | Yes |
 | `migration_security_fixes.sql` | Policy hardening | Yes |
 | `migration_cms_v2.sql` | CMS v2: roles, portfolio, enquiries, site settings, campaigns | Yes |
-| `migration_business_v1.sql` | Business centre: clients, engagements, tasks, documents, payments, shares, numbering, activity log, products, 6-role model; contact-enquiry `organisation` and `preferred_contact` columns; privilege-escalation fix | **Not yet.** Apply in the Supabase SQL editor after a backup, with the owner's approval |
+| `migration_business_v1.sql` | Business centre: clients, engagements, tasks, documents, payments, shares, numbering, activity log, products, 6-role model; contact-enquiry `organisation` and `preferred_contact` columns; privilege-escalation fix | **Yes — 31 December 2026**, in four parts (`business_v1_part1`–`part4`). Existing rows were unchanged; function bodies, policies and grants were checked against the tested local copy |
 
 ## Tables by area
 
@@ -60,4 +60,6 @@ enforced by a CHECK constraint), `source_path`, `consent`, plus status and times
 
 - **Leaked-password protection** is off in Supabase Auth. Turn it on under Authentication → Settings.
 - **`public_booked_slots`** is a `SECURITY DEFINER` view. Review it, or switch it to `security_invoker`.
-- **Role privilege escalation** is fixed only in `migration_business_v1.sql`, so apply that migration.
+- **Role privilege escalation** is fixed: `migration_business_v1.sql` (applied 31 December 2026) limits signed-in users to updating their own name and initials.
+- **`kjt_sequences` has RLS but no policies.** This is intentional: only the numbering function writes it.
+- **SECURITY DEFINER functions callable by signed-in users** (role helpers, payments, shares, user management). This is intentional: each one checks the caller's role itself. `get_shared_document` is callable by visitors on purpose; it only returns a document for a valid, unexpired, unrevoked share token.

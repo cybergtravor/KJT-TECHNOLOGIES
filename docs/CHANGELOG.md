@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased — branch `claude/serene-hamilton-1akxp6`
+## 31 December 2026 — merged to main
+
+### Database
+- `migration_business_v1.sql` applied to production. It is additive: no existing rows were changed, and 28 document types, 12 workflow stages and the business profile row were seeded.
 
 ### SKULORA flagship product
 - New product page at `/products/skulora` with the complete section set from the product brief.
