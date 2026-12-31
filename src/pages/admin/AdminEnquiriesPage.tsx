@@ -126,6 +126,18 @@ const EnquiryDetail: React.FC<{ e: Enquiry; onChanged: (e: Enquiry) => void; onD
           <dt className="text-[12px] text-ink-subtle">Phone</dt>
           <dd>{e.phone ? <a className="font-medium text-brand-700 hover:underline" href={`tel:${e.phone.replace(/[^\d+]/g, '')}`}>{e.phone}</a> : '—'}</dd>
         </div>
+        {e.organisation && (
+          <div>
+            <dt className="text-[12px] text-ink-subtle">Organisation</dt>
+            <dd className="text-navy-900">{e.organisation}</dd>
+          </div>
+        )}
+        {e.preferredContact && (
+          <div>
+            <dt className="text-[12px] text-ink-subtle">Prefers</dt>
+            <dd className="text-navy-900">{({ email: 'Email', phone: 'Phone call', whatsapp: 'WhatsApp' } as Record<string, string>)[e.preferredContact] || e.preferredContact}</dd>
+          </div>
+        )}
         <div>
           <dt className="text-[12px] text-ink-subtle">Service</dt>
           <dd className="text-navy-900">{e.service || '—'}</dd>

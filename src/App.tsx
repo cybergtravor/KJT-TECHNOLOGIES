@@ -31,6 +31,8 @@ const AboutPage = page(() => import('./pages/AboutPage'), 'AboutPage');
 const ServicesPage = page(() => import('./pages/ServicesPage'), 'ServicesPage');
 const ServiceDetailPage = page(() => import('./pages/ServiceDetailPage'), 'ServiceDetailPage');
 const ProjectsPage = page(() => import('./pages/ProjectsPage'), 'ProjectsPage');
+const SolutionsPage = page(() => import('./pages/SolutionsPage'), 'SolutionsPage');
+const SolutionDetailPage = page(() => import('./pages/SolutionsPage'), 'SolutionDetailPage');
 const ProjectDetailPage = page(() => import('./pages/ProjectDetailPage'), 'ProjectDetailPage');
 const BlogPage = page(() => import('./pages/BlogPage'), 'BlogPage');
 const BlogPostDetailPage = page(() => import('./pages/BlogPostDetailPage'), 'BlogPostDetailPage');
@@ -104,6 +106,8 @@ export default function App() {
           <Route path="services/:slug" element={<ServiceDetailPage />} />
 
           {/* Portfolio & Case Studies: Enterprise projects, metrics, and architecture */}
+          <Route path="solutions" element={<SolutionsPage />} />
+          <Route path="solutions/:slug" element={<SolutionDetailPage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/:slug" element={<ProjectDetailPage />} />
 

@@ -45,9 +45,9 @@ const SECTIONS: SectionDef[] = [
       { name: 'headline', label: 'Headline', type: 'textarea', max: 110, required: true, help: 'Keep it to one clear sentence.' },
       { name: 'description', label: 'Supporting text', type: 'textarea', max: 260, required: true },
       { name: 'assurances', label: 'Key points (one per line)', type: 'list', help: 'Shown as a checklist under the buttons. Three short points work best.' },
-      { name: 'primaryCtaLabel', label: 'Main button text', type: 'text', max: 30, required: true, help: 'Links to the quotation request page.' },
-      { name: 'secondaryCtaLabel', label: 'Second button text', type: 'text', max: 30, required: true, help: 'Links to the services page.' },
-      { name: 'imageUrl', label: 'Hero photo', type: 'image', help: 'Landscape photo, at least 1400 × 1050 px. A photo of your team or a real installation works best.' },
+      { name: 'primaryCtaLabel', label: 'Main button text', type: 'text', max: 30, required: true, help: 'Links to the Solutions page.' },
+      { name: 'secondaryCtaLabel', label: 'Second button text', type: 'text', max: 30, required: true, help: 'Links to the contact page.' },
+      { name: 'imageUrl', label: 'Hero photo', type: 'image', help: 'Optional. Without a photo, the animated network fills the right-hand side. If used: landscape, at least 1400 × 1050 px, ideally your own team or a real installation.' },
     ],
   },
   {

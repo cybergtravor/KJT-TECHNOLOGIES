@@ -5,7 +5,8 @@
  * the table directly; this endpoint inserts with the service-role key after
  * validating the input. Only the generated reference is returned.
  *
- * Body: { fullName, email, phone, service?, subject, message, consent: true,
+ * Body: { fullName, email, phone, organisation?, preferredContact?, service?,
+ *         subject, message, consent: true,
  *         sourcePath?, botcheck?: "" }
  *
  * Responses
@@ -50,6 +51,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
   const fullName = str(body.fullName, 200);
   const email = normaliseEmail(body.email);
   const phone = str(body.phone, 60);
+  const organisation = str(body.organisation, 200);
+  const preferredRaw = str(body.preferredContact, 20).toLowerCase();
+  const preferredContact = ['email', 'phone', 'whatsapp'].includes(preferredRaw) ? preferredRaw : 'email';
   const service = str(body.service, 200);
   const subject = str(body.subject, 300);
   const message = str(body.message, 5000);
@@ -74,29 +78,38 @@ export default async function handler(req: ApiRequest, res: ApiResponse): Promis
     return sendJson(res, 503, { success: false, error: 'Enquiry storage is not configured.' });
   }
 
-  for (let attempt = 0; attempt < 3; attempt++) {
+  // organisation / preferred_contact are added by migration_business_v1.sql. Until that
+  // migration is applied the columns do not exist (PostgREST PGRST204); the details are
+  // then kept by appending them to the message, so nothing the visitor typed is lost.
+  let extraColumns = true;
+  for (let attempt = 0; attempt < 4; attempt++) {
     const reference = makeReference();
+    const row: Record<string, unknown> = {
+      reference,
+      full_name: fullName,
+      email,
+      phone: phone || null,
+      service: service || null,
+      subject,
+      message: extraColumns
+        ? message
+        : `${message}\n\n—\nOrganisation: ${organisation || 'not given'}\nPreferred contact: ${preferredContact}`,
+      source_path: sourcePath || null,
+      consent: true,
+    };
+    if (extraColumns) {
+      row.organisation = organisation || null;
+      row.preferred_contact = preferredContact;
+    }
     try {
-      await supabaseRest(
-        cfg,
-        'POST',
-        'contact_enquiries',
-        {
-          reference,
-          full_name: fullName,
-          email,
-          phone: phone || null,
-          service: service || null,
-          subject,
-          message,
-          source_path: sourcePath || null,
-          consent: true,
-        },
-        'return=minimal'
-      );
+      await supabaseRest(cfg, 'POST', 'contact_enquiries', row, 'return=minimal');
       return sendJson(res, 201, { success: true, reference });
     } catch (err: any) {
       if (err?.code === '23505') continue; // reference collision — retry
+      if (extraColumns && (err?.code === 'PGRST204' || /column/i.test(String(err?.message || '')))) {
+        extraColumns = false;
+        continue;
+      }
       console.error('[enquiry] insert failed:', err?.status, err?.code, err?.message);
       return sendJson(res, 500, { success: false, error: 'Your enquiry could not be stored.' });
     }

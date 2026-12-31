@@ -72,18 +72,20 @@ export type SectionKey = keyof SiteContent;
 
 export const DEFAULT_CONTENT: SiteContent = {
   home_hero: {
-    eyebrow: 'IT company · Kampala, Uganda',
-    headline: "Reliable technology for organisations that can't afford downtime.",
-    description: companyConfig.shortDescription,
+    eyebrow: 'Software · Cybersecurity · IT services',
+    headline: 'Engineering the Future. Securing the Digital World.',
+    description:
+      'KJT TECHNOLOGIES delivers innovative software solutions, secure digital infrastructure and intelligent technology services that help businesses grow, operate efficiently and thrive in a connected world.',
     assurances: [
       'Software, security and infrastructure from one team',
       'Clear written quotations before work begins',
       'Support and maintenance after handover',
     ],
-    imageUrl: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1400&q=75',
-    imageAlt: 'KJT TECHNOLOGIES consultants planning a technology project with a client',
-    primaryCtaLabel: 'Request a quote',
-    secondaryCtaLabel: 'Explore our services',
+    // Optional photo. Left empty by default: no stock photo is presented as KJT's own team.
+    imageUrl: '',
+    imageAlt: '',
+    primaryCtaLabel: 'Explore Our Solutions',
+    secondaryCtaLabel: 'Discuss Your Project',
   },
   home_cta: {
     title: 'Tell us what you need. We will recommend the right solution.',

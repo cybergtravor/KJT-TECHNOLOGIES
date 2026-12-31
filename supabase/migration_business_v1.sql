@@ -1347,6 +1347,22 @@ VALUES ('skulora', 'Skulora', 'A KJT TECHNOLOGIES product',
         'Product', 'published', TRUE, 10, 'Request a demonstration')
 ON CONFLICT (slug) DO NOTHING;
 
+-- Website contact form: organisation and preferred contact method (additive;
+-- existing enquiries keep NULL / 'email'). The API falls back gracefully
+-- until this migration has been applied.
+ALTER TABLE public.contact_enquiries ADD COLUMN IF NOT EXISTS organisation TEXT;
+ALTER TABLE public.contact_enquiries ADD COLUMN IF NOT EXISTS preferred_contact TEXT;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'contact_enquiries_preferred_contact_check') THEN
+    ALTER TABLE public.contact_enquiries ADD CONSTRAINT contact_enquiries_preferred_contact_check
+      CHECK (preferred_contact IS NULL OR preferred_contact IN ('email', 'phone', 'whatsapp'));
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'contact_enquiries_organisation_len') THEN
+    ALTER TABLE public.contact_enquiries ADD CONSTRAINT contact_enquiries_organisation_len
+      CHECK (organisation IS NULL OR char_length(organisation) <= 200);
+  END IF;
+END $$;
+
 -- =====================================================================
 -- 10. ACTIVITY LOG HOOKS (reuse the CMS v2 trigger function)
 -- =====================================================================

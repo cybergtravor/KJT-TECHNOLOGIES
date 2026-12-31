@@ -42,7 +42,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const src = variant === 'dark' ? companyConfig.logo.onDarkPath : companyConfig.logo.path;
   const heightClass = {
     sm: 'h-[22px]',
-    md: 'h-[26px] lg:h-[30px]',
+    md: 'h-[26px] lg:h-[22px] xl:h-[30px]',
     lg: 'h-8 sm:h-9',
   }[size];
 

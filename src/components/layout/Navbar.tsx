@@ -3,7 +3,9 @@
  * SITE HEADER & NAVIGATION — KJT TECHNOLOGIES
  * =====================================================================
  * - Contact utility bar (tablet and up)
- * - Sticky white header with the official logo
+ * - Sticky header with the official logo. On the home page it starts in
+ *   deep navy, continuous with the hero (colour-on-dark logo), and turns
+ *   solid white with the full-colour logo once the page is scrolled.
  * - Services mega menu grouped into five categories (click, hover or
  *   keyboard; Escape and outside-click close it)
  * - Mobile drawer with an accordion for service categories
@@ -22,9 +24,10 @@ import { serviceCategories } from '../../data/serviceCategories';
 
 const navItems = [
   { name: 'Home', path: '/' },
-  { name: 'About', path: '/about' },
+  { name: 'About Us', path: '/about' },
   { name: 'Services', path: '/services', isServices: true },
-  { name: 'Projects', path: '/projects' },
+  { name: 'Solutions', path: '/solutions' },
+  { name: 'Our Work', path: '/projects' },
   { name: 'Insights', path: '/blog' },
   { name: 'Contact', path: '/contact' },
 ];
@@ -91,9 +94,13 @@ export const Navbar: React.FC = () => {
   };
 
   const servicesActive = location.pathname.startsWith('/services');
+  // Blend into the navy hero on the home page until the visitor scrolls or opens a menu.
+  const overHero = location.pathname === '/' && !scrolled && !mobileOpen && !servicesOpen;
+  const idle = overHero ? 'text-slate-200 hover:text-white' : 'text-ink-muted hover:text-navy-900';
+  const current = overHero ? 'text-white' : 'text-navy-900';
   const linkBase =
-    'relative inline-flex items-center h-full px-3 text-[0.9375rem] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm';
-  const activeBar = 'after:absolute after:left-3 after:right-3 after:-bottom-px after:h-0.5 after:bg-brand-600';
+    'relative inline-flex items-center h-full whitespace-nowrap px-2 xl:px-3 text-sm xl:text-[0.9375rem] font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-sm';
+  const activeBar = `after:absolute after:left-3 after:right-3 after:-bottom-px after:h-0.5 ${overHero ? 'after:bg-accent-400' : 'after:bg-brand-600'}`;
 
   return (
     <header className="sticky top-0 z-50 w-full">
@@ -128,12 +135,14 @@ export const Navbar: React.FC = () => {
 
       {/* Main bar */}
       <div
-        className={`relative bg-white border-b transition-shadow ${
-          scrolled ? 'border-line shadow-[0_1px_8px_rgba(11,31,58,0.08)]' : 'border-line'
+        className={`relative border-b transition-[background-color,border-color,box-shadow] duration-300 ${
+          overHero
+            ? 'bg-navy-900 border-white/10'
+            : `bg-white ${scrolled ? 'border-line shadow-[0_1px_8px_rgba(7,27,61,0.08)]' : 'border-line'}`
         }`}
       >
         <div className="container-page flex h-[4.5rem] lg:h-20 items-center justify-between gap-4">
-          <BrandLogo size="md" className="flex-shrink-0" />
+          <BrandLogo size="md" variant={overHero ? 'dark' : 'light'} className="flex-shrink-0" />
 
           <nav aria-label="Main navigation" className="hidden lg:flex h-full items-stretch">
             {navItems.map((item) =>
@@ -151,7 +160,7 @@ export const Navbar: React.FC = () => {
                     aria-expanded={servicesOpen}
                     aria-controls="services-menu"
                     className={`${linkBase} gap-1 ${
-                      servicesActive ? `text-navy-900 ${activeBar}` : 'text-ink-muted hover:text-navy-900'
+                      servicesActive ? `${current} ${activeBar}` : idle
                     }`}
                   >
                     Services
@@ -212,7 +221,7 @@ export const Navbar: React.FC = () => {
                   to={item.path}
                   end={item.path === '/'}
                   className={({ isActive }) =>
-                    `${linkBase} ${isActive ? `text-navy-900 ${activeBar}` : 'text-ink-muted hover:text-navy-900'}`
+                    `${linkBase} ${isActive ? `${current} ${activeBar}` : idle}`
                   }
                 >
                   {item.name}
@@ -224,13 +233,15 @@ export const Navbar: React.FC = () => {
           <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
             <Link
               to="/book-consultation"
-              className="hidden xl:inline-flex px-4 py-2.5 rounded-md text-[0.9375rem] font-semibold text-navy-900 border border-slate-300 hover:border-brand-600 hover:text-brand-700 transition-colors"
+              className={`hidden 2xl:inline-flex px-4 py-2.5 rounded-md text-[0.9375rem] font-semibold border transition-colors ${
+                overHero ? 'text-white border-white/30 hover:border-white' : 'text-navy-900 border-slate-300 hover:border-brand-600 hover:text-brand-700'
+              }`}
             >
               Book a consultation
             </Link>
             <Link
               to="/request-quote"
-              className="inline-flex px-4 py-2.5 rounded-md text-[0.9375rem] font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors"
+              className="magnetic inline-flex whitespace-nowrap px-3 xl:px-4 py-2.5 rounded-md text-sm xl:text-[0.9375rem] font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors"
             >
               Request a quote
             </Link>
@@ -250,7 +261,7 @@ export const Navbar: React.FC = () => {
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-              className="inline-flex items-center justify-center w-11 h-11 rounded-md text-navy-900 hover:bg-slate-100"
+              className={`inline-flex items-center justify-center w-11 h-11 rounded-md ${overHero ? 'text-white hover:bg-white/10' : 'text-navy-900 hover:bg-slate-100'}`}
             >
               {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>

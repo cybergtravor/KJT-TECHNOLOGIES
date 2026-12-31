@@ -6,6 +6,7 @@ import { Footer } from './Footer';
 import { CookieConsent } from '../common/CookieConsent';
 import { WhatsAppButton } from '../common/WhatsAppButton';
 import { SiteContentProvider } from '../../lib/siteContent';
+import { initInteractions } from '../../lib/interactions';
 
 export const Layout: React.FC = () => {
   const { pathname } = useLocation();
@@ -15,6 +16,9 @@ export const Layout: React.FC = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [pathname]);
+
+  // Scroll reveal, card tilt, magnetic buttons (all off under reduced motion).
+  useEffect(() => initInteractions(), []);
 
   useEffect(() => {
     const onScroll = () => setShowBackToTop(window.scrollY > 600);

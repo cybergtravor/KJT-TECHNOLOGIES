@@ -4,7 +4,8 @@
  * =====================================================================
  * 1. Hero                 — what we do, primary calls to action
  * 2. What we do           — five service areas (links to every service)
- * 3. Who we help          — audiences and the problems we solve
+ * 3. Solutions            — KJT products from the CMS (hidden when none)
+ * 4. Who we help          — audiences and the problems we solve
  * 4. Why KJT              — how we work (no unverifiable claims)
  * 5. Process              — four delivery steps
  * 6. Latest insights      — newest published articles
@@ -26,6 +27,7 @@ import {
   LayoutDashboard,
 } from 'lucide-react';
 import { HeroSection } from '../components/home/HeroSection';
+import { SolutionsTeaser } from '../components/home/SolutionsTeaser';
 import { CTASection } from '../components/home/CTASection';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { SmartImage } from '../components/common/SmartImage';
@@ -118,7 +120,7 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="mt-12 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+          <div className="reveal mt-12 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {serviceCategories.map((cat, i) => {
               const Icon = categoryIcons[i % categoryIcons.length];
               return (
@@ -165,6 +167,8 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 3. Who we help */}
+      <SolutionsTeaser />
+
       <section className="section-y bg-surface-muted border-y border-line" aria-labelledby="who-we-help">
         <div className="container-page">
           <SectionHeading
@@ -174,7 +178,7 @@ export const HomePage: React.FC = () => {
           />
           <div className="mt-12 grid gap-6 lg:grid-cols-3">
             {audiences.map(({ icon: Icon, title, problem, solution, link }) => (
-              <article key={title} className="flex flex-col rounded-lg border border-line bg-white p-6 sm:p-8">
+              <article key={title} className="reveal tilt-card flex flex-col rounded-lg border border-line bg-white p-6 hover:shadow-lg sm:p-8">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded-md bg-brand-50 text-brand-600">
                     <Icon className="h-5 w-5" aria-hidden="true" />
@@ -218,7 +222,7 @@ export const HomePage: React.FC = () => {
               badge="Why KJT TECHNOLOGIES"
               title="A dependable technology partner, not just a supplier"
             />
-            <dl className="mt-10 grid gap-8 sm:grid-cols-2">
+            <dl className="reveal mt-10 grid gap-8 sm:grid-cols-2">
               {reasons.map((r) => (
                 <div key={r.title} className="border-t-2 border-brand-600 pt-4">
                   <dt className="font-semibold text-navy-900">{r.title}</dt>
@@ -240,7 +244,7 @@ export const HomePage: React.FC = () => {
       <section className="section-y bg-surface-muted border-y border-line" aria-labelledby="process">
         <div className="container-page">
           <SectionHeading badge="How we work" title="A simple, predictable process" align="left" />
-          <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="reveal mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
               <li key={s.title} className="relative">
                 <span className="text-sm font-semibold text-brand-600">Step {i + 1}</span>
@@ -269,7 +273,7 @@ export const HomePage: React.FC = () => {
                 All articles <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-            <div className="mt-12 grid gap-8 md:grid-cols-3">
+            <div className="reveal mt-12 grid gap-8 md:grid-cols-3">
               {latestPosts.map((post) => (
                 <article key={post.id} className="group">
                   <Link to={`/blog/${post.slug}`} className="block">

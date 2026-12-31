@@ -13,6 +13,8 @@ const pages: [string, string, string][] = [
   ['/', 'weekly', '1.0'],
   ['/services', 'monthly', '0.9'],
   ['/about', 'monthly', '0.7'],
+  ['/solutions', 'monthly', '0.7'],
+  ['/solutions/skulora', 'monthly', '0.7'],
   ['/projects', 'monthly', '0.6'],
   ['/blog', 'weekly', '0.8'],
   ['/contact', 'yearly', '0.8'],

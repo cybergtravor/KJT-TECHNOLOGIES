@@ -3,12 +3,13 @@
  * CONTACT — KJT TECHNOLOGIES
  * =====================================================================
  * Contact details come from src/config/company.ts.
- * The enquiry form (ContactForm) sends through Web3Forms.
+ * The enquiry form (ContactForm) is stored in the CMS (POST /api/contact-enquiry)
+ * and, when configured, also emailed through Web3Forms.
  * =====================================================================
  */
 
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Calendar, Clock, FileText, Mail, MapPin, Phone } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { ContactForm } from '../components/common/ContactForm';
@@ -21,6 +22,9 @@ const tel = (n: string) => `tel:${n.replace(/[^+\d]/g, '')}`;
 
 export const ContactPage: React.FC = () => {
   const companyConfig = useCompany();
+  // /contact?subject=… pre-fills the subject (e.g. "Skulora — Request a demonstration").
+  const [params] = useSearchParams();
+  const presetSubject = (params.get('subject') || '').replace(/[\u0000-\u001f]/g, '').slice(0, 200);
   const { contact, address, businessHours, maps } = companyConfig;
   const waHref = `https://wa.me/${contact.whatsappNumber.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(
     'Hello KJT TECHNOLOGIES, I would like to ask about your services.'
@@ -164,7 +168,7 @@ export const ContactPage: React.FC = () => {
 
         {/* Form */}
         <div className="lg:col-span-7 min-w-0">
-          <ContactForm />
+          <ContactForm key={presetSubject} defaultSubject={presetSubject} />
         </div>
       </div>
 

@@ -19,18 +19,29 @@ import { servicesData } from '../../data/servicesData';
 
 interface ContactFormProps {
   defaultService?: string;
+  /** Pre-filled subject, e.g. from /contact?subject=… (product demo requests). */
+  defaultSubject?: string;
   className?: string;
   title?: string;
 }
 
 const GENERAL = 'General enquiry';
 
-const emptyForm = (defaultService: string) => ({
+/** How the visitor would like to be contacted (stored as preferred_contact). */
+const CONTACT_METHODS = [
+  { value: 'email', label: 'Email' },
+  { value: 'phone', label: 'Phone call' },
+  { value: 'whatsapp', label: 'WhatsApp' },
+] as const;
+
+const emptyForm = (defaultService: string, defaultSubject = '') => ({
   fullName: '',
   email: '',
   phone: '',
+  organisation: '',
+  preferredContact: 'email',
   service: defaultService || GENERAL,
-  subject: defaultService ? `Enquiry about ${defaultService}` : '',
+  subject: defaultSubject || (defaultService ? `Enquiry about ${defaultService}` : ''),
   message: '',
   consent: false,
   botcheck: '',
@@ -38,6 +49,7 @@ const emptyForm = (defaultService: string) => ({
 
 export const ContactForm: React.FC<ContactFormProps> = ({
   defaultService = '',
+  defaultSubject = '',
   className = '',
   title = 'Send us a message',
 }) => {
@@ -45,7 +57,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
   const uid = useId();
   const fid = (name: string) => `${uid}-${name}`;
 
-  const [formData, setFormData] = useState(() => emptyForm(defaultService));
+  const [formData, setFormData] = useState(() => emptyForm(defaultService, defaultSubject));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -101,6 +113,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
           fullName: formData.fullName,
           email: formData.email,
           phone: formData.phone,
+          organisation: formData.organisation,
+          preferredContact: formData.preferredContact,
           service: formData.service,
           subject: formData.subject,
           message: formData.message,
@@ -138,6 +152,8 @@ export const ContactForm: React.FC<ContactFormProps> = ({
             name: formData.fullName,
             email: formData.email,
             phone: formData.phone,
+            organisation: formData.organisation || '—',
+            preferred_contact: formData.preferredContact,
             service: formData.service,
             message: formData.message,
             ...(reference ? { reference } : {}),
@@ -157,7 +173,7 @@ export const ContactForm: React.FC<ContactFormProps> = ({
     if (stored || emailed) {
       setSentName(formData.fullName.trim());
       setSentReference(reference);
-      setFormData(emptyForm(defaultService));
+      setFormData(emptyForm(defaultService, defaultSubject));
       setErrors({});
       setStatus('success');
     } else {
@@ -240,8 +256,26 @@ export const ContactForm: React.FC<ContactFormProps> = ({
               {fieldError('phone')}
             </div>
             <div>
+              <label htmlFor={fid('organisation')} className="form-label">
+                Organisation <span className="font-normal text-ink-subtle">(optional)</span>
+              </label>
+              <input type="text" autoComplete="organization" maxLength={200} className="form-input" value={formData.organisation} onChange={handleChange} {...aria('organisation')} />
+            </div>
+            <div>
+              <label htmlFor={fid('preferredContact')} className="form-label">
+                Preferred contact method
+              </label>
+              <select className="form-input" value={formData.preferredContact} onChange={handleChange} {...aria('preferredContact')}>
+                {CONTACT_METHODS.map((m) => (
+                  <option key={m.value} value={m.value}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="@md:col-span-2">
               <label htmlFor={fid('service')} className="form-label">
-                Service
+                Service of interest
               </label>
               <select className="form-input" value={formData.service} onChange={handleChange} {...aria('service')}>
                 <option value={GENERAL}>{GENERAL}</option>
@@ -264,9 +298,9 @@ export const ContactForm: React.FC<ContactFormProps> = ({
 
           <div>
             <label htmlFor={fid('message')} className="form-label">
-              Message
+              Project or request description
             </label>
-            <textarea rows={5} className="form-input resize-y" value={formData.message} onChange={handleChange} {...aria('message')} />
+            <textarea rows={5} maxLength={5000} placeholder="What do you need, for whom, and by when?" className="form-input resize-y" value={formData.message} onChange={handleChange} {...aria('message')} />
             {fieldError('message')}
           </div>
 

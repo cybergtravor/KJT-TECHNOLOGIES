@@ -22,6 +22,9 @@ export interface Enquiry {
   fullName: string;
   email: string;
   phone: string;
+  /** Added by migration_business_v1.sql; empty for older enquiries. */
+  organisation: string;
+  preferredContact: string;
   service: string;
   subject: string;
   message: string;
@@ -38,6 +41,8 @@ const rowToEnquiry = (r: any): Enquiry => ({
   fullName: r.full_name,
   email: r.email,
   phone: r.phone || '',
+  organisation: r.organisation || '',
+  preferredContact: r.preferred_contact || '',
   service: r.service || '',
   subject: r.subject,
   message: r.message,
