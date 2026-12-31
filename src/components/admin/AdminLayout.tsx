@@ -30,12 +30,24 @@ import {
   X,
   ShieldAlert,
   Loader2,
+  Users,
+  FolderKanban,
+  ListChecks,
+  Files,
+  Wallet,
+  Building2,
+  UserCog,
+  History,
+  Boxes,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
 import { SEOHead } from '../common/SEOHead';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { AdminFeedbackProvider, useNavigationGuard } from '../../admin/ui/feedback';
-import { AdminSessionContext, type AdminSession, type AdminRole, roleLabel } from '../../admin/session';
+import { AdminSessionContext, type AdminSession, type AdminRole, type Capabilities, capabilitiesFor, roleLabel } from '../../admin/session';
 import { Btn, cx } from '../../admin/ui';
 
 const SESSION_KEYS = ['kjt_admin_authenticated', 'kjt_admin_user_email', 'kjt_admin_session_expiry'];
@@ -45,31 +57,56 @@ interface NavItem {
   label: string;
   path: string;
   icon: React.ComponentType<{ className?: string }>;
-  managerOnly?: boolean;
-  match?: string[];
+  /** Capability required to see the item (RLS enforces the same rule). */
+  need?: keyof Capabilities;
 }
 
+/**
+ * CMS navigation, grouped as in the KJT CMS brief. Items a role cannot use
+ * are hidden; the database refuses the same actions regardless.
+ */
 const NAV: Array<{ heading: string; items: NavItem[] }> = [
   { heading: 'Overview', items: [{ label: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard }] },
   {
-    heading: 'Content',
+    heading: 'Website management',
     items: [
-      { label: 'Projects', path: '/admin/projects', icon: Briefcase },
-      { label: 'Articles & news', path: '/admin/articles', icon: FileText },
-      { label: 'Media library', path: '/admin/media', icon: ImageIcon },
-      { label: 'Website content', path: '/admin/content', icon: PanelsTopLeft, managerOnly: true },
+      { label: 'Website content', path: '/admin/content', icon: PanelsTopLeft, need: 'manager' },
+      { label: 'Solutions & products', path: '/admin/products', icon: Boxes, need: 'content' },
+      { label: 'Portfolio', path: '/admin/projects', icon: Briefcase, need: 'content' },
+      { label: 'Articles & insights', path: '/admin/articles', icon: FileText, need: 'content' },
+      { label: 'Media library', path: '/admin/media', icon: ImageIcon, need: 'content' },
     ],
   },
   {
-    heading: 'Customers',
+    heading: 'Business management',
     items: [
-      { label: 'Enquiries', path: '/admin/enquiries', icon: Inbox, managerOnly: true },
-      { label: 'Quotations', path: '/admin/quotations', icon: Calculator },
-      { label: 'Consultations', path: '/admin/consultations', icon: Calendar },
-      { label: 'Newsletter', path: '/admin/newsletter', icon: Mail, managerOnly: true },
+      { label: 'Clients', path: '/admin/clients', icon: Users, need: 'business' },
+      { label: 'Client projects', path: '/admin/engagements', icon: FolderKanban, need: 'business' },
+      { label: 'Tasks', path: '/admin/tasks', icon: ListChecks, need: 'business' },
+      { label: 'Enquiries', path: '/admin/enquiries', icon: Inbox, need: 'manager' },
+      { label: 'Quote requests', path: '/admin/quotations', icon: Calculator, need: 'content' },
+      { label: 'Consultations', path: '/admin/consultations', icon: Calendar, need: 'content' },
+      { label: 'Newsletter', path: '/admin/newsletter', icon: Mail, need: 'manager' },
+    ],
+  },
+  {
+    heading: 'Documents & finance',
+    items: [
+      { label: 'Document centre', path: '/admin/documents', icon: Files, need: 'documents' },
+      { label: 'Payments & receipts', path: '/admin/payments', icon: Wallet, need: 'finance' },
+    ],
+  },
+  {
+    heading: 'Administration',
+    items: [
+      { label: 'Business profile', path: '/admin/business', icon: Building2, need: 'manager' },
+      { label: 'Users & roles', path: '/admin/users', icon: UserCog, need: 'superadmin' },
+      { label: 'Activity log', path: '/admin/activity', icon: History, need: 'business' },
     ],
   },
 ];
+
+const allowed = (item: NavItem, can: Capabilities) => !item.need || can[item.need];
 
 type GateState =
   | { kind: 'checking' }
@@ -119,21 +156,21 @@ export const AdminLayout: React.FC = () => {
       }
       const { data: profile, error: pErr } = await supabase!
         .from('admin_profiles')
-        .select('full_name, role, email')
+        .select('*')
         .eq('id', data.user.id)
         .maybeSingle();
       if (pErr && !/does not exist/i.test(pErr.message)) {
         setGate({ kind: 'error', message: pErr.message });
         return;
       }
-      if (!profile) {
+      if (!profile || profile.is_active === false) {
         setGate({ kind: 'denied', email: data.user.email || '' });
         return;
       }
       localStorage.setItem('kjt_admin_authenticated', 'true');
       localStorage.setItem('kjt_admin_user_email', data.user.email || '');
       localStorage.setItem('kjt_admin_session_expiry', String(Date.now() + SESSION_WINDOW_MS));
-      const role = (profile.role || 'admin') as AdminRole;
+      const role = (profile.role in roleLabel ? profile.role : 'staff') as AdminRole;
       setGate({
         kind: 'ok',
         session: {
@@ -142,6 +179,7 @@ export const AdminLayout: React.FC = () => {
           fullName: profile.full_name || data.user.email || 'Administrator',
           role,
           isManager: role === 'superadmin' || role === 'admin',
+          can: capabilitiesFor(role),
         },
       });
     })();
@@ -238,6 +276,17 @@ const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ ses
   const navigate = useNavigate();
   const guard = useNavigationGuard();
   const [drawer, setDrawer] = useState(false);
+  // Desktop: collapse the sidebar to an icon rail. Groups can be folded.
+  const [rail, setRail] = useState(() => localStorage.getItem('kjt_cms_rail') === '1');
+  const [folded, setFolded] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('kjt_cms_folded') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => localStorage.setItem('kjt_cms_rail', rail ? '1' : '0'), [rail]);
+  useEffect(() => localStorage.setItem('kjt_cms_folded', JSON.stringify(folded)), [folded]);
 
   useEffect(() => setDrawer(false), [location.pathname]);
   useEffect(() => {
@@ -248,19 +297,16 @@ const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ ses
   }, [drawer]);
 
   const groups = useMemo(
-    () =>
-      NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.managerOnly || session.isManager) })).filter(
-        (g) => g.items.length
-      ),
-    [session.isManager]
+    () => NAV.map((g) => ({ ...g, items: g.items.filter((i) => allowed(i, session.can)) })).filter((g) => g.items.length),
+    [session.can]
   );
 
   const isActive = (p: string) => location.pathname === p || location.pathname.startsWith(`${p}/`);
   // Customer data and site-wide settings are for managers. The database
   // enforces this (RLS); this just explains it instead of showing errors.
-  const restricted =
-    !session.isManager &&
-    NAV.some((g) => g.items.some((i) => i.managerOnly && (location.pathname === i.path || location.pathname.startsWith(`${i.path}/`))));
+  const restricted = NAV.some((g) =>
+    g.items.some((i) => !allowed(i, session.can) && (location.pathname === i.path || location.pathname.startsWith(`${i.path}/`)))
+  );
   const go = (e: React.MouseEvent, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
     e.preventDefault();
@@ -274,59 +320,86 @@ const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ ses
     .slice(0, 2)
     .toUpperCase();
 
-  const sidebar = (
+  const renderSidebar = (compact: boolean) => (
     <div className="flex h-full flex-col bg-navy-900 text-slate-300">
-      <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
-        <div className="rounded bg-white px-2 py-1">
-          <BrandLogo size="sm" disableLink />
-        </div>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">CMS</span>
+      <div className={cx('flex h-16 items-center gap-3 border-b border-white/10', compact ? 'justify-center px-2' : 'px-5')}>
+        {compact ? (
+          // Collapsed rail: official app icon (navy tile, colour-on-dark symbol).
+          <img src="/images/branding/kjt-app-icon.svg" alt="KJT TECHNOLOGIES" width={32} height={32} className="h-8 w-8" />
+        ) : (
+          <>
+            {/* Navy sidebar: colour-on-dark horizontal logo, as the brand guide prescribes. */}
+            <BrandLogo variant="dark" size="sm" disableLink />
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-accent-300">CMS</span>
+          </>
+        )}
       </div>
-      <nav aria-label="CMS" className="flex-1 overflow-y-auto px-3 py-4">
-        {groups.map((g) => (
-          <div key={g.heading} className="mb-5">
-            <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{g.heading}</p>
-            <ul className="space-y-0.5">
-              {g.items.map((item) => {
-                const Icon = item.icon;
-                const active = isActive(item.path);
-                return (
-                  <li key={item.path}>
-                    <a
-                      href={item.path}
-                      onClick={(e) => go(e, item.path)}
-                      aria-current={active ? 'page' : undefined}
-                      className={cx(
-                        'relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors lg:py-2',
-                        active ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                      )}
-                    >
-                      {active && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded bg-accent-400" aria-hidden="true" />}
-                      <Icon className={cx('h-[18px] w-[18px]', active ? 'text-accent-300' : 'text-slate-400')} />
-                      {item.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+      <nav aria-label="CMS" className={cx('flex-1 overflow-y-auto py-4', compact ? 'px-2' : 'px-3')}>
+        {groups.map((g) => {
+          const isFolded = !compact && folded.includes(g.heading) && !g.items.some((i) => isActive(i.path));
+          const listId = `nav-${g.heading.replace(/\W+/g, '-').toLowerCase()}`;
+          return (
+            <div key={g.heading} className={compact ? 'mb-3 border-b border-white/5 pb-3 last:border-0' : 'mb-4'}>
+              {!compact && (
+                <button
+                  type="button"
+                  aria-expanded={!isFolded}
+                  aria-controls={listId}
+                  onClick={() => setFolded((f) => (f.includes(g.heading) ? f.filter((x) => x !== g.heading) : [...f, g.heading]))}
+                  className="flex w-full items-center justify-between rounded px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 hover:text-slate-300"
+                >
+                  {g.heading}
+                  <ChevronDown className={cx('h-3.5 w-3.5 transition-transform', isFolded && '-rotate-90')} aria-hidden="true" />
+                </button>
+              )}
+              <ul id={listId} className={cx('space-y-0.5', isFolded && 'hidden')}>
+                {g.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.path);
+                  return (
+                    <li key={item.path}>
+                      <a
+                        href={item.path}
+                        onClick={(e) => go(e, item.path)}
+                        aria-current={active ? 'page' : undefined}
+                        title={compact ? item.label : undefined}
+                        aria-label={compact ? item.label : undefined}
+                        className={cx(
+                          'relative flex items-center gap-3 rounded-md text-sm font-medium transition-colors',
+                          compact ? 'justify-center px-0 py-2.5' : 'px-3 py-2.5 lg:py-2',
+                          active ? 'bg-white/10 text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'
+                        )}
+                      >
+                        {active && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded bg-accent-400" aria-hidden="true" />}
+                        <Icon className={cx('h-[18px] w-[18px] flex-shrink-0', active ? 'text-accent-300' : 'text-slate-400')} />
+                        {!compact && item.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
       </nav>
-      <div className="border-t border-white/10 p-3">
+      <div className={cx('border-t border-white/10', compact ? 'p-2' : 'p-3')}>
         <a
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"
+          title={compact ? 'View website' : undefined}
+          className={cx('flex items-center gap-3 rounded-md py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white', compact ? 'justify-center' : 'px-3')}
         >
-          <ExternalLink className="h-[18px] w-[18px] text-slate-400" /> View website
+          <ExternalLink className="h-[18px] w-[18px] text-slate-400" /> {!compact && 'View website'}
+          {compact && <span className="sr-only">View website</span>}
         </a>
         <button
           type="button"
           onClick={() => guard(onSignOut)}
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white"
+          title={compact ? 'Sign out' : undefined}
+          className={cx('flex w-full items-center gap-3 rounded-md py-2 text-sm text-slate-300 hover:bg-white/5 hover:text-white', compact ? 'justify-center' : 'px-3')}
         >
-          <LogOut className="h-[18px] w-[18px] text-slate-400" /> Sign out
+          <LogOut className="h-[18px] w-[18px] text-slate-400" /> {compact ? <span className="sr-only">Sign out</span> : 'Sign out'}
         </button>
       </div>
     </div>
@@ -335,14 +408,14 @@ const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ ses
   return (
     <div className="min-h-screen bg-surface-muted text-ink">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">{sidebar}</aside>
+      <aside className={cx('fixed inset-y-0 left-0 z-30 hidden transition-[width] lg:block', rail ? 'w-16' : 'w-64')}>{renderSidebar(rail)}</aside>
 
       {/* Mobile drawer */}
       {drawer && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="CMS navigation">
           <div className="absolute inset-0 bg-navy-950/60" onClick={() => setDrawer(false)} />
           <div className="absolute inset-y-0 left-0 w-[17rem] max-w-[85vw] shadow-xl">
-            {sidebar}
+            {renderSidebar(false)}
             <button
               type="button"
               onClick={() => setDrawer(false)}
@@ -355,7 +428,7 @@ const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ ses
         </div>
       )}
 
-      <div className="lg:pl-64">
+      <div className={rail ? 'lg:pl-16' : 'lg:pl-64'}>
         <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/95 px-4 backdrop-blur sm:px-6">
           <button
             type="button"
@@ -364,6 +437,15 @@ const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ ses
             onClick={() => setDrawer(true)}
           >
             <Menu className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            className="hidden rounded-md p-2 text-ink-muted hover:bg-slate-100 hover:text-navy-900 lg:inline-flex"
+            aria-label={rail ? 'Expand navigation' : 'Collapse navigation'}
+            title={rail ? 'Expand navigation' : 'Collapse navigation'}
+            onClick={() => setRail((r) => !r)}
+          >
+            {rail ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
           </button>
           <span className="text-sm font-semibold text-navy-900 lg:hidden">KJT CMS</span>
           <div className="ml-auto flex items-center gap-3">
@@ -392,8 +474,7 @@ const Shell: React.FC<{ session: AdminSession; onSignOut: () => void }> = ({ ses
               <div className="max-w-xl rounded-lg border border-line bg-white p-6" role="alert">
                 <h1 className="text-lg font-semibold text-navy-900">You do not have access to this page</h1>
                 <p className="mt-2 text-sm text-ink-muted">
-                  Enquiries, the newsletter and website settings are available to administrators only. Your role ({roleLabel[session.role]}) can manage
-                  projects, articles and images.
+                  Your role ({roleLabel[session.role]}) does not include this area. Ask a super administrator if you need access.
                 </p>
                 <Link to="/admin/dashboard" className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline">
                   Go to the dashboard

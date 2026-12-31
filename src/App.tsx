@@ -60,6 +60,21 @@ const AdminEnquiriesPage = page(() => import('./pages/admin/AdminEnquiriesPage')
 const AdminCampaignEditorPage = page(() => import('./pages/admin/AdminCampaignEditorPage'), 'AdminCampaignEditorPage');
 const AdminContentPage = page(() => import('./pages/admin/AdminContentPage'), 'AdminContentPage');
 const AdminArticlesPage = page(() => import('./pages/admin/AdminArticlesPage'), 'AdminArticlesPage');
+// Business & document management centre
+const AdminDocumentsPage = page(() => import('./pages/admin/AdminDocumentsPage'), 'AdminDocumentsPage');
+const AdminDocumentEditorPage = page(() => import('./pages/admin/AdminDocumentEditorPage'), 'AdminDocumentEditorPage');
+const AdminClientsPage = page(() => import('./pages/admin/AdminClientsPage'), 'AdminClientsPage');
+const AdminClientDetailPage = page(() => import('./pages/admin/AdminClientsPage'), 'AdminClientDetailPage');
+const AdminEngagementsPage = page(() => import('./pages/admin/AdminEngagementsPage'), 'AdminEngagementsPage');
+const AdminEngagementDetailPage = page(() => import('./pages/admin/AdminEngagementsPage'), 'AdminEngagementDetailPage');
+const AdminTasksPage = page(() => import('./pages/admin/AdminTasksPage'), 'AdminTasksPage');
+const AdminPaymentsPage = page(() => import('./pages/admin/AdminPaymentsPage'), 'AdminPaymentsPage');
+const AdminBusinessProfilePage = page(() => import('./pages/admin/AdminBusinessProfilePage'), 'AdminBusinessProfilePage');
+const AdminUsersPage = page(() => import('./pages/admin/AdminUsersPage'), 'AdminUsersPage');
+const AdminProductsPage = page(() => import('./pages/admin/AdminProductsPage'), 'AdminProductsPage');
+const AdminActivityPage = page(() => import('./pages/admin/AdminActivityPage'), 'AdminActivityPage');
+// Secure document links sent to clients (/d/<token>)
+const SharedDocumentPage = page(() => import('./pages/SharedDocumentPage'), 'SharedDocumentPage');
 
 const PageFallback: React.FC = () => (
   <div className="min-h-[50vh] flex items-center justify-center" role="status" aria-live="polite">
@@ -130,6 +145,9 @@ export default function App() {
             2. ADMINISTRATOR CMS ROUTES
             Protected behind <AdminLayout /> with session verification.
            ================================================================= */}
+        {/* Secure, expiring document link for clients — no site chrome, not indexed */}
+        <Route path="/d/:token" element={<SharedDocumentPage />} />
+
         <Route path="/admin/login" element={<AdminLoginPage />} />
         <Route path="/admin/setup" element={<AdminSetupPage />} />
         <Route path="/admin" element={<AdminLayout />}>
@@ -150,6 +168,19 @@ export default function App() {
           <Route path="newsletter/campaigns/:id" element={<AdminCampaignEditorPage />} />
           <Route path="enquiries" element={<AdminEnquiriesPage />} />
           <Route path="content" element={<AdminContentPage />} />
+          <Route path="products" element={<AdminProductsPage />} />
+          <Route path="documents" element={<AdminDocumentsPage />} />
+          <Route path="documents/new" element={<AdminDocumentEditorPage />} />
+          <Route path="documents/:id" element={<AdminDocumentEditorPage />} />
+          <Route path="payments" element={<AdminPaymentsPage />} />
+          <Route path="clients" element={<AdminClientsPage />} />
+          <Route path="clients/:id" element={<AdminClientDetailPage />} />
+          <Route path="engagements" element={<AdminEngagementsPage />} />
+          <Route path="engagements/:id" element={<AdminEngagementDetailPage />} />
+          <Route path="tasks" element={<AdminTasksPage />} />
+          <Route path="business" element={<AdminBusinessProfilePage />} />
+          <Route path="users" element={<AdminUsersPage />} />
+          <Route path="activity" element={<AdminActivityPage />} />
         </Route>
       </Routes>
       </Suspense>

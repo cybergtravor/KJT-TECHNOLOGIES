@@ -26,13 +26,13 @@ export function cleanEmailBody(html: string): string {
 function styleBody(html: string): string {
   const site = siteUrl();
   return cleanEmailBody(html)
-    .replace(/<h2(\s[^>]*)?>/gi, '<h2 style="margin:28px 0 10px;font:700 20px/1.35 Arial,Helvetica,sans-serif;color:#0b1f3a;">')
-    .replace(/<h3(\s[^>]*)?>/gi, '<h3 style="margin:22px 0 8px;font:700 17px/1.4 Arial,Helvetica,sans-serif;color:#0b1f3a;">')
+    .replace(/<h2(\s[^>]*)?>/gi, '<h2 style="margin:28px 0 10px;font:700 20px/1.35 Arial,Helvetica,sans-serif;color:#071B3D;">')
+    .replace(/<h3(\s[^>]*)?>/gi, '<h3 style="margin:22px 0 8px;font:700 17px/1.4 Arial,Helvetica,sans-serif;color:#071B3D;">')
     .replace(/<p(\s[^>]*)?>/gi, '<p style="margin:0 0 16px;font:15px/1.7 Arial,Helvetica,sans-serif;color:#334155;">')
     .replace(/<(ul|ol)(\s[^>]*)?>/gi, '<$1 style="margin:0 0 16px;padding-left:22px;font:15px/1.7 Arial,Helvetica,sans-serif;color:#334155;">')
-    .replace(/<blockquote(\s[^>]*)?>/gi, '<blockquote style="margin:0 0 16px;padding:4px 0 4px 16px;border-left:3px solid #1463d6;color:#475569;">')
+    .replace(/<blockquote(\s[^>]*)?>/gi, '<blockquote style="margin:0 0 16px;padding:4px 0 4px 16px;border-left:3px solid #0756A8;color:#475569;">')
     .replace(/<img\s/gi, '<img style="display:block;max-width:100%;height:auto;border:0;margin:8px 0 16px;" ')
-    .replace(/<a\s/gi, '<a style="color:#1463d6;" ')
+    .replace(/<a\s/gi, '<a style="color:#0756A8;" ')
     // Make root-relative links absolute so they work from an inbox.
     .replace(/(href|src)="\/(?!\/)/gi, `$1="${site}/`);
 }
@@ -48,16 +48,16 @@ export function buildCampaignEmail(opts: { subject: string; preheader?: string |
     (pre ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${pre}</div>` : '') +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;"><tr><td align="center" style="padding:32px 16px;">' +
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">' +
-    `<tr><td style="padding:28px 36px;border-bottom:3px solid #1463d6;"><img src="${site}/images/branding/kjt-logo.png" width="200" alt="KJT TECHNOLOGIES" style="display:block;width:200px;height:auto;border:0;"/></td></tr>` +
+    `<tr><td style="padding:28px 36px;border-bottom:3px solid #0756A8;"><img src="${site}/images/branding/kjt-logo.png" width="220" alt="KJT TECHNOLOGIES" style="display:block;width:220px;height:auto;border:0;"/></td></tr>` +
     '<tr><td style="padding:32px 36px 12px;">' +
-    `<h1 style="margin:0 0 20px;font:700 24px/1.3 Arial,Helvetica,sans-serif;color:#0b1f3a;">${escapeHtml(opts.subject)}</h1>` +
+    `<h1 style="margin:0 0 20px;font:700 24px/1.3 Arial,Helvetica,sans-serif;color:#071B3D;">${escapeHtml(opts.subject)}</h1>` +
     styleBody(opts.bodyHtml) +
     '</td></tr>' +
     '<tr><td style="padding:20px 36px 28px;border-top:1px solid #e2e8f0;">' +
-    '<p style="margin:0 0 6px;font:600 13px Arial,Helvetica,sans-serif;color:#0b1f3a;">KJT TECHNOLOGIES</p>' +
-    `<p style="margin:0 0 12px;font:12px/1.6 Arial,Helvetica,sans-serif;color:#64748b;">Kampala, Uganda &middot; <a href="${site}" style="color:#1463d6;text-decoration:none;">${escapeHtml(site.replace(/^https:\/\//, ''))}</a></p>` +
+    '<p style="margin:0 0 6px;font:600 13px Arial,Helvetica,sans-serif;color:#071B3D;">KJT TECHNOLOGIES</p>' +
+    `<p style="margin:0 0 12px;font:12px/1.6 Arial,Helvetica,sans-serif;color:#64748b;">Kampala, Uganda &middot; <a href="${site}" style="color:#0756A8;text-decoration:none;">${escapeHtml(site.replace(/^https:\/\//, ''))}</a></p>` +
     `<p style="margin:0;font:12px/1.6 Arial,Helvetica,sans-serif;color:#64748b;">You are receiving this email because ${escapeHtml(opts.email)} is subscribed to the KJT TECHNOLOGIES newsletter. ` +
-    `<a href="${opts.unsubscribeUrl}" style="color:#1463d6;">Unsubscribe</a>.</p>` +
+    `<a href="${opts.unsubscribeUrl}" style="color:#0756A8;">Unsubscribe</a>.</p>` +
     `<p style="margin:8px 0 0;font:12px Arial,Helvetica,sans-serif;color:#94a3b8;">&copy; ${year} KJT TECHNOLOGIES</p>` +
     '</td></tr></table></td></tr></table></body></html>';
 

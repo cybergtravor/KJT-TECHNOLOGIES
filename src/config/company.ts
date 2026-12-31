@@ -37,6 +37,7 @@ export interface CompanyConfig {
     path: string;
     onDarkPath: string;
     markPath: string;
+    appIconPath: string;
     alt: string;
     textLogo: string;
     accentWord: string;
@@ -171,17 +172,26 @@ export const companyConfig: CompanyConfig = {
   domain: new URL(seoConfig.siteUrl).host,
   websiteUrl: seoConfig.siteUrl,
 
-  // CUSTOMIZE HERE: Primary company logo file path (stored in public/images/branding/)
-  // kjt-logo.png         → transparent version for white / light backgrounds
-  // kjt-logo-on-dark.png → official app-icon mark + white wordmark for navy backgrounds
-  // kjt-technologies-logo.png is the untouched master file supplied by the company.
+  // OFFICIAL LOGO PACKAGE — KJT Technologies Brand Usage Guide v1.0 (Dec 2026).
+  // Vector artwork copied unchanged from the guide into public/images/branding/:
+  //   kjt-logo-horizontal.svg          full colour, white/light backgrounds (website header, invoices)
+  //   kjt-logo-horizontal-on-dark.svg  colour on dark: white K + name, electric-blue ribbon (navy backgrounds)
+  //   kjt-logo-horizontal-white.svg    all white (corporate blue, black, photographs)
+  //   kjt-logo-horizontal-black.svg    one-colour printing, stamps
+  //   kjt-logo-primary.svg / kjt-logo-secondary.svg  stacked, with / without tagline
+  //   kjt-symbol*.svg, kjt-app-icon.svg, kjt-app-icon-square.svg
+  // PNG renders of the same artwork (kjt-logo.png, kjt-logo-on-dark.png, kjt-mark.png …) are
+  // for email, PDF documents and structured data, where SVG is not supported.
+  // Rules: never stretch, recolour, outline, add effects, separate the K from the ribbon,
+  // use the full-colour version on dark, or retype the name. Minimum width 140 px (horizontal).
   logoPath: "/images/branding/kjt-logo.png",
 
   // CUSTOMIZE HERE: Logo metadata and visual text styling
   logo: {
-    path: "/images/branding/kjt-logo.png",
-    onDarkPath: "/images/branding/kjt-logo-on-dark.png",
-    markPath: "/images/branding/kjt-mark.png",
+    path: "/images/branding/kjt-logo-horizontal.svg",
+    onDarkPath: "/images/branding/kjt-logo-horizontal-on-dark.svg",
+    markPath: "/images/branding/kjt-symbol.svg",
+    appIconPath: "/images/branding/kjt-app-icon.svg",
     alt: "KJT TECHNOLOGIES — Accelerating Innovation, Securing Data",
     textLogo: "KJT",
     accentWord: "TECHNOLOGIES",
@@ -189,7 +199,8 @@ export const companyConfig: CompanyConfig = {
 
   // CUSTOMIZE HERE: Favicon files placed inside public/ directory.
   // Replace these image files when rebranding:
-  // - public/favicon.ico (Standard browser icon)
+  // All generated from the official app icon (public/images/branding/kjt-app-icon.svg):
+  // - public/favicon.ico (16/32/48) and public/favicon.svg (Standard browser icon)
   // - public/favicon-16x16.png & favicon-32x32.png (Desktop tabs)
   // - public/apple-touch-icon.png (Apple iOS home screen bookmark, 180x180)
   faviconPaths: {

@@ -211,7 +211,7 @@ export function buildWelcomeEmail(email: string, unsubscribeUrl: string): { html
   const topicRows = topics
     .map(
       ([title, desc]) =>
-        `<tr><td style="padding:0 0 14px;"><p style="margin:0 0 2px;font:600 15px Arial,Helvetica,sans-serif;color:#0b1f3a;">${title}</p>` +
+        `<tr><td style="padding:0 0 14px;"><p style="margin:0 0 2px;font:600 15px Arial,Helvetica,sans-serif;color:#071B3D;">${title}</p>` +
         `<p style="margin:0;font:14px/1.6 Arial,Helvetica,sans-serif;color:#475569;">${desc}</p></td></tr>`
     )
     .join('');
@@ -222,18 +222,18 @@ export function buildWelcomeEmail(email: string, unsubscribeUrl: string): { html
     '<body style="margin:0;padding:0;background:#f1f5f9;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f1f5f9;"><tr><td align="center" style="padding:32px 16px;">' +
     '<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;">' +
-    `<tr><td style="padding:28px 36px;border-bottom:3px solid #1463d6;"><img src="${site}/images/branding/kjt-logo.png" width="200" alt="KJT TECHNOLOGIES" style="display:block;width:200px;height:auto;border:0;"/></td></tr>` +
+    `<tr><td style="padding:28px 36px;border-bottom:3px solid #0756A8;"><img src="${site}/images/branding/kjt-logo.png" width="220" alt="KJT TECHNOLOGIES" style="display:block;width:220px;height:auto;border:0;"/></td></tr>` +
     '<tr><td style="padding:32px 36px 8px;">' +
-    '<h1 style="margin:0 0 16px;font:700 24px/1.3 Arial,Helvetica,sans-serif;color:#0b1f3a;">Thank you for subscribing</h1>' +
+    '<h1 style="margin:0 0 16px;font:700 24px/1.3 Arial,Helvetica,sans-serif;color:#071B3D;">Thank you for subscribing</h1>' +
     '<p style="margin:0 0 16px;font:15px/1.7 Arial,Helvetica,sans-serif;color:#334155;">You are now subscribed to the KJT TECHNOLOGIES newsletter. We write occasionally, when we have something genuinely useful to share. Here is what to expect:</p>' +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 16px;">${topicRows}</table>` +
-    `<p style="margin:0 0 28px;"><a href="${site}/blog" style="display:inline-block;background:#1463d6;color:#ffffff;font:600 14px Arial,Helvetica,sans-serif;text-decoration:none;padding:12px 22px;border-radius:6px;">Read our latest articles</a></p>` +
+    `<p style="margin:0 0 28px;"><a href="${site}/blog" style="display:inline-block;background:#0756A8;color:#ffffff;font:600 14px Arial,Helvetica,sans-serif;text-decoration:none;padding:12px 22px;border-radius:6px;">Read our latest articles</a></p>` +
     '</td></tr>' +
     '<tr><td style="padding:20px 36px 28px;border-top:1px solid #e2e8f0;">' +
-    '<p style="margin:0 0 6px;font:600 13px Arial,Helvetica,sans-serif;color:#0b1f3a;">KJT TECHNOLOGIES</p>' +
-    `<p style="margin:0 0 12px;font:12px/1.6 Arial,Helvetica,sans-serif;color:#64748b;">Kampala, Uganda &middot; <a href="${site}" style="color:#1463d6;text-decoration:none;">${escapeHtml(site.replace(/^https:\/\//, ''))}</a></p>` +
+    '<p style="margin:0 0 6px;font:600 13px Arial,Helvetica,sans-serif;color:#071B3D;">KJT TECHNOLOGIES</p>' +
+    `<p style="margin:0 0 12px;font:12px/1.6 Arial,Helvetica,sans-serif;color:#64748b;">Kampala, Uganda &middot; <a href="${site}" style="color:#0756A8;text-decoration:none;">${escapeHtml(site.replace(/^https:\/\//, ''))}</a></p>` +
     `<p style="margin:0;font:12px/1.6 Arial,Helvetica,sans-serif;color:#64748b;">This email was sent to ${safeEmail} because it was entered in the newsletter form on our website. ` +
-    `<a href="${unsubscribeUrl}" style="color:#1463d6;">Unsubscribe</a> at any time.</p>` +
+    `<a href="${unsubscribeUrl}" style="color:#0756A8;">Unsubscribe</a> at any time.</p>` +
     `<p style="margin:8px 0 0;font:12px Arial,Helvetica,sans-serif;color:#94a3b8;">&copy; ${year} KJT TECHNOLOGIES</p>` +
     '</td></tr></table></td></tr></table></body></html>';
 

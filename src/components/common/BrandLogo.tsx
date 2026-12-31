@@ -2,13 +2,14 @@
  * =====================================================================
  * BRAND LOGO — KJT TECHNOLOGIES
  * =====================================================================
- * Renders the official logo. Files live in public/images/branding/:
- *   kjt-logo.png          light backgrounds (header, admin, about)
- *   kjt-logo-on-dark.png  navy/dark backgrounds (footer)
+ * Renders the official horizontal logo from the KJT Technologies Brand
+ * Usage Guide v1.0 (vector artwork in public/images/branding/):
+ *   kjt-logo-horizontal.svg          full colour — white / light backgrounds
+ *   kjt-logo-horizontal-on-dark.svg  colour on dark — deep navy backgrounds
  * Paths are configured in src/config/company.ts (companyConfig.logo).
  *
- * The image keeps its natural aspect ratio (h-* + w-auto + object-contain),
- * so it is never stretched or cropped.
+ * The image keeps its natural aspect ratio (h-* + w-auto), so it is never
+ * stretched. Sizes stay above the guide's 140 px minimum width.
  * =====================================================================
  */
 
@@ -25,10 +26,10 @@ interface BrandLogoProps {
   to?: string;
 }
 
-// Intrinsic pixel sizes of the files, used to reserve space (no layout shift)
+// Intrinsic sizes (viewBox) of the artwork, used to reserve space (no layout shift)
 const FILES = {
-  light: { width: 640, height: 226 },
-  dark: { width: 928, height: 220 },
+  light: { width: 255, height: 30 },
+  dark: { width: 172, height: 20 },
 };
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
@@ -40,9 +41,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 }) => {
   const src = variant === 'dark' ? companyConfig.logo.onDarkPath : companyConfig.logo.path;
   const heightClass = {
-    sm: 'h-9',
-    md: 'h-12 lg:h-14',
-    lg: 'h-14 sm:h-16',
+    sm: 'h-[22px]',
+    md: 'h-[26px] lg:h-[30px]',
+    lg: 'h-8 sm:h-9',
   }[size];
 
   const img = (
@@ -51,7 +52,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       alt={companyConfig.logo.alt}
       width={FILES[variant].width}
       height={FILES[variant].height}
-      className={`${heightClass} w-auto max-w-full object-contain`}
+      className={`${heightClass} w-auto max-w-full`}
       decoding="async"
     />
   );

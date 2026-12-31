@@ -19,6 +19,8 @@ import {
   ImageIcon,
   Inbox,
   Mail,
+  FilePlus2,
+  FolderKanban,
   PenSquare,
   Plus,
   Settings2,
@@ -30,6 +32,7 @@ import { useAdminSession } from '../../admin/session';
 import { type ActivityItem, type DashboardData, loadDashboard } from '../../admin/lib/dashboard';
 import { findBrowserOnlyArticles } from '../../admin/lib/articles';
 import { enquiryStatusMeta } from '../../admin/lib/enquiries';
+import { BusinessDashboard } from '../../admin/components/BusinessDashboard';
 
 const n = (v: number | null | undefined) => (v === null || v === undefined ? '—' : v.toLocaleString());
 
@@ -107,6 +110,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [error, setError] = useState('');
   const [browserOnly, setBrowserOnly] = useState(0);
 
+  const content = session.can.content;
   useEffect(() => {
     loadDashboard(session.isManager)
       .then(setData)
@@ -137,16 +141,26 @@ export const AdminDashboardPage: React.FC = () => {
     <div>
       <PageHeader
         title={`${greeting}${firstName ? `, ${firstName}` : ''}`}
-        description="Here is what is happening on the KJT TECHNOLOGIES website."
+        description={content && !session.can.business ? 'Here is what is happening on the KJT TECHNOLOGIES website.' : 'Here is what is happening at KJT TECHNOLOGIES today.'}
         actions={
           <>
-            <Btn to="/admin/projects/new" variant="primary" icon={<Plus className="h-4 w-4" />}>Add project</Btn>
-            <Btn to="/admin/articles/new" icon={<PenSquare className="h-4 w-4" />}>Write article</Btn>
+            {session.can.finance && <Btn to="/admin/documents/new?type=quotation" variant="primary" icon={<FilePlus2 className="h-4 w-4" />}>New quotation</Btn>}
+            {session.can.finance && <Btn to="/admin/documents/new?type=invoice" icon={<FilePlus2 className="h-4 w-4" />}>New invoice</Btn>}
+            {session.can.projects && !session.can.finance && <Btn to="/admin/engagements" variant="primary" icon={<FolderKanban className="h-4 w-4" />}>Client projects</Btn>}
+            {content && !session.can.business && <Btn to="/admin/projects/new" variant="primary" icon={<Plus className="h-4 w-4" />}>Add project</Btn>}
+            {content && !session.can.business && <Btn to="/admin/articles/new" icon={<PenSquare className="h-4 w-4" />}>Write article</Btn>}
           </>
         }
       />
+      {session.can.business && (
+        <div className="mb-8">
+          <BusinessDashboard />
+        </div>
+      )}
+      {content && session.can.business && <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-ink-subtle">Website</h2>}
       {error && <Alert className="mb-6" title="The dashboard could not be loaded">{error}</Alert>}
 
+      {content && (
       <section aria-label="Key figures" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile label="Published articles" value={n(data?.articles.published)} hint={data ? `${n(data.articles.drafts)} drafts · ${n(data.articles.scheduled)} scheduled` : ' '} icon={<FileText className="h-4 w-4" />} to="/admin/articles" />
         <StatTile label="Published projects" value={n(data?.projects.published)} hint={data ? `${n(data.projects.completed)} completed · ${n(data.projects.inProgress)} in progress` : ' '} icon={<Briefcase className="h-4 w-4" />} to="/admin/projects" />
@@ -169,9 +183,11 @@ export const AdminDashboardPage: React.FC = () => {
           </>
         )}
       </section>
+      )}
 
-      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <div className={content || session.isManager ? 'mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3' : 'mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2 [&>div:first-child]:hidden [&>div:last-child]:contents'}>
         <div className="min-w-0 space-y-6 xl:col-span-2">
+          {content && (<>
           <Card title="Needs attention">
             {!data && !error ? (
               <SkeletonRows rows={3} />
@@ -232,6 +248,7 @@ export const AdminDashboardPage: React.FC = () => {
               )}
             </ListCard>
           </div>
+          </>)}
 
           {session.isManager && (
             <ListCard title="Latest enquiries" to="/admin/enquiries" linkLabel="All enquiries">
@@ -268,9 +285,14 @@ export const AdminDashboardPage: React.FC = () => {
           <Card title="Quick actions">
             <div className="grid grid-cols-2 gap-2">
               {[
-                { to: '/admin/projects/new', label: 'Add project', icon: <Briefcase className="h-4 w-4" />, show: true },
-                { to: '/admin/articles/new', label: 'Write article', icon: <PenSquare className="h-4 w-4" />, show: true },
-                { to: '/admin/media', label: 'Upload images', icon: <Upload className="h-4 w-4" />, show: true },
+                { to: '/admin/documents/new?type=quotation', label: 'New quotation', icon: <FilePlus2 className="h-4 w-4" />, show: session.can.finance },
+                { to: '/admin/documents/new?type=invoice', label: 'New invoice', icon: <FilePlus2 className="h-4 w-4" />, show: session.can.finance },
+                { to: '/admin/payments', label: 'Payments', icon: <Upload className="h-4 w-4 rotate-180" />, show: session.can.finance },
+                { to: '/admin/clients', label: 'Clients', icon: <Users className="h-4 w-4" />, show: session.can.business },
+                { to: '/admin/engagements', label: 'Client projects', icon: <FolderKanban className="h-4 w-4" />, show: session.can.business },
+                { to: '/admin/projects/new', label: 'Add portfolio project', icon: <Briefcase className="h-4 w-4" />, show: content },
+                { to: '/admin/articles/new', label: 'Write article', icon: <PenSquare className="h-4 w-4" />, show: content },
+                { to: '/admin/media', label: 'Upload images', icon: <Upload className="h-4 w-4" />, show: content },
                 { to: '/admin/newsletter/campaigns/new', label: 'New newsletter', icon: <Mail className="h-4 w-4" />, show: session.isManager },
                 { to: '/admin/content', label: 'Edit website text', icon: <Settings2 className="h-4 w-4" />, show: session.isManager },
                 { to: '/admin/enquiries', label: 'View enquiries', icon: <Inbox className="h-4 w-4" />, show: session.isManager },

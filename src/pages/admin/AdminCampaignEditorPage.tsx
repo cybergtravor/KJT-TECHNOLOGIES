@@ -33,10 +33,10 @@ const previewDoc = (d: Draft) =>
   `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
 body{margin:0;background:#f1f5f9;font:15px/1.7 Arial,Helvetica,sans-serif;color:#334155}
 .w{max-width:600px;margin:24px auto;background:#fff;border:1px solid #e2e8f0;border-radius:8px}
-.h{padding:24px 32px;border-bottom:3px solid #1463d6;font:700 18px Arial;color:#0b1f3a}
-.b{padding:28px 32px 8px}h1{font:700 24px/1.3 Arial;color:#0b1f3a;margin:0 0 20px}
-h2{font:700 20px/1.35 Arial;color:#0b1f3a;margin:28px 0 10px}h3{font:700 17px/1.4 Arial;color:#0b1f3a}
-img{max-width:100%;height:auto}a{color:#1463d6}blockquote{border-left:3px solid #1463d6;margin:0 0 16px;padding-left:16px;color:#475569}
+.h{padding:24px 32px;border-bottom:3px solid #0756A8;font:700 18px Arial;color:#071B3D}
+.b{padding:28px 32px 8px}h1{font:700 24px/1.3 Arial;color:#071B3D;margin:0 0 20px}
+h2{font:700 20px/1.35 Arial;color:#071B3D;margin:28px 0 10px}h3{font:700 17px/1.4 Arial;color:#071B3D}
+img{max-width:100%;height:auto}a{color:#0756A8}blockquote{border-left:3px solid #0756A8;margin:0 0 16px;padding-left:16px;color:#475569}
 .f{padding:18px 32px 24px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b}
 </style></head><body><div class="w"><div class="h">KJT TECHNOLOGIES</div><div class="b"><h1>${(d.subject || 'Subject line').replace(/</g, '&lt;')}</h1>${sanitizeArticleHtml(d.bodyHtml || '<p>Your content…</p>', { allowAnchorIds: false })}</div>
 <div class="f">KJT TECHNOLOGIES · Kampala, Uganda<br>You are receiving this email because you subscribed to the KJT TECHNOLOGIES newsletter. <a href="#">Unsubscribe</a>.</div></div></body></html>`;

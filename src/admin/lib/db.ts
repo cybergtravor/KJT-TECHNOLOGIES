@@ -25,6 +25,9 @@ export function friendlyError(err: unknown, fallback = 'Something went wrong. Pl
     return 'A record with the same unique value already exists.';
   }
   if (code === '42501' || /row-level security|permission denied|not_authorised/i.test(msg)) {
+    // The business database raises its own readable 42501 messages
+    // (e.g. "Only a manager can approve documents."); show those as-is.
+    if (code === '42501' && msg && !/row-level security|permission denied|not_authorised/i.test(msg)) return msg;
     return 'Your account does not have permission to do this.';
   }
   if (code === 'PGRST116') {
@@ -33,7 +36,10 @@ export function friendlyError(err: unknown, fallback = 'Something went wrong. Pl
       : 'The record was not found, or your account is not allowed to change it.';
   }
   if (code === '42P01' || code === 'PGRST205' || /does not exist|schema cache/i.test(msg)) {
-    return 'A required database table is missing. Run supabase/migration_cms_v2.sql in the Supabase SQL editor.';
+    const business = /clients|engagements|tasks|documents|document_|payments|business_profile|workflow_stages|products|kjt_|cms_directory|record_payment|client_activities/i.test(msg);
+    return business
+      ? 'The business database is not installed yet. Run supabase/migration_business_v1.sql in the Supabase SQL editor.'
+      : 'A required database table is missing. Run supabase/migration_cms_v2.sql in the Supabase SQL editor.';
   }
   if (code === '23514' || /check constraint/i.test(msg)) {
     return 'One of the values is not in an accepted format. Please review the highlighted fields.';
